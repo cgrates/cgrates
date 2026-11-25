@@ -1278,6 +1278,8 @@ func Test13CasesURRateFromCSV(t *testing.T) {
 			t.Fatalf("could not write to file %s: %v", filePath, err)
 		}
 	}
+	date := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	tm := time.Since(date).Truncate(time.Hour).String()
 
 	cases := []string{
 		// case 1 (one-session-one-day) success
@@ -1501,7 +1503,7 @@ func Test13CasesURRateFromCSV(t *testing.T) {
 				"*notempty:~*req.14:", "*lt:~*req.14:53687091200",
 				"*notempty:~*req.15:", "*lt:~*req.15:53687091200",
 				// Drops rows older than 30 days
-				"*gte:~*req.0:1789995600",
+				"*gte:~*req.0:-%s{*unixtime}",
 			],
 		
 			"fields":[
@@ -1772,7 +1774,7 @@ func Test13CasesURRateFromCSV(t *testing.T) {
 		}
 	]
 }
-}`, ersIn, ersOut, prtPath),
+}`, ersIn, ersOut, tm, prtPath),
 		TpPath:           filepath.Join(*utils.DataDir, "tariffplans", "tutorial"),
 		DBCfg:            getDBCfg(t),
 		LogBuffer:        &bytes.Buffer{},
