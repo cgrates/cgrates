@@ -1001,8 +1001,10 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 	var autoChargeUsage, aCMinGranted *utils.Decimal
 	var eEc *utils.EventCharges
 	var err error
-	var origAChrIval *time.Duration                          // populated if the original changes
-	s.sRuns[sRunID].AutoChargeInterval = &autoChargeInterval // small chance of concurrency, maybe add lock
+	var origAChrIval *time.Duration // populated if the original changes
+	s.sRuns[sRunID].lk.Lock()
+	s.sRuns[sRunID].AutoChargeInterval = &autoChargeInterval
+	s.sRuns[sRunID].lk.Unlock()
 	for {
 		s.sRuns[sRunID].lk.RLock()
 		cgrEv := s.sRuns[sRunID].CGREvent.Clone()
@@ -1019,6 +1021,9 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 			utils.MetaAutoChargeUsageCfg); err != nil {
 			sS.ensureDisconnect(s, utils.MetaAutoChargeUsageCfg, err)
 			return
+		}
+		if autoChargeUsage == nil { // autoChargeUsage defaults to autoChargeInterval
+			autoChargeUsage = utils.NewDecimal(int64(autoChargeInterval), 0)
 		}
 		isACLoopUsage := utils.NewDecimal(int64(autoChargeInterval), 0).Compare(autoChargeUsage) == 0 // special case when we are looping for the same usage, ie: voice debit
 		cgrEv.APIOpts[utils.MetaUsage] = autoChargeUsage                                              // dynamically change the next usage
@@ -1067,8 +1072,7 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 func (sS *SessionS) DisableAutoChargeSRun(sRun *SRun) {
 	sRun.lk.Lock()
 	if sRun.autoChargeStop != nil {
-		close(sRun.autoChargeStop)
-		sRun.autoChargeStop = nil
+		sRun.autoChargeStop <- struct{}{}
 		sRun.AutoChargeInterval = nil
 	}
 	sRun.lk.Unlock()

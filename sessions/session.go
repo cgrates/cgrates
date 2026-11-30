@@ -132,8 +132,10 @@ func (s *Session) setSRun(runID string, cgrEv *utils.CGREvent, alterableFields, 
 	var sr *SRun
 	if sr, has = s.sRuns[runID]; !has {
 		sr = &SRun{
-			ID:       runID,
-			CGREvent: cgrEv.Clone(),
+			ID:             runID,
+			CGREvent:       cgrEv.Clone(),
+			Charges:        utils.NewEventCharges(),
+			autoChargeStop: make(chan struct{}),
 		}
 		s.sRuns[runID] = sr
 	}

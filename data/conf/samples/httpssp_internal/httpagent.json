@@ -1,0 +1,87 @@
+{
+
+
+"httpAgent": [
+	{
+		"id": "httpss",
+		"url": "/httpss",
+		"conns": {
+			"*sessions": [{"connIDs": ["*localhost"]}]
+		},
+		"requestPayload":	"*url",
+		"replyPayload":	"*text",
+		"requestProcessors": [
+			{
+				"id": "Authorization",
+				"filters": ["*string:~*req.requestType:Authorization"],
+				"tenant": "cgrates.org",
+				"flags": ["*sessions"],
+				"requestFields":[
+					{"tag": "OptAuth", "path": "*opts.*authorize", "type": "*constant",
+						"value": "true"},
+					{"tag": "OptAccounts", "path": "*opts.*accounts", "type": "*constant",
+						"value": "true"},
+					{"tag": "OptUsage", "path": "*opts.*usage", "type": "*constant",
+						"value": "3h"}, // auth 3 hours of usage
+					{"tag": "OriginID", "path": "*opts.*originID", "type": "*variable",
+						"value": "~*req.sessionID", "mandatory": true},
+					{"tag": "Account", "path": "*cgreq.IMSI", "type": "*variable",
+						"value": "~*req.imsi", "mandatory": true},
+					{"tag": "SetupTime", "path": "*cgreq.SetupTime", "type": "*constant",
+						"value": "*now"}
+				],
+				"replyFields":[
+					{"tag": "Error", "filters": ["*notempty:~*cgrep.Error:"], "path": "*rep.Error",
+					"type": "*variable", "value": "~*cgrep.Error", "blocker": true},
+					{"tag": "MaxUsage", "path": "*rep.MaxUsage", "type": "*variable",
+						"value": "~*cgrep.MaxUsage.*primary{*units}", "mandatory": true}
+				]
+			},
+			{
+				"id": "AutoCharge",
+				"filters": ["*string:~*req.requestType:AutoCharge"],
+				"tenant": "cgrates.org",
+				"flags": ["*sessions"],
+				"requestFields":[
+					{"tag": "OptSession", "path": "*opts.*session", "type": "*constant",
+						"value": "true"},
+					{"tag": "OptAutoChargeInterval", "path": "*opts.*autoChargeInterval", "type": "*variable",
+						"value": "~*req.autoChargeInterval", "mandatory": true},
+					{"tag": "OriginID", "path": "*opts.*originID", "type": "*variable",
+						"value": "~*req.sessionID", "mandatory": true},
+					{"tag": "Account", "path": "*cgreq.IMSI", "type": "*variable",
+						"value": "~*req.imsi", "mandatory": true}
+				],
+				"replyFields":[
+					{"tag": "Error", "filters": ["*notempty:~*cgrep.Error:"], "path": "*rep.Error",
+					"type": "*variable", "value": "~*cgrep.Error", "blocker": true}
+				]
+			},
+			{
+				"id": "SessionTerminate",
+				"filters": ["*string:~*req.requestType:Terminate"],
+				"tenant": "cgrates.org",
+				"flags": ["*sessions"],
+				"requestFields":[
+					{"tag": "OptSession", "path": "*opts.*session", "type": "*constant",
+						"value": "true"},
+					{"tag": "OptTerminate", "path": "*opts.*terminate", "type": "*constant",
+						"value": "true"},
+					{"tag": "OptUsageRecord", "path": "*opts.*ur", "type": "*constant",
+						"value": "true"},
+					{"tag": "OriginID", "path": "*opts.*originID", "type": "*variable",
+						"value": "~*req.sessionID", "mandatory": true}
+				],
+				"replyFields":[
+					{"tag": "Error", "filters": ["*notempty:~*cgrep.Error:"], "path": "*rep.Error",
+					"type": "*variable", "value": "~*cgrep.Error", "blocker": true},
+					{"tag": "MaxUsage", "path": "*rep.MaxUsage", "type": "*variable",
+						"value": "~*cgrep.MaxUsage.*primary{*units}", "mandatory": true}
+				]
+			},
+		]
+	}
+]
+
+
+}

@@ -1,0 +1,62 @@
+{
+// CGRateS Configuration file
+//
+
+
+"logger": {
+	"level": 7
+},
+
+
+"listen": {
+	"rpcJSON": ":2012",
+	"rpcGOB": ":2013",
+	"http": ":2080"
+},
+
+"db": {							
+	"dbConns": {
+		"*default": {			
+			"opts":{
+				"internalDBRewriteInterval": "0s",
+				"internalDBDumpInterval": "0s"
+			}
+		}
+	}
+},
+
+
+"rates": {
+	"enabled": true
+},
+
+
+"cdrs": {
+	"enabled": true,
+	"conns": {
+		"*chargers": [{"connIDs": ["*internal"]}],
+		"*rates": [{"connIDs": ["*internal"]}]
+	},
+},
+
+
+"attributes": {
+	"enabled": true,
+},
+
+"chargers": {
+	"enabled": true,
+	"conns": {
+		"*attributes": [{"connIDs": ["*internal"]}]
+	},
+},
+
+
+
+
+"admins": {
+	"enabled": true
+},
+
+
+}

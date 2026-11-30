@@ -412,7 +412,6 @@ const (
 	MetaStdLog            = "*stdout"
 	MetaKafkaLog          = "*kafkaLog"
 	Kafka                 = "Kafka"
-	EventSource           = "EventSource"
 	AccountID             = "AccountID"
 	AccountIDs            = "AccountIDs"
 	ResourceID            = "ResourceID"

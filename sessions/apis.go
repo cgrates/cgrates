@@ -256,7 +256,6 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 				sS.unindexSession(s.ID, false)
 				sS.indexSession(s, false)
 			}
-
 			if autoChargeInterval == time.Duration(0) { // Should have no AutoCharging
 				if s.sRuns[runID].autoChargeStop != nil { // disable autoCharging which was previously enabled
 					sS.DisableAutoChargeSRun(s.sRuns[runID])
@@ -265,7 +264,7 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 				if s.sRuns[runID].AutoChargeInterval != nil && *s.sRuns[runID].AutoChargeInterval != autoChargeInterval { // Difference in autoChargeInterval, stop first previous one
 					sS.DisableAutoChargeSRun(s.sRuns[runID])
 				}
-				sS.EnableAutoChargeSRun(s, runID, autoChargeInterval) // Enable AutoCharging
+				go sS.EnableAutoChargeSRun(s, runID, autoChargeInterval) // Enable AutoCharging
 			}
 			s.lk.Unlock()
 		}
