@@ -155,7 +155,7 @@ func (aS *ActionS) scheduleActionProfile(ctx context.Context, crn *cron.Cron, cg
 	}
 	if profile.Schedule == utils.MetaASAP && executeASAP {
 		for _, sActs := range schedActs {
-			go aS.asapExecuteActions(context.Background(), sActs)
+			go aS.asapExecuteActions(context.Background(), sActs, false)
 		}
 	}
 	return nil
@@ -281,9 +281,9 @@ func (aS *ActionS) scheduledActionsForProfile(ctx context.Context, tnt string, c
 	return schedActs, nil
 }
 
-// asapExecuteActions executes the scheduledActs and removes the executed from database
-// uses locks to avoid concurrent access
-func (aS *ActionS) asapExecuteActions(ctx context.Context, sActs *scheduledActs) error {
+// asapExecuteActions runs a target's actions under the same profile lock as cron jobs.
+// It removes the target from the saved profile on success unless keepTargets is true.
+func (aS *ActionS) asapExecuteActions(ctx context.Context, sActs *scheduledActs, keepTargets bool) error {
 	return aS.dm.Guard(ctx, func(ctx context.Context) (err error) {
 		var ap *utils.ActionProfile
 		if ap, err = aS.dm.GetActionProfile(ctx, sActs.tenant, sActs.apID, true, true, utils.NonTransactional); err != nil {
@@ -293,8 +293,9 @@ func (aS *ActionS) asapExecuteActions(ctx context.Context, sActs *scheduledActs)
 					utils.ActionS, sActs.tenant, sActs.apID, err))
 			return
 		}
-		if err = sActs.Execute(ctx); err != nil { // cannot remove due to errors on execution
-			return
+		// Leave the target alone on error so a later run can try again.
+		if err = sActs.Execute(ctx); err != nil || keepTargets {
+			return err
 		}
 		delete(ap.Targets[sActs.trgTyp], sActs.trgID)
 		if err = aS.dm.SetActionProfile(ctx, ap, true); err != nil {

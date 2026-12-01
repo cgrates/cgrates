@@ -1052,6 +1052,7 @@ const (
 	MetaDynamicRate           = "*dynamicRate"
 	MetaDynamicIP             = "*dynamicIP"
 	MetaDynamicAction         = "*dynamicAction"
+	OptsKeepTargets           = "*keepTargets"
 
 	// Diktats Opts Fields
 	MetaBalancePath  = "*balancePath"
