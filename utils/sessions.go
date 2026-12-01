@@ -5,7 +5,7 @@ package utils
 
 import "time"
 
-// Session holds the data for a call and its billing runs.
+// Session holds the data for one CGRID.
 type Session struct {
 	ID             string    // CGRID
 	OriginCGREvent *CGREvent // initial event for the session
@@ -40,7 +40,9 @@ func (t *SessionTTL) Clone() *SessionTTL {
 	return &cln
 }
 
-// Clone copies the session and its runs. Nested event values are not copied.
+// Clone returns a copy of the session and its SRuns. Nested values in events
+// and opts are not cloned.
+// TODO: Also clone those values for internaldb backups.
 func (s *Session) Clone() *Session {
 	cln := &Session{
 		ID:           s.ID,
@@ -72,7 +74,8 @@ type SRun struct {
 	NextAutoCharge     *time.Time
 }
 
-// Clone copies the run. Nested event values are not copied.
+// Clone returns a copy of the SRun without cloning nested values in the
+// event or opts.
 func (sr *SRun) Clone() *SRun {
 	if sr == nil {
 		return nil

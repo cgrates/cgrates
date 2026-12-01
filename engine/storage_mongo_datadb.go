@@ -683,7 +683,7 @@ func (ms *MongoStorage) GetSessionsDrv(ctx context.Context) ([]*utils.Session, e
 			if err := cursor.Decode(session); err != nil {
 				return fmt.Errorf("decode session %v: %w", cursor.Current.Lookup("_id"), err)
 			}
-			// Later writes and deletes use the CGRID, so it must match the row key.
+			// The CGRID must match _id so later saves and deletes find this document.
 			if id, _ := cursor.Current.Lookup("_id").StringValueOK(); id == "" || id != session.ID {
 				return fmt.Errorf("session %q has CGRID %q", id, session.ID)
 			}

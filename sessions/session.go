@@ -22,7 +22,7 @@ func (s *SessionID) OptsOriginID() string {
 	return utils.Sha1(s.OriginID, s.OriginHost)
 }
 
-// ExternalSession is used when displaying active sessions via RPC
+// ExternalSession represents one SRun in a GetActiveSessions or GetPassiveSessions reply.
 type ExternalSession struct {
 	ID                 string
 	RunID              string
@@ -37,12 +37,14 @@ type ExternalSession struct {
 	Charges            *utils.EventCharges
 }
 
+// session holds the session data together with its lock and runtime state.
+// Only the utils.Session is saved to the db.
 type session struct {
 	session *utils.Session
 
 	lk          sync.RWMutex
-	sTerminator *sTerminator // automatic timeout for the session
-	runStates   map[string]*sRun
+	sTerminator *sTerminator     // automatic timeout for the session
+	runStates   map[string]*sRun // debit and AutoCharge state for SRuns
 }
 
 func (s *session) Clone() *utils.Session {
@@ -51,7 +53,7 @@ func (s *session) Clone() *utils.Session {
 	return s.session.Clone()
 }
 
-// AsExternalSessions returns the session as a list of ExternalSession using all sRuns (thread safe)
+// AsExternalSessions returns one ExternalSession per SRun (thread safe).
 func (s *session) AsExternalSessions(tmz, nodeID string) (aSs []*ExternalSession) {
 	s.lk.RLock()
 	aSs = make([]*ExternalSession, 0, len(s.session.SRuns))
@@ -62,7 +64,8 @@ func (s *session) AsExternalSessions(tmz, nodeID string) (aSs []*ExternalSession
 	return
 }
 
-// AsExternalSession returns SRun as an ExternalSession
+// AsExternalSession returns one SRun as an ExternalSession.
+// It is not thread safe.
 func (s *session) AsExternalSession(runID, nodeID string) (eS *ExternalSession) {
 	sr := s.session.SRuns[runID]
 	eS = &ExternalSession{
@@ -89,10 +92,10 @@ func (s *session) AsExternalSession(runID, nodeID string) (eS *ExternalSession) 
 	return
 }
 
-// asCGREventsMap returns a map of all sRuns
-// asCGREventsMap is not thread safe
+// asCGREventsMap returns each SRun's CGREvent by run ID.
+// It is not thread safe.
 func (s *session) asCGREventsMap() (cgrEvs map[string]*utils.CGREvent) {
-	cgrEvs = make(map[string]*utils.CGREvent, len(s.session.SRuns)) // so we can gather all cdr info while under lock
+	cgrEvs = make(map[string]*utils.CGREvent, len(s.session.SRuns))
 	for runID, sr := range s.session.SRuns {
 		cgrEvs[runID] = sr.CGREvent
 	}

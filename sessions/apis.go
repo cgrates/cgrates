@@ -124,7 +124,8 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 				if s != nil {
 					s.lk.Lock()
 					if s.session.OriginCGREvent == apiArgs {
-						// The caller can still change the event or its opts after the RPC returns.
+						// Clone before releasing the CGRID lock so a queued save doesn't
+						// pick up later changes to the original event or opts maps.
 						s.session.OriginCGREvent = apiArgs.Clone()
 					}
 					s.lk.Unlock()
@@ -819,6 +820,7 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 			withErrors = true
 		}
 	} else if storeInterval == -1 {
+		// Save even if withErrors is set so the backup includes any new charges.
 		if err := sS.storeSession(ctx, s); err != nil {
 			logSessionStoreError(s.session.ID, err)
 			withErrors = true

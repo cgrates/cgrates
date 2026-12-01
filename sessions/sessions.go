@@ -65,7 +65,7 @@ type SessionS struct {
 	connMgr *engine.ConnManager
 
 	storedMu       sync.Mutex
-	storedSessions utils.StringSet
+	storedSessions utils.StringSet // CGRIDs of sessions to save or remove from the db
 
 	biJMux   sync.RWMutex                     // mux protecting BI-JSON connections
 	biJClnts map[birpc.ClientConnector]string // index BiJSONConnection so we can sync them later
@@ -86,7 +86,7 @@ type SessionS struct {
 	pSessionsRIdx map[string][]*riFieldNameVal                     // reverse indexes for passive sessions, used on remove
 }
 
-// ListenAndServe starts the service and binds it to the listen loop
+// ListenAndServe runs the session backup loop until stopChan is closed.
 func (sS *SessionS) ListenAndServe(stopChan chan struct{}) {
 	var syncC, storeC <-chan time.Time
 	if interval := sS.cfg.SessionSCfg().ChannelSyncInterval; interval > 0 {
@@ -111,6 +111,9 @@ func (sS *SessionS) ListenAndServe(stopChan chan struct{}) {
 	}
 }
 
+// RestoreSessions loads saved active and passive sessions when backup is enabled.
+// It uses the saved TTL deadlines for active sessions and schedules immediate
+// expiry if a deadline has passed.
 func (sS *SessionS) RestoreSessions(ctx context.Context) error {
 	if sS.cfg.SessionSCfg().StoreInterval == 0 {
 		return nil
@@ -157,6 +160,8 @@ func (sS *SessionS) scheduleSession(id string) {
 	sS.storedMu.Unlock()
 }
 
+// storeSession saves the session. Hold the CGRID lock to avoid saving
+// a session after it ends. This method takes the session's read lock.
 func (sS *SessionS) storeSession(ctx context.Context, s *session) error {
 	s.lk.RLock()
 	defer s.lk.RUnlock()
@@ -167,7 +172,7 @@ func (sS *SessionS) storeSessions() {
 	if sS.cfg.SessionSCfg().StoreInterval == 0 {
 		return
 	}
-	// Leave IDs queued during this pass for the next save.
+	// CGRIDs queued during db writes go into the next batch.
 	sS.storedMu.Lock()
 	ids := sS.storedSessions
 	sS.storedSessions = make(utils.StringSet)
@@ -194,7 +199,8 @@ func (sS *SessionS) storeSessions() {
 	}
 }
 
-// Shutdown is called by engine to clear states
+// Shutdown stops TTL timers and runs one last batch of updates and removals
+// when backup is enabled, without terminating sessions.
 func (sS *SessionS) Shutdown() (err error) {
 	if sS.cfg.SessionSCfg().StoreInterval != 0 {
 		for _, s := range sS.getSessions("", false) {
@@ -303,7 +309,9 @@ type sTerminator struct {
 	endChan chan struct{}
 }
 
-// setSTerminator must run with s.lk held so a save cannot copy the TTL while it is being updated.
+// setSTerminator updates the session's TTL and starts or resets its timer.
+// Hold the session's write lock so a save doesn't read the TTL in the
+// middle of an update.
 func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.MapEvent) {
 	var err error
 	origin := s.session.OriginCGREvent

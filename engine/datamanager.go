@@ -1833,6 +1833,7 @@ func (dm *DataManager) RemoveResource(ctx context.Context, tenant, id string) (e
 	return
 }
 
+// GetSessions returns all saved active and passive sessions.
 func (dm *DataManager) GetSessions(ctx context.Context) ([]*utils.Session, error) {
 	if dm == nil || dm.dbConns == nil {
 		return nil, utils.ErrNoDatabaseConn
@@ -1847,6 +1848,7 @@ func (dm *DataManager) GetSessions(ctx context.Context) ([]*utils.Session, error
 	return db.GetSessionsDrv(ctx)
 }
 
+// SetSession saves or replaces a session by CGRID.
 func (dm *DataManager) SetSession(ctx context.Context, session *utils.Session) error {
 	if dm == nil || dm.dbConns == nil {
 		return utils.ErrNoDatabaseConn
@@ -1861,6 +1863,7 @@ func (dm *DataManager) SetSession(ctx context.Context, session *utils.Session) e
 	return db.SetSessionDrv(ctx, session)
 }
 
+// RemoveSession removes a saved session by CGRID.
 func (dm *DataManager) RemoveSession(ctx context.Context, cgrID string) error {
 	if dm == nil || dm.dbConns == nil {
 		return utils.ErrNoDatabaseConn

@@ -803,6 +803,7 @@ func (iDB *InternalDB) GetSessionsDrv(_ context.Context) ([]*utils.Session, erro
 }
 
 func (iDB *InternalDB) SetSessionDrv(_ context.Context, session *utils.Session) error {
+	// Clone the session so the db doesn't keep the live pointer.
 	iDB.db.Set(utils.MetaSessionS, session.ID, session.Clone(), nil, true, utils.NonTransactional)
 	return nil
 }
