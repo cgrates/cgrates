@@ -151,7 +151,15 @@ func (acc *Account) setBalanceAction(a *Action, fltrS *FilterS) error {
 	if a == nil {
 		return errors.New("nil action")
 	}
-	if acc.BalanceMap == nil {
+	var initBal map[string]float64 // save initial balances to send to publish
+	if len(acc.BalanceMap) != 0 {
+		initBal = make(map[string]float64)
+		for _, bals := range acc.BalanceMap {
+			for _, bal := range bals {
+				initBal[bal.Uuid] = bal.Value
+			}
+		}
+	} else {
 		acc.BalanceMap = make(map[string]Balances)
 	}
 	var balance *Balance
@@ -240,7 +248,7 @@ func (acc *Account) setBalanceAction(a *Action, fltrS *FilterS) error {
 	}
 	acc.InitCounters()
 	acc.ExecuteActionTriggers(nil, fltrS)
-	acc.Publish(nil)
+	acc.Publish(initBal)
 	return nil
 }
 
@@ -255,7 +263,15 @@ func (acc *Account) debitBalanceAction(a *Action, reset, resetIfNegative bool, f
 	if bClone == nil {
 		return errors.New("nil balance in action")
 	}
-	if acc.BalanceMap == nil {
+	var initBal map[string]float64 // save initial balances to send to publish
+	if len(acc.BalanceMap) != 0 {
+		initBal = make(map[string]float64)
+		for _, bals := range acc.BalanceMap {
+			for _, bal := range bals {
+				initBal[bal.Uuid] = bal.Value
+			}
+		}
+	} else {
 		acc.BalanceMap = make(map[string]Balances)
 	}
 	found := false
@@ -333,7 +349,7 @@ func (acc *Account) debitBalanceAction(a *Action, reset, resetIfNegative bool, f
 	}
 	acc.InitCounters()
 	acc.ExecuteActionTriggers(nil, fltrS)
-	acc.Publish(nil)
+	acc.Publish(initBal)
 	return nil
 }
 
