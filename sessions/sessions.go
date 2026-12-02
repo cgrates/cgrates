@@ -123,7 +123,7 @@ func (sS *SessionS) RestoreSessions(ctx context.Context) error {
 		return fmt.Errorf("restore sessions: %w", err)
 	}
 	for _, saved := range sessions {
-		s := &session{session: saved}
+		s := &session{Session: saved}
 		s.lk.Lock()
 		sS.registerSession(s, saved.Passive)
 		if !saved.Passive {
@@ -165,7 +165,7 @@ func (sS *SessionS) scheduleSession(id string) {
 func (sS *SessionS) storeSession(ctx context.Context, s *session) error {
 	s.lk.RLock()
 	defer s.lk.RUnlock()
-	return sS.dm.SetSession(ctx, s.session)
+	return sS.dm.SetSession(ctx, s.Session)
 }
 
 func (sS *SessionS) storeSessions() {
@@ -314,7 +314,7 @@ type sTerminator struct {
 // middle of an update.
 func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.MapEvent) {
 	var err error
-	origin := s.session.OriginCGREvent
+	origin := s.OriginCGREvent
 
 	// TTL
 	var ttl time.Duration
@@ -368,10 +368,10 @@ func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.
 				utils.SessionS, utils.OptsSesTTLUsage, origin.APIOpts[utils.MetaOriginID], opts.String(), err.Error()))
 		return
 	}
-	if s.session.TTL == nil {
-		s.session.TTL = new(utils.SessionTTL)
+	if s.TTL == nil {
+		s.TTL = new(utils.SessionTTL)
 	}
-	t := s.session.TTL
+	t := s.TTL
 	t.Deadline = time.Now().Add(ttl)
 	t.Duration = ttl
 	if ttlLastUsed != nil {
@@ -388,13 +388,13 @@ func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.
 
 func (sS *SessionS) activateSession(s *session) {
 	// Call after registration so immediate expiry can remove the session.
-	if s.session.TTL != nil {
+	if s.TTL != nil {
 		sS.scheduleTTLExpiry(context.Background(), s)
 	}
 }
 
 func (sS *SessionS) scheduleTTLExpiry(ctx context.Context, s *session) {
-	delay := time.Until(s.session.TTL.Deadline)
+	delay := time.Until(s.TTL.Deadline)
 	if s.sTerminator != nil && s.sTerminator.endChan != nil {
 		s.sTerminator.timer.Reset(delay)
 		return
@@ -417,7 +417,7 @@ func (sS *SessionS) scheduleTTLExpiry(ctx context.Context, s *session) {
 				}
 				return
 			}
-			ttl := s.session.TTL
+			ttl := s.TTL
 			lastUsage := ttl.Duration
 			if ttl.LastUsage != nil {
 				lastUsage = *ttl.LastUsage
@@ -427,7 +427,7 @@ func (sS *SessionS) scheduleTTLExpiry(ctx context.Context, s *session) {
 		case <-endChan:
 			timer.Stop()
 		}
-	}(s.session.ID, s.sTerminator.endChan, s.sTerminator.timer)
+	}(s.ID, s.sTerminator.endChan, s.sTerminator.timer)
 	runtime.Gosched() // force context switching
 }
 
@@ -449,13 +449,13 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage 
 		utils.Logger.Warning(
 			fmt.Sprintf(
 				"<%s> failed force terminating session with ID <%s>, err: <%s>",
-				utils.SessionS, s.session.ID, err.Error()))
+				utils.SessionS, s.ID, err.Error()))
 	}
 	if unlock != nil {
 		unlock()
 	}
-	tenant := s.session.OriginCGREvent.Tenant
-	dP := s.session.OriginCGREvent.AsDataProvider()
+	tenant := s.OriginCGREvent.Tenant
+	dP := s.OriginCGREvent.AsDataProvider()
 	// post the URs using ees
 	if ees, errEEs := engine.GetBoolOpts(ctx, tenant, dP, nil,
 		sS.fltrS, sS.cfg.SessionSCfg().Opts.EEs,
@@ -484,16 +484,16 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage 
 			fmt.Sprintf("<%s> error resolving ResourceS connections: %s", utils.SessionS, errR.Error()))
 	} else if len(resSConns) != 0 {
 		var reply string
-		args := s.session.OriginCGREvent.Clone()
+		args := s.OriginCGREvent.Clone()
 		args.ID = utils.UUIDSha1Prefix()
-		args.APIOpts[utils.OptsResourcesUsageID] = s.session.ID
+		args.APIOpts[utils.OptsResourcesUsageID] = s.ID
 		args.APIOpts[utils.OptsResourcesUnits] = 1
 		if err := sS.connMgr.Call(ctx, resSConns,
 			utils.ResourceSv1ReleaseResources,
 			args, &reply); err != nil {
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s could not release resource with resourceID: %s",
-					utils.SessionS, err.Error(), s.session.ID))
+					utils.SessionS, err.Error(), s.ID))
 		}
 	}
 	// release the ips for the session
@@ -502,23 +502,23 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage 
 			fmt.Sprintf("<%s> error resolving IPs connections: %s", utils.SessionS, errI.Error()))
 	} else if len(ipsConns) != 0 {
 		var reply string
-		args := s.session.OriginCGREvent.Clone()
+		args := s.OriginCGREvent.Clone()
 		args.ID = utils.UUIDSha1Prefix()
-		args.APIOpts[utils.OptsIPsAllocationID] = s.session.ID
+		args.APIOpts[utils.OptsIPsAllocationID] = s.ID
 		if err := sS.connMgr.Call(ctx, ipsConns,
 			utils.IPsV1ReleaseIP,
 			args, &reply); err != nil {
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s could not release IP %q",
-					utils.SessionS, err.Error(), s.session.ID))
+					utils.SessionS, err.Error(), s.ID))
 		}
 	}
-	if errRpl := sS.replicateSessions(ctx, s.session.ID, false); errRpl != nil {
+	if errRpl := sS.replicateSessions(ctx, s.ID, false); errRpl != nil {
 		utils.Logger.Warning(
 			fmt.Sprintf("<%s> error: <%s> replicating session: <%s>",
-				utils.SessionS, errRpl.Error(), s.session.ID))
+				utils.SessionS, errRpl.Error(), s.ID))
 	}
-	if clnt := sS.biJClnt(s.session.ClientConnID); clnt != nil {
+	if clnt := sS.biJClnt(s.ClientConnID); clnt != nil {
 		go func() {
 			var rply string
 			if err := clnt.conn.Call(ctx,
@@ -531,7 +531,7 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage 
 				&rply); err != nil && err != utils.ErrNotImplemented {
 				utils.Logger.Warning(
 					fmt.Sprintf("<%s> err: %s remotely disconnect session with id: %s",
-						utils.SessionS, err.Error(), s.session.ID))
+						utils.SessionS, err.Error(), s.ID))
 			}
 		}()
 	}
@@ -678,7 +678,7 @@ func (sS *SessionS) replicateSessions(ctx context.Context, sID string, psv bool)
 	ss := sS.getSessions(sID, psv)
 	if len(ss) == 0 {
 		// emulate the Session, so it can be also removed from remote
-		ss = []*session{{session: &utils.Session{ID: sID}}}
+		ss = []*session{{Session: &utils.Session{ID: sID}}}
 	}
 	for _, s := range ss {
 		sCln := s.Clone()
@@ -713,7 +713,7 @@ func (sS *SessionS) replicateSessions(ctx context.Context, sID string, psv bool)
 // called on init or relocate
 // not thread safe for the Session
 func (sS *SessionS) registerSession(s *session, passive bool) {
-	s.session.Passive = passive
+	s.Passive = passive
 	sMux := &sS.aSsMux
 	sMp := sS.aSessions
 	if passive {
@@ -721,7 +721,7 @@ func (sS *SessionS) registerSession(s *session, passive bool) {
 		sMp = sS.pSessions
 	}
 	sMux.Lock()
-	sMp[s.session.ID] = s
+	sMp[s.ID] = s
 	sMux.Unlock()
 	sS.indexSession(s, passive)
 }
@@ -762,11 +762,11 @@ func (sS *SessionS) unregisterSession(sID string, passive bool) bool {
 
 // indexSession will index an active or passive Session based on configuration
 func (sS *SessionS) indexSession(s *session, pSessions bool) {
-	srs := make([]*utils.SRun, 0, len(s.session.SRuns))
-	for _, sr := range s.session.SRuns {
+	srs := make([]*utils.SRun, 0, len(s.SRuns))
+	for _, sr := range s.SRuns {
 		srs = append(srs, sr)
 	}
-	sS.indexSRuns(s.session.ID, pSessions, srs...)
+	sS.indexSRuns(s.ID, pSessions, srs...)
 }
 
 // indexSRuns will index the SRuns
@@ -968,8 +968,8 @@ func (sS *SessionS) filterSessions(ctx context.Context, sf *utils.SessionFilter,
 	}
 	for _, s := range ss {
 		s.lk.RLock()
-		runIDs := matchingSRuns[s.session.ID]
-		for runID, sr := range s.session.SRuns {
+		runIDs := matchingSRuns[s.ID]
+		for runID, sr := range s.SRuns {
 			if len(originIDs) != 0 && !runIDs.Has(runID) {
 				continue
 			}
@@ -994,7 +994,7 @@ func (sS *SessionS) filterSessionsCount(ctx context.Context, sf *utils.SessionFi
 		ss := sS.getSessions(utils.EmptyString, psv)
 		for _, s := range ss {
 			s.lk.RLock()
-			count += len(s.session.SRuns)
+			count += len(s.SRuns)
 			s.lk.RUnlock()
 		}
 		return
@@ -1024,8 +1024,8 @@ func (sS *SessionS) filterSessionsCount(ctx context.Context, sf *utils.SessionFi
 	}
 	for _, s := range ss {
 		s.lk.RLock()
-		runIDs := matchingSRuns[s.session.ID]
-		for runID, sr := range s.session.SRuns {
+		runIDs := matchingSRuns[s.ID]
+		for runID, sr := range s.SRuns {
 			if len(originIDs) != 0 && !runIDs.Has(runID) {
 				continue
 			}
@@ -1042,7 +1042,7 @@ func (sS *SessionS) filterSessionsCount(ctx context.Context, sf *utils.SessionFi
 // FixMe: rename as soon as we will remove the old newSession
 func (sS *SessionS) newSessionOutEvent(ctx context.Context, sID string, cgrEv *utils.CGREvent,
 	clntConnID string) (s *session, err error) {
-	s = &session{session: &utils.Session{
+	s = &session{Session: &utils.Session{
 		ID:             sID,
 		OriginCGREvent: cgrEv,
 		ClientConnID:   clntConnID,
@@ -1080,7 +1080,7 @@ func (sS *SessionS) terminateSessionNew(ctx context.Context, s *session) (err er
 	for _, run := range s.runStates {
 		sS.DisableAutoChargeSRun(run)
 	}
-	for _, sRun := range s.session.SRuns {
+	for _, sRun := range s.SRuns {
 		if sRun.Charges == nil {
 			continue
 		}
@@ -1099,7 +1099,7 @@ func (sS *SessionS) terminateSessionNew(ctx context.Context, s *session) (err er
 				if rfndEC, err = sRun.Charges.Truncate(utils.SubstractDecimal(sRun.Charges.Abstracts, sRun.UsageAdjustment)); err != nil {
 					return
 				}
-				if err = sS.accountSRefundCharges(ctx, rfndEC, s.session.OriginCGREvent); err != nil {
+				if err = sS.accountSRefundCharges(ctx, rfndEC, s.OriginCGREvent); err != nil {
 					return
 				}
 			case -1: // debit more
@@ -1112,7 +1112,7 @@ func (sS *SessionS) terminateSessionNew(ctx context.Context, s *session) (err er
 			}
 		}
 	}
-	sS.unregisterSession(s.session.ID, false)
+	sS.unregisterSession(s.ID, false)
 	return
 }
 
@@ -1120,15 +1120,15 @@ func (sS *SessionS) terminateSessionNew(ctx context.Context, s *session) (err er
 func (sS *SessionS) ensureDisconnect(s *session, funcTag string, errIn error) (err error) {
 	utils.Logger.Warning(
 		fmt.Sprintf("<%s> funcTag: <%s> error: %s, session: %s, disconnecting session ...",
-			utils.SessionS, funcTag, errIn.Error(), utils.ToJSON(s.session)))
+			utils.SessionS, funcTag, errIn.Error(), utils.ToJSON(s.Session)))
 	if err = sS.disconnectSession(s, utils.ErrServerError.Error()); err != nil {
 		utils.Logger.Warning(
 			fmt.Sprintf("<%s> error: %s attempted to disconnect session: %s, will forceDisconnect ...",
-				utils.SessionS, err.Error(), utils.ToJSON(s.session)))
+				utils.SessionS, err.Error(), utils.ToJSON(s.Session)))
 		if err = sS.forceSTerminate(context.TODO(), s, time.Duration(0), nil, nil, nil); err != nil {
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s attempted to forceDisconnect session: %s",
-					utils.SessionS, err.Error(), utils.ToJSON(s.session)))
+					utils.SessionS, err.Error(), utils.ToJSON(s.Session)))
 		}
 	}
 	return
@@ -1140,7 +1140,7 @@ func (sS *SessionS) EnableAutoChargeSRun(s *session, sRunID string, autoChargeIn
 	var eEc *utils.EventCharges
 	var err error
 	var origAChrIval *time.Duration // populated if the original changes
-	sr := s.session.SRuns[sRunID]
+	sr := s.SRuns[sRunID]
 	state := s.runStates[sRunID]
 	state.lk.Lock()
 	sr.AutoChargeInterval = &autoChargeInterval
@@ -1213,7 +1213,7 @@ func (sS *SessionS) DisableAutoChargeSRun(sRun *sRun) {
 	sRun.lk.Lock()
 	if sRun.autoChargeStop != nil {
 		sRun.autoChargeStop <- struct{}{}
-		sRun.run.AutoChargeInterval = nil
+		sRun.AutoChargeInterval = nil
 	}
 	sRun.lk.Unlock()
 }
@@ -1538,8 +1538,8 @@ func (sS *SessionS) relocateSession(ctx context.Context, oldSID, newSID string) 
 	s = ss[0]
 	s.lk.Lock()
 	sS.unregisterSession(oldSID, false)
-	s.session.ID = newSID
-	for _, sRun := range s.session.SRuns {
+	s.ID = newSID
+	for _, sRun := range s.SRuns {
 		sRun.CGREvent.APIOpts[utils.MetaCGRid] = newSID
 	}
 	sS.registerSession(s, false)
@@ -1646,11 +1646,11 @@ func (sS *SessionS) endSession(ctx context.Context, s *session, tUsage, lastUsag
 	if !isInstantEvent {
 		//check if we have replicate connection and close the session there
 		defer func() {
-			_ = sS.replicateSessions(ctx, s.session.ID, false)
+			_ = sS.replicateSessions(ctx, s.ID, false)
 		}()
-		sS.unregisterSession(s.session.ID, false)
+		sS.unregisterSession(s.ID, false)
 		s.stopSTerminator()
-		_ = sS.removeStoredSession(context.Background(), s.session.ID)
+		_ = sS.removeStoredSession(context.Background(), s.ID)
 		//s.stopDebitLoops()  // TODO: debit loops functionality will be implemented in future versions
 	}
 	//for _, sr := range s.SRuns {
@@ -1718,7 +1718,7 @@ func (sS *SessionS) endSession(ctx context.Context, s *session, tUsage, lastUsag
 	// 		sr.CGREvent.Event[utils.AnswerTime] = *aTime
 	// 	}
 	// }
-	if errCh := sS.cache.Set(ctx, utils.CacheClosedSessions, utils.IfaceAsString(s.session.OriginCGREvent.APIOpts[utils.MetaOriginID]), s.session,
+	if errCh := sS.cache.Set(ctx, utils.CacheClosedSessions, utils.IfaceAsString(s.OriginCGREvent.APIOpts[utils.MetaOriginID]), s.Session,
 		nil, true, utils.NonTransactional); errCh != nil {
 		return errCh
 	}

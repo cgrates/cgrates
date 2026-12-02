@@ -438,7 +438,7 @@ func TestSRunClone(t *testing.T) {
 
 func TestUpdateSRuns(t *testing.T) {
 	sess := &session{
-		session: &utils.Session{SRuns: map[string]*utils.SRun{
+		Session: &utils.Session{SRuns: map[string]*utils.SRun{
 			"run1": {CGREvent: &utils.CGREvent{Event: map[string]any{"ID": "3"}}},
 		},
 		},
@@ -446,7 +446,7 @@ func TestUpdateSRuns(t *testing.T) {
 	updateEvent := engine.MapEvent{"ID": "2", "UID": "101010"}
 	alterableFields := utils.NewStringSet([]string{"ID"})
 	sess.updateSRuns(updateEvent, alterableFields)
-	for _, sr := range sess.session.SRuns {
+	for _, sr := range sess.SRuns {
 		if sr.CGREvent.Event["ID"] != "2" {
 			t.Errorf("expected ID to be updated to '2', got %v", sr.CGREvent.Event["ID"])
 		}
@@ -458,7 +458,7 @@ func TestUpdateSRuns(t *testing.T) {
 
 func TestCloneSession(t *testing.T) {
 	sess := &session{
-		session: &utils.Session{ID: "session1",
+		Session: &utils.Session{ID: "session1",
 			OriginCGREvent: &utils.CGREvent{Event: map[string]any{"origin": "event"}},
 			ClientConnID:   "conn1",
 			SRuns: map[string]*utils.SRun{
@@ -473,7 +473,7 @@ func TestCloneSession(t *testing.T) {
 		},
 	}
 
-	clonedSession := sess.session.Clone()
+	clonedSession := sess.Session.Clone()
 
 	if clonedSession.ClientConnID != "conn1" {
 		t.Errorf("Expected ClientConnID to be 'conn1', got %s", clonedSession.ClientConnID)
@@ -493,7 +493,7 @@ func TestCloneSession(t *testing.T) {
 
 func TestAsasCGREventsMap(t *testing.T) {
 	sess := &session{
-		session: &utils.Session{SRuns: map[string]*utils.SRun{
+		Session: &utils.Session{SRuns: map[string]*utils.SRun{
 			"run1": {CGREvent: &utils.CGREvent{Event: map[string]any{"SRUN": "ID1001"}}},
 			"run2": {CGREvent: &utils.CGREvent{Event: map[string]any{"SRUN": "ID1002"}}},
 		},
@@ -517,7 +517,7 @@ func TestAsasCGREventsMap(t *testing.T) {
 
 func TestSessionAsExternalSession(t *testing.T) {
 	sess := &session{
-		session: &utils.Session{ID: "sess1",
+		Session: &utils.Session{ID: "sess1",
 			SRuns: map[string]*utils.SRun{
 				"run1": {
 					ID:       "run1",
@@ -569,8 +569,8 @@ func TestSessionAsExternalSession(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			aS := sess.AsExternalSession(tt.sRunIdx, tt.nodeID)
 
-			if aS.ID != sess.session.ID {
-				t.Errorf("Expected ID %s, got %s", sess.session.ID, aS.ID)
+			if aS.ID != sess.ID {
+				t.Errorf("Expected ID %s, got %s", sess.ID, aS.ID)
 			}
 			if aS.RunID != tt.expectedRunID {
 				t.Errorf("Expected RunID %s, got %s", tt.expectedRunID, aS.RunID)
@@ -606,7 +606,7 @@ func TestSessionUpdateSRuns(t *testing.T) {
 	}
 
 	sess := &session{
-		session: &utils.Session{ID: "sess1",
+		Session: &utils.Session{ID: "sess1",
 			SRuns: map[string]*utils.SRun{
 				"run1": sr1,
 				"run2": sr2,
@@ -622,7 +622,7 @@ func TestSessionUpdateSRuns(t *testing.T) {
 
 	sess.updateSRuns(updEv, alterableFields)
 
-	for i, sr := range sess.session.SRuns {
+	for i, sr := range sess.SRuns {
 		if sr.CGREvent.Event["Destination"] != "3001" {
 			t.Errorf("SRun[%v]: Expected Destination '3001', got %v", i, sr.CGREvent.Event["Destination"])
 		}
@@ -636,20 +636,20 @@ func TestSessionUpdateSRuns(t *testing.T) {
 	}
 
 	session2 := &session{
-		session: &utils.Session{SRuns: map[string]*utils.SRun{
+		Session: &utils.Session{SRuns: map[string]*utils.SRun{
 			"run1": sr1,
 		},
 		},
 	}
 	session2.updateSRuns(updEv, utils.StringSet{})
-	if session2.session.SRuns["run1"].CGREvent.Event["Destination"] != "3001" {
-		t.Errorf("Expected Destination to remain '3001' when alterableFields is empty, got %v", session2.session.SRuns["run1"].CGREvent.Event["Destination"])
+	if session2.SRuns["run1"].CGREvent.Event["Destination"] != "3001" {
+		t.Errorf("Expected Destination to remain '3001' when alterableFields is empty, got %v", session2.SRuns["run1"].CGREvent.Event["Destination"])
 	}
 }
 
 func TestSessionAsExternalSessions(t *testing.T) {
 	t.Run("no SRuns", func(t *testing.T) {
-		sess := &session{session: &utils.Session{ID: "session1"}}
+		sess := &session{Session: &utils.Session{ID: "session1"}}
 		exp := []*ExternalSession{}
 		rcv := sess.AsExternalSessions("UTC", "node1")
 		if !reflect.DeepEqual(rcv, exp) {
@@ -658,7 +658,7 @@ func TestSessionAsExternalSessions(t *testing.T) {
 	})
 	t.Run("multiple SRuns", func(t *testing.T) {
 		sess := &session{
-			session: &utils.Session{ID: "sessionID",
+			Session: &utils.Session{ID: "sessionID",
 				SRuns: map[string]*utils.SRun{
 					"run1": {
 						ID:              "run1",
@@ -720,7 +720,7 @@ func TestSessionAsExternalSessions(t *testing.T) {
 	})
 	t.Run("SRuns only", func(t *testing.T) {
 		sess := &session{
-			session: &utils.Session{ID: "sessionID",
+			Session: &utils.Session{ID: "sessionID",
 				SRuns: map[string]*utils.SRun{
 					"run1": {
 						ID:              "runid",
@@ -773,7 +773,7 @@ func TestSessionAsExternalSessions(t *testing.T) {
 
 	t.Run("SRuns only, empty parameters", func(t *testing.T) {
 		sess := &session{
-			session: &utils.Session{ID: "sessionID",
+			Session: &utils.Session{ID: "sessionID",
 				SRuns: map[string]*utils.SRun{
 					"run1": {
 						ID:              "runid",
@@ -832,7 +832,7 @@ func TestSessionAsExternalSessions(t *testing.T) {
 
 func TestAsCGREventsMap(t *testing.T) {
 	sess := &session{
-		session: &utils.Session{SRuns: map[string]*utils.SRun{
+		Session: &utils.Session{SRuns: map[string]*utils.SRun{
 			"run1": {
 				CGREvent: &utils.CGREvent{
 					Tenant: "cgrates.org",
@@ -882,13 +882,13 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "all nil arguments on a new SRun",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 				},
 			},
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 				},
@@ -898,7 +898,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "only interimUsage given",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(10, 0),
@@ -906,7 +906,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			},
 			interimUsage: utils.NewDecimal(30, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(30, 0),
@@ -918,7 +918,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "interimUsage and TotalUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(30, 0),
@@ -927,7 +927,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			},
 			interimUsage: utils.NewDecimal(20, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(20, 0),
@@ -939,7 +939,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "iterimConsumed with nil InterimUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 				},
@@ -947,7 +947,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			interimUsage:    utils.NewDecimal(10, 0),
 			interimConsumed: utils.NewDecimal(25, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(10, 0),
@@ -959,7 +959,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "iterimConsumed same as IterimUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(30, 0),
@@ -969,7 +969,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			interimUsage:    utils.NewDecimal(10, 0),
 			interimConsumed: utils.NewDecimal(30, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(10, 0),
@@ -981,7 +981,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "interimConsumed lower than the IterimUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(30, 0),
@@ -991,7 +991,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			interimUsage:    utils.NewDecimal(10, 0),
 			interimConsumed: utils.NewDecimal(10, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage:    utils.NewDecimal(10, 0),
@@ -1005,7 +1005,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "iterimConsumed higher than the IterimUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(10, 0),
@@ -1015,7 +1015,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			interimUsage:    utils.NewDecimal(10, 0),
 			interimConsumed: utils.NewDecimal(30, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage:    utils.NewDecimal(10, 0),
@@ -1029,7 +1029,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "Only TotalUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					TotalUsage: utils.NewDecimal(10, 0),
@@ -1037,7 +1037,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			},
 			totalUsage: utils.NewDecimal(20, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(10, 0),
@@ -1049,7 +1049,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "TotalUsage and iterimUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					TotalUsage: utils.NewDecimal(10, 0),
@@ -1058,7 +1058,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			totalUsage:   utils.NewDecimal(50, 0),
 			interimUsage: utils.NewDecimal(5, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(45, 0),
@@ -1070,7 +1070,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "iterimConsumed correction and totalUsage modified after",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					InterimUsage: utils.NewDecimal(30, 0),
@@ -1080,7 +1080,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			interimConsumed: utils.NewDecimal(20, 0),
 			totalUsage:      utils.NewDecimal(100, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					UsageAdjustment: utils.NewDecimal(0, 0),
@@ -1094,7 +1094,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "UsageAdjustment extends usage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					UsageAdjustment: utils.NewDecimal(100, 0),
@@ -1102,7 +1102,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			},
 			interimUsage: utils.NewDecimal(15, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					UsageAdjustment: utils.NewDecimal(85, 0),
@@ -1116,7 +1116,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "UsageAdjustment same as interimUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					UsageAdjustment: utils.NewDecimal(15, 0),
@@ -1124,7 +1124,7 @@ func TestSRunUpdateUsages(t *testing.T) {
 			},
 			interimUsage: utils.NewDecimal(15, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					UsageAdjustment: utils.NewDecimal(0, 0),
@@ -1138,14 +1138,14 @@ func TestSRunUpdateUsages(t *testing.T) {
 		{
 			name: "Negative interimUsage",
 			sr: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 				},
 			},
 			interimUsage: utils.NewDecimal(-15, 0),
 			expSRun: &sRun{
-				run: &utils.SRun{CGREvent: &utils.CGREvent{
+				SRun: &utils.SRun{CGREvent: &utils.CGREvent{
 					APIOpts: map[string]any{},
 				},
 					UsageAdjustment: utils.NewDecimal(15, 0),
@@ -1164,8 +1164,8 @@ func TestSRunUpdateUsages(t *testing.T) {
 				t.Errorf("Expected %#v, \nrecieved %#v", tt.expSRun, tt.sr)
 				t.Errorf("Expected %v, \nrecieved %v", utils.ToJSON(tt.expSRun), utils.ToJSON(tt.sr))
 			}
-			if !reflect.DeepEqual(tt.sr.run.CGREvent, tt.expSRun.run.CGREvent) {
-				t.Errorf("Expected %#v, \nrecieved %#v", tt.expSRun.run.CGREvent, tt.sr.run.CGREvent)
+			if !reflect.DeepEqual(tt.sr.CGREvent, tt.expSRun.CGREvent) {
+				t.Errorf("Expected %#v, \nrecieved %#v", tt.expSRun.CGREvent, tt.sr.CGREvent)
 			}
 			if !reflect.DeepEqual(tt.sr.lclDebit, tt.expSRun.lclDebit) {
 				t.Errorf("Expected %#v, \nrecieved %#v", utils.ToJSON(tt.expSRun.lclDebit), utils.ToJSON(tt.sr.lclDebit))

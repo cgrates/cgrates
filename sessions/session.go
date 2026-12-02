@@ -40,7 +40,7 @@ type ExternalSession struct {
 // session holds the session data together with its lock and runtime state.
 // Only the utils.Session is saved to the db.
 type session struct {
-	session *utils.Session
+	*utils.Session
 
 	lk          sync.RWMutex
 	sTerminator *sTerminator     // automatic timeout for the session
@@ -50,14 +50,14 @@ type session struct {
 func (s *session) Clone() *utils.Session {
 	s.lk.RLock()
 	defer s.lk.RUnlock()
-	return s.session.Clone()
+	return s.Session.Clone()
 }
 
 // AsExternalSessions returns one ExternalSession per SRun (thread safe).
 func (s *session) AsExternalSessions(tmz, nodeID string) (aSs []*ExternalSession) {
 	s.lk.RLock()
-	aSs = make([]*ExternalSession, 0, len(s.session.SRuns))
-	for runID := range s.session.SRuns {
+	aSs = make([]*ExternalSession, 0, len(s.SRuns))
+	for runID := range s.SRuns {
 		aSs = append(aSs, s.AsExternalSession(runID, nodeID))
 	}
 	s.lk.RUnlock()
@@ -67,9 +67,9 @@ func (s *session) AsExternalSessions(tmz, nodeID string) (aSs []*ExternalSession
 // AsExternalSession returns one SRun as an ExternalSession.
 // It is not thread safe.
 func (s *session) AsExternalSession(runID, nodeID string) (eS *ExternalSession) {
-	sr := s.session.SRuns[runID]
+	sr := s.SRuns[runID]
 	eS = &ExternalSession{
-		ID:      s.session.ID,
+		ID:      s.ID,
 		RunID:   sr.ID,
 		NodeID:  nodeID,
 		Charges: sr.Charges.Clone(),
@@ -95,8 +95,8 @@ func (s *session) AsExternalSession(runID, nodeID string) (eS *ExternalSession) 
 // asCGREventsMap returns each SRun's CGREvent by run ID.
 // It is not thread safe.
 func (s *session) asCGREventsMap() (cgrEvs map[string]*utils.CGREvent) {
-	cgrEvs = make(map[string]*utils.CGREvent, len(s.session.SRuns))
-	for runID, sr := range s.session.SRuns {
+	cgrEvs = make(map[string]*utils.CGREvent, len(s.SRuns))
+	for runID, sr := range s.SRuns {
 		cgrEvs[runID] = sr.CGREvent
 	}
 	return
@@ -115,14 +115,14 @@ func (s *session) stopSTerminator() {
 // setSRun will create/update a single run with the data received within CGREvent
 func (s *session) setSRun(runID string, cgrEv *utils.CGREvent, alterableFields, indexedFields utils.StringSet,
 	cch map[string]any, interimConsumed, interimUsage, totalUsage *utils.Decimal) (has, reIdx bool, err error) {
-	sr, has := s.session.SRuns[runID]
+	sr, has := s.SRuns[runID]
 	if !has {
 		sr = &utils.SRun{
 			ID:       runID,
 			CGREvent: cgrEv.Clone(),
 			Charges:  utils.NewEventCharges(),
 		}
-		s.session.SRuns[runID] = sr
+		s.SRuns[runID] = sr
 	}
 	// A restored run needs debit state only when it receives an update.
 	run := s.runStates[runID]
@@ -130,7 +130,7 @@ func (s *session) setSRun(runID string, cgrEv *utils.CGREvent, alterableFields, 
 		if s.runStates == nil {
 			s.runStates = make(map[string]*sRun)
 		}
-		run = &sRun{run: sr}
+		run = &sRun{SRun: sr}
 		if !has {
 			run.autoChargeStop = make(chan struct{})
 		}
@@ -165,7 +165,7 @@ func (s *Session) stopDebitLoops() {
 */
 
 type sRun struct {
-	run *utils.SRun
+	*utils.SRun
 
 	autoChargeStop chan struct{} // stop the autoCharge from outside by closing this channel, not nil means it was already started
 
@@ -181,17 +181,17 @@ func (sr *sRun) computeUsages(interimConsumed, interimUsage, totalUsage *utils.D
 	sr.lclDebit = nil // this are always valid for one run only
 
 	// corect the UsageAdjustment out of consumed
-	if interimConsumed != nil && sr.run.InterimUsage != nil { // correct if InterimUsage was previously recorded
-		diffUsage := utils.SubstractDecimal(sr.run.InterimUsage, interimConsumed)
+	if interimConsumed != nil && sr.InterimUsage != nil { // correct if InterimUsage was previously recorded
+		diffUsage := utils.SubstractDecimal(sr.InterimUsage, interimConsumed)
 		if diffUsage.Compare(utils.NewDecimal(0, 0)) != 0 {
-			sr.run.UsageAdjustment = utils.SumDecimal(sr.run.UsageAdjustment, diffUsage)
-			sr.run.TotalUsage = utils.SumDecimal(utils.SubstractDecimal(sr.run.TotalUsage, sr.run.InterimUsage), interimConsumed)
-			sr.run.InterimUsage = interimConsumed.Clone()
+			sr.UsageAdjustment = utils.SumDecimal(sr.UsageAdjustment, diffUsage)
+			sr.TotalUsage = utils.SumDecimal(utils.SubstractDecimal(sr.TotalUsage, sr.InterimUsage), interimConsumed)
+			sr.InterimUsage = interimConsumed.Clone()
 		}
 	}
 	// usage out of interimUsage
 	if totalUsage != nil { // totalUsage should give us the interimUsage, if interimUsage also present, this will simply sum up since we want to debit also in advance
-		interimUsage = utils.SubstractDecimal(utils.SumDecimal(totalUsage, interimUsage), sr.run.TotalUsage) // correct also interimUsage if totalUsage is present since this will be our debit
+		interimUsage = utils.SubstractDecimal(utils.SumDecimal(totalUsage, interimUsage), sr.TotalUsage) // correct also interimUsage if totalUsage is present since this will be our debit
 	}
 
 	if interimUsage != nil {
@@ -199,19 +199,19 @@ func (sr *sRun) computeUsages(interimConsumed, interimUsage, totalUsage *utils.D
 	}
 
 	// Appying UsageAdjustment to Usage
-	if sr.run.UsageAdjustment != nil && sr.run.UsageAdjustment.Compare(utils.NewDecimal(0, 0)) != 0 {
-		sr.nextDebit = utils.SubstractDecimal(sr.nextDebit, sr.run.UsageAdjustment)
-		sr.lclDebit = sr.run.UsageAdjustment.Clone()
-		sr.run.UsageAdjustment = utils.NewDecimal(0, 0) // have consumed all out of UsageAdjustment
+	if sr.UsageAdjustment != nil && sr.UsageAdjustment.Compare(utils.NewDecimal(0, 0)) != 0 {
+		sr.nextDebit = utils.SubstractDecimal(sr.nextDebit, sr.UsageAdjustment)
+		sr.lclDebit = sr.UsageAdjustment.Clone()
+		sr.UsageAdjustment = utils.NewDecimal(0, 0) // have consumed all out of UsageAdjustment
 	}
 	if sr.nextDebit.Compare(utils.NewDecimal(0, 0)) == -1 { // debit was done out of UsageAdjustment, no need of further debit
-		sr.run.UsageAdjustment = utils.SumDecimal(sr.run.UsageAdjustment, utils.AbsoluteDecimal(sr.nextDebit)) // put back the extra units for next debit
+		sr.UsageAdjustment = utils.SumDecimal(sr.UsageAdjustment, utils.AbsoluteDecimal(sr.nextDebit)) // put back the extra units for next debit
 		sr.nextDebit = utils.NewDecimal(0, 0)
-		sr.lclDebit = utils.SubstractDecimal(sr.lclDebit, sr.run.UsageAdjustment) // correct the localDebit
+		sr.lclDebit = utils.SubstractDecimal(sr.lclDebit, sr.UsageAdjustment) // correct the localDebit
 	}
 	// Save the interim and totalUsage
-	sr.run.InterimUsage = interimUsage.Clone()
-	sr.run.TotalUsage = utils.SumDecimal(sr.run.TotalUsage, interimUsage)
+	sr.InterimUsage = interimUsage.Clone()
+	sr.TotalUsage = utils.SumDecimal(sr.TotalUsage, interimUsage)
 	// utils.Logger.Info(fmt.Sprintf("### OUT: interimConsumed: %s, interimUsage: %s, totalUsage: %s, localDebit: %s, sRun: %s\n", utils.ToIJSON(interimConsumed), utils.ToIJSON(interimUsage), utils.ToIJSON(totalUsage), utils.ToIJSON(sr.lclDebit), utils.ToIJSON(sr)))
 
 }
@@ -225,7 +225,7 @@ func (s *session) updateSRuns(updEv engine.MapEvent, alterableFields utils.Strin
 		if !alterableFields.Has(k) {
 			continue
 		}
-		for _, sr := range s.session.SRuns { // Update the *new* approach
+		for _, sr := range s.SRuns { // Update the *new* approach
 			sr.CGREvent.Event[k] = v
 		}
 	}

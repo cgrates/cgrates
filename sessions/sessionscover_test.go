@@ -106,7 +106,7 @@ func TestBiRPCv1ForceDisconnect(t *testing.T) {
 	sessions.aSessions = map[string]*session{
 		"sess1": {
 
-			session: &utils.Session{ID: "1001",
+			Session: &utils.Session{ID: "1001",
 				SRuns: map[string]*utils.SRun{
 					"Id": {
 						ID: "Id",
@@ -116,7 +116,7 @@ func TestBiRPCv1ForceDisconnect(t *testing.T) {
 		},
 		"CGRATES_ID": {
 
-			session: &utils.Session{ClientConnID: "client1"},
+			Session: &utils.Session{ClientConnID: "client1"},
 		},
 	}
 	time.Sleep(50 * time.Millisecond)

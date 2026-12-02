@@ -123,10 +123,10 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 			unlock = func() {
 				if s != nil {
 					s.lk.Lock()
-					if s.session.OriginCGREvent == apiArgs {
+					if s.OriginCGREvent == apiArgs {
 						// Clone before releasing the CGRID lock so a queued save doesn't
 						// pick up later changes to the original event or opts maps.
-						s.session.OriginCGREvent = apiArgs.Clone()
+						s.OriginCGREvent = apiArgs.Clone()
 					}
 					s.lk.Unlock()
 				}
@@ -143,7 +143,7 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 			return
 		}
 		if storeInterval > 0 {
-			sS.scheduleSession(s.session.ID)
+			sS.scheduleSession(s.ID)
 		}
 	}
 	// extracting *terminate
@@ -166,7 +166,7 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 	// Apply ChargerS, but only if *primary *runID
 	if utils.OptAsBool(cch, utils.MetaChargers) &&
 		utils.IfaceAsString(cch[utils.MetaRunID]) == utils.MetaPrimary &&
-		(s == nil || len(s.session.SRuns) == 0) { // initial event, SRuns not yet initialized
+		(s == nil || len(s.SRuns) == 0) { // initial event, SRuns not yet initialized
 		var chrgrs []*chargers.ChrgSProcessEventReply
 		if chrgrs, err = chargers.ChargerScProcessEvent(ctx, sS.fltrS,
 			sS.cfg.SessionSCfg().Conns, sS.connMgr, sS.cache,
@@ -176,7 +176,7 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 		delete(cgrEvs, utils.MetaPrimary) // it becomes entirely ChargerS responsibility to provide events
 		if s != nil {
 			s.lk.Lock()
-			delete(s.session.SRuns, utils.MetaPrimary) // overwrite the primary event, empty chargers will mean no further charging applied
+			delete(s.SRuns, utils.MetaPrimary) // overwrite the primary event, empty chargers will mean no further charging applied
 			delete(s.runStates, utils.MetaPrimary)
 			s.lk.Unlock()
 		}
@@ -278,9 +278,9 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 					fmt.Sprintf("<%s> error: %s processing event: %+v for SRun set",
 						utils.SessionS, errSet.Error(), cgrEv))
 			} else if !has { // index new SRun
-				sS.indexSRuns(s.session.ID, false, s.session.SRuns[runID])
+				sS.indexSRuns(s.ID, false, s.SRuns[runID])
 			} else if reIdx { // indexed field altered
-				sS.unindexSession(s.session.ID, false)
+				sS.unindexSession(s.ID, false)
 				sS.indexSession(s, false)
 			}
 			if autoChargeInterval == time.Duration(0) { // Should have no AutoCharging
@@ -288,7 +288,7 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 					sS.DisableAutoChargeSRun(s.runStates[runID])
 				}
 			} else { // Should have AutoCharging
-				if interval := s.session.SRuns[runID].AutoChargeInterval; interval != nil && *interval != autoChargeInterval { // Difference in autoChargeInterval, stop first previous one
+				if interval := s.SRuns[runID].AutoChargeInterval; interval != nil && *interval != autoChargeInterval { // Difference in autoChargeInterval, stop first previous one
 					sS.DisableAutoChargeSRun(s.runStates[runID])
 				}
 				go sS.EnableAutoChargeSRun(s, runID, autoChargeInterval) // Enable AutoCharging
@@ -790,10 +790,10 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 				acntDbt := acntCost.Abstracts
 				if s != nil {
 					s.lk.Lock()
-					if s.session.SRuns[runID].Charges == nil {
-						s.session.SRuns[runID].Charges = utils.NewEventCharges()
+					if s.SRuns[runID].Charges == nil {
+						s.SRuns[runID].Charges = utils.NewEventCharges()
 					}
-					s.session.SRuns[runID].Charges.Merge(acntCost)
+					s.SRuns[runID].Charges.Merge(acntCost)
 					if s.runStates[runID].lclDebit != nil {
 						acntDbt = utils.SumDecimal(acntDbt, s.runStates[runID].lclDebit)
 					}
@@ -816,13 +816,13 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 		if errTerminate := sS.terminateSessionNew(ctx, s); errTerminate != nil {
 			return errTerminate
 		}
-		if err := sS.removeStoredSession(ctx, s.session.ID); err != nil {
+		if err := sS.removeStoredSession(ctx, s.ID); err != nil {
 			withErrors = true
 		}
 	} else if storeInterval == -1 {
 		// Save even if withErrors is set so the backup includes any new charges.
 		if err := sS.storeSession(ctx, s); err != nil {
-			logSessionStoreError(s.session.ID, err)
+			logSessionStoreError(s.ID, err)
 			withErrors = true
 		}
 	}
@@ -835,11 +835,11 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 		// terminate corrections
 		if utils.OptAsBool(cch, utils.MetaTerminate) && s != nil {
 			if _, has := apiRply.AccountsUsage[runID]; has { // correct usage to reflect total usage instead of interm one
-				totalUsage, _ := s.session.SRuns[runID].TotalUsage.Duration()
+				totalUsage, _ := s.SRuns[runID].TotalUsage.Duration()
 				apiRply.AccountsUsage[runID] = totalUsage
 			}
-			if s.session.SRuns[runID].Charges != nil {
-				cgrEv.APIOpts[utils.MetaAccountsCost] = s.session.SRuns[runID].Charges
+			if s.SRuns[runID].Charges != nil {
+				cgrEv.APIOpts[utils.MetaAccountsCost] = s.SRuns[runID].Charges
 			}
 		}
 		// UsageRecords generation

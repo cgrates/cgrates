@@ -1893,12 +1893,12 @@ func TestGetRelocateSession(t *testing.T) {
 
 	sessions.pSessions = map[string]*session{
 		"s1": {
-			session: &utils.Session{ID: "testID"},
+			Session: &utils.Session{ID: "testID"},
 		},
 	}
 
 	expected := &session{
-		session: &utils.Session{ID: "testID"},
+		Session: &utils.Session{ID: "testID"},
 	}
 	rcv = sessions.getRelocateSession(ctx, "s1", "")
 	if !reflect.DeepEqual(rcv, expected) {
@@ -1940,11 +1940,11 @@ func TestSessionSSetSession(t *testing.T) {
 		if s == nil {
 			t.Error("Expected the session to be set")
 		}
-		if s.session.ID != cgrID {
-			t.Errorf("Expected %v, got %v", cgrID, s.session.ID)
+		if s.ID != cgrID {
+			t.Errorf("Expected %v, got %v", cgrID, s.ID)
 		}
-		if s.session.ClientConnID != clientConnID {
-			t.Errorf("Expected %v, recieved %v", clientConnID, s.session.ClientConnID)
+		if s.ClientConnID != clientConnID {
+			t.Errorf("Expected %v, recieved %v", clientConnID, s.ClientConnID)
 		}
 		if !sS.isSessionRegistered(cgrID, false) {
 			t.Error("Expected session to be registered as active")
@@ -2025,7 +2025,7 @@ func TestSessionSTerminateSessionNew(t *testing.T) {
 		sr.Charges.Abstracts = utils.NewDecimal(500, 0)
 		sr.UsageAdjustment = nil
 		s := &session{
-			session: &utils.Session{ID: cgrID,
+			Session: &utils.Session{ID: cgrID,
 				OriginCGREvent: cgrEv,
 				SRuns:          map[string]*utils.SRun{utils.MetaPrimary: sr},
 			},
@@ -2044,7 +2044,7 @@ func TestSessionSTerminateSessionNew(t *testing.T) {
 		sr.Charges.Abstracts = utils.NewDecimal(100, 0)
 		sr.UsageAdjustment = utils.NewDecimal(-40, 0)
 		s := &session{
-			session: &utils.Session{ID: cgrID,
+			Session: &utils.Session{ID: cgrID,
 				OriginCGREvent: cgrEv,
 				SRuns:          map[string]*utils.SRun{utils.MetaPrimary: sr},
 			},
@@ -2144,7 +2144,7 @@ func TestSessionSTerminateSessionNew(t *testing.T) {
 		}
 		sr.UsageAdjustment = utils.NewDecimal(30, 0)
 		s := &session{
-			session: &utils.Session{ID: cgrID,
+			Session: &utils.Session{ID: cgrID,
 				OriginCGREvent: cgrEv,
 				SRuns:          map[string]*utils.SRun{utils.MetaPrimary: sr},
 			},
@@ -2297,7 +2297,7 @@ func TestSessionSTerminateSessionNew2(t *testing.T) {
 		}
 		sr.UsageAdjustment = utils.NewDecimal(30, 0)
 		s := &session{
-			session: &utils.Session{ID: cgrID,
+			Session: &utils.Session{ID: cgrID,
 				OriginCGREvent: cgrEv,
 				SRuns:          map[string]*utils.SRun{utils.MetaPrimary: sr},
 			},
@@ -2321,7 +2321,7 @@ func TestSessionSTerminateSessionNew2(t *testing.T) {
 		sr.Charges.Abstracts = utils.NewDecimal(100, 0)
 		sr.UsageAdjustment = utils.NewDecimal(-40, 0)
 		s := &session{
-			session: &utils.Session{ID: cgrID,
+			Session: &utils.Session{ID: cgrID,
 				OriginCGREvent: cgrEv,
 				SRuns:          map[string]*utils.SRun{utils.MetaPrimary: sr},
 			},
@@ -2352,7 +2352,7 @@ func TestSessionSTerminateSessionNew2(t *testing.T) {
 		sr2.Charges = utils.NewEventCharges()
 		sr2.Charges.Abstracts = utils.NewDecimal(300, 0)
 		s := &session{
-			session: &utils.Session{ID: cgrID,
+			Session: &utils.Session{ID: cgrID,
 				OriginCGREvent: cgrEv,
 				SRuns: map[string]*utils.SRun{
 					utils.MetaPrimary: sr1,
@@ -2449,7 +2449,7 @@ func TestSetSTerminator(t *testing.T) {
 				utils.Logger = utils.NewStdLoggerWithWriter(&buf, "", 7)
 
 				ss := &session{
-					session: &utils.Session{ID: "id",
+					Session: &utils.Session{ID: "id",
 						OriginCGREvent: &utils.CGREvent{
 							Tenant: "cgrates.org",
 							ID:     "id1",
@@ -2485,7 +2485,7 @@ func TestSetSTerminator(t *testing.T) {
 
 	t.Run("Empty engine.MapEvent", func(t *testing.T) {
 		ss := &session{
-			session: &utils.Session{ID: "ssID",
+			Session: &utils.Session{ID: "ssID",
 				OriginCGREvent: &utils.CGREvent{
 					Tenant: "cgrates.org",
 					ID:     "ssID",
@@ -2514,7 +2514,7 @@ func TestSetSTerminator(t *testing.T) {
 
 	t.Run("OptsSesTTLMaxDelay not nil", func(t *testing.T) {
 		ss := &session{
-			session: &utils.Session{ID: "ssID",
+			Session: &utils.Session{ID: "ssID",
 				OriginCGREvent: &utils.CGREvent{
 					Tenant: "cgrates.org",
 					ID:     "ssID1",
@@ -2553,23 +2553,23 @@ func TestSetSTerminator(t *testing.T) {
 		if ss.sTerminator.endChan == nil {
 			t.Error("Expected endChan to be set")
 		}
-		if ss.session.TTL.Duration < time.Second || ss.session.TTL.Duration >= 2*time.Second {
-			t.Errorf("Expected ttl within 1s and 2s, received %s", ss.session.TTL.Duration)
+		if ss.TTL.Duration < time.Second || ss.TTL.Duration >= 2*time.Second {
+			t.Errorf("Expected ttl within 1s and 2s, received %s", ss.TTL.Duration)
 		}
-		if ss.session.TTL.LastUsed == nil || *ss.session.TTL.LastUsed != 2*time.Second {
-			t.Errorf("Expected ttlLastUsed 2s, received %+v", ss.session.TTL.LastUsed)
+		if ss.TTL.LastUsed == nil || *ss.TTL.LastUsed != 2*time.Second {
+			t.Errorf("Expected ttlLastUsed 2s, received %+v", ss.TTL.LastUsed)
 		}
-		if ss.session.TTL.LastUsage == nil || *ss.session.TTL.LastUsage != 3*time.Second {
-			t.Errorf("Expected ttlLastUsage 3s, received %+v", ss.session.TTL.LastUsage)
+		if ss.TTL.LastUsage == nil || *ss.TTL.LastUsage != 3*time.Second {
+			t.Errorf("Expected ttlLastUsage 3s, received %+v", ss.TTL.LastUsage)
 		}
-		if ss.session.TTL.Usage == nil || *ss.session.TTL.Usage != 4*time.Second {
-			t.Errorf("Expected ttlUsage 4s, received %+v", ss.session.TTL.Usage)
+		if ss.TTL.Usage == nil || *ss.TTL.Usage != 4*time.Second {
+			t.Errorf("Expected ttlUsage 4s, received %+v", ss.TTL.Usage)
 		}
 	})
 
 	t.Run("reset an existing terminator", func(t *testing.T) {
 		ss := &session{
-			session: &utils.Session{ID: "idS1",
+			Session: &utils.Session{ID: "idS1",
 				OriginCGREvent: &utils.CGREvent{
 					Tenant: "cgrates.org",
 					ID:     "idS2",
@@ -2593,7 +2593,7 @@ func TestSetSTerminator(t *testing.T) {
 			timer:   time.NewTimer(time.Hour),
 			endChan: make(chan struct{}),
 		}
-		ss.session.TTL = &utils.SessionTTL{
+		ss.TTL = &utils.SessionTTL{
 			Duration: time.Hour, LastUsed: utils.DurationPointer(time.Second),
 			Usage: utils.DurationPointer(time.Second), LastUsage: utils.DurationPointer(time.Second),
 		}
@@ -2605,24 +2605,24 @@ func TestSetSTerminator(t *testing.T) {
 			utils.OptsSesTTLUsage:     "8s",
 		})
 
-		if ss.session.TTL.Duration != 5*time.Second {
-			t.Errorf("Expected ttl 5s, received %s", ss.session.TTL.Duration)
+		if ss.TTL.Duration != 5*time.Second {
+			t.Errorf("Expected ttl 5s, received %s", ss.TTL.Duration)
 		}
-		if ss.session.TTL.LastUsed == nil || *ss.session.TTL.LastUsed != 6*time.Second {
-			t.Errorf("Expected ttlLastUsed 6s, received %+v", ss.session.TTL.LastUsed)
+		if ss.TTL.LastUsed == nil || *ss.TTL.LastUsed != 6*time.Second {
+			t.Errorf("Expected ttlLastUsed 6s, received %+v", ss.TTL.LastUsed)
 		}
-		if ss.session.TTL.LastUsage == nil || *ss.session.TTL.LastUsage != 7*time.Second {
-			t.Errorf("Expected ttlLastUsage 7s, received %+v", ss.session.TTL.LastUsage)
+		if ss.TTL.LastUsage == nil || *ss.TTL.LastUsage != 7*time.Second {
+			t.Errorf("Expected ttlLastUsage 7s, received %+v", ss.TTL.LastUsage)
 		}
-		if ss.session.TTL.Usage == nil || *ss.session.TTL.Usage != 8*time.Second {
-			t.Errorf("Expected ttlUsage 8s, received %+v", ss.session.TTL.Usage)
+		if ss.TTL.Usage == nil || *ss.TTL.Usage != 8*time.Second {
+			t.Errorf("Expected ttlUsage 8s, received %+v", ss.TTL.Usage)
 		}
 	})
 
 	t.Run("Manual termination", func(t *testing.T) {
 		sessions := NewSessionS(cfg, dm, cacheS, nil, connMgr)
 		ss := &session{
-			session: &utils.Session{ID: "sessionID",
+			Session: &utils.Session{ID: "sessionID",
 				OriginCGREvent: &utils.CGREvent{
 					Tenant: "cgrates.org",
 					ID:     "sessionID",
@@ -2649,7 +2649,7 @@ func TestSetSTerminator(t *testing.T) {
 		sessions.setSTerminator(ctx, ss, opts)
 		ss.sTerminator.endChan <- struct{}{}
 
-		if !sessions.isSessionRegistered(ss.session.ID, false) {
+		if !sessions.isSessionRegistered(ss.ID, false) {
 			t.Error("Expected session to remain registered since termination was manual")
 		}
 	})
@@ -2657,7 +2657,7 @@ func TestSetSTerminator(t *testing.T) {
 	t.Run("Automatic termination", func(t *testing.T) {
 		sessions := NewSessionS(cfg, dm, cacheS, nil, connMgr)
 		ss := &session{
-			session: &utils.Session{ID: "ssID",
+			Session: &utils.Session{ID: "ssID",
 				OriginCGREvent: &utils.CGREvent{
 					Tenant: "cgrates.org",
 					ID:     "ssID",
@@ -2693,7 +2693,7 @@ func TestSetSTerminator(t *testing.T) {
 		case <-done:
 		}
 
-		if sessions.isSessionRegistered(ss.session.ID, false) {
+		if sessions.isSessionRegistered(ss.ID, false) {
 			t.Error("Expected session to be unregistered after automatic termination")
 		}
 	})
@@ -2762,7 +2762,7 @@ func TestSessionSForceSTerminate(t *testing.T) {
 	if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil); err != nil {
 		t.Error(err)
 	}
-	if activeS := sessions.getSessions(s.session.ID, false); len(activeS) != 0 {
+	if activeS := sessions.getSessions(s.ID, false); len(activeS) != 0 {
 		t.Errorf("Expected session to be unregistered, recieved %v", activeS)
 	}
 }
@@ -2796,7 +2796,7 @@ func TestSessionSForceSTerminate2(t *testing.T) {
 	}
 
 	s := &session{
-		session: &utils.Session{ID: "originExtraUsage",
+		Session: &utils.Session{ID: "originExtraUsage",
 			OriginCGREvent: origEv,
 			SRuns: map[string]*utils.SRun{
 				"run1": {
@@ -2811,7 +2811,7 @@ func TestSessionSForceSTerminate2(t *testing.T) {
 		t.Error(err)
 	}
 
-	if activeS := sessions.getSessions(s.session.ID, false); len(activeS) != 0 {
+	if activeS := sessions.getSessions(s.ID, false); len(activeS) != 0 {
 		t.Errorf("Expected session to be unregistered, recieved %v", activeS)
 	}
 }
@@ -2855,7 +2855,7 @@ func TestSessionSForceSTerminateErrors(t *testing.T) {
 
 	t.Run("EEs: nil APIOpts", func(t *testing.T) {
 		s := &session{
-			session: &utils.Session{ID: "originID",
+			Session: &utils.Session{ID: "originID",
 				OriginCGREvent: origEv,
 				SRuns: map[string]*utils.SRun{
 					"run1": {
@@ -2867,7 +2867,7 @@ func TestSessionSForceSTerminateErrors(t *testing.T) {
 		}
 		sessions.registerSession(s, false)
 		expErr := "NOT_CONNECTED: EEs"
-		s.session.SRuns["run1"].CGREvent.APIOpts = nil
+		s.SRuns["run1"].CGREvent.APIOpts = nil
 		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil); err == nil || err.Error() != expErr {
 			t.Errorf("Expected error %v, \nrecieved %v", expErr, err)
 		}

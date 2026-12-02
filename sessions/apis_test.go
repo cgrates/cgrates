@@ -1475,7 +1475,7 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 	}
 
 	expS := &session{
-		session: &utils.Session{ID: "63d6015b6fe2ea85029d91e6944f3f2223f7eedb",
+		Session: &utils.Session{ID: "63d6015b6fe2ea85029d91e6944f3f2223f7eedb",
 			ClientConnID: "agent",
 			OriginCGREvent: &utils.CGREvent{
 				Tenant: "cgrates.org",
@@ -1525,10 +1525,10 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 	}
 	cgrId := args.APIOpts[utils.MetaCGRid].(string)
 	sS := sessions.getActivateSession(cgrId)
-	if !reflect.DeepEqual(sS.session, expS.session) {
-		t.Errorf("Expected %#v, \nrecieved %#v", expS.session, sS.session)
+	if !reflect.DeepEqual(sS.Session, expS.Session) {
+		t.Errorf("Expected %#v, \nrecieved %#v", expS.Session, sS.Session)
 	}
-	if got := len(sS.session.SRuns); got != 2 {
+	if got := len(sS.SRuns); got != 2 {
 		t.Errorf("Expected 2 SRuns, got %d", got)
 	}
 	for _, runID := range []string{"CHRG1", "CHRG2"} {
