@@ -203,6 +203,15 @@ templates
 	**\*cca**
 		Defined for convenience to follow the standard for the fields used in *Diameter* *CCA* messages.
 
+	**\*slr**
+		Default template used to process initial Sy *SLR* requests (see `Default templates`_).
+ 
+	**\*snr**
+		Default template used to build the Sy *SNR* request sent to the PCRF.
+ 
+	**\*str**
+		Default template used to process Sy *STR* requests.
+
 request_processors
 	List of processor profiles applied on request/replies. 
 
@@ -424,19 +433,84 @@ padding
 
 Spending limit reporting over Sy
 --------------------------------
-
-The Diameter agent is capable of receiving **SLR**, **STR** and **SNA** messages, as well as generating **SLA**, **SNR** and **STA** requests towards the PCRF. To enable these capabilities, several components must first be configured.
-
-ThresholdS connectivity
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-A bidirectional connection between **SessionS** and **ThresholdS** is required. This connection can be either custom or internal.
-
-Custom connection
-"""""""""""""""""
-
+ 
+The **DiameterAgent** can act as the OCS side of the *Sy* interface (spending limit reporting towards a PCRF). It:
+ 
+* receives **SLR** (Spending-Limit-Request) and **STR** (Session-Termination-Request) messages and answers them with **SLA** and **STA**;
+* generates **SNR** (Spending-Status-Notification-Request) messages towards the PCRF when the spending status of a subscriber changes;
+* receives the **SNA** answers to the SNR messages.
+ 
+How it works
+^^^^^^^^^^^^
+ 
+1. The PCRF sends an **initial SLR** (``SL-Request-Type`` *0*). The agent creates a *Sy session* in **SessionS** (``RequestType`` ``*sy``) and, for every *policy counter status* defined in the request, a dedicated profile in **ThresholdS**. The profiles are bound to the account (``Subscription-Id``).
+2. Whenever the balances of the account change (from charging, top-ups, etc.), **RALs** publishes the account summary to **ThresholdS**. When the filters of one of the session's thresholds match, the ``*sy_publish`` action is executed and **SessionS** asks the agent to send an **SNR** to the PCRF, carrying the name of the triggered policy counter status in ``Policy-Counter-Status``.
+3. The PCRF answers the SNR with an **SNA**.
+4. An **intermediate SLR** (``SL-Request-Type`` *1*) replaces the thresholds of the session with the ones defined in the new request.
+5. An **STR** terminates the session and removes all its thresholds.
+ 
+The Sy session is independent from the charging sessions (e.g. Gy/Ro) of the same account: the balances are only observed, never debited by Sy messages.
+ 
+Configuration
+^^^^^^^^^^^^^
+ 
+The following components must be enabled and connected:
+ 
 .. code-block:: json
-
+ 
+   "general": {
+     "node_id": "SyBox"
+   },
+   "schedulers": {
+     "enabled": true,
+     "thresholds_conns": ["*internal"]
+   },
+   "apiers": {
+     "enabled": true,
+     "scheduler_conns": ["*internal"]
+   },
+   "thresholds": {
+     "enabled": true,
+     "apiers_conns": ["*internal"]
+   },
+   "rals": {
+     "enabled": true,
+     "thresholds_conns": ["*internal"]
+   },
+   "sessions": {
+     "enabled": true,
+     "apiers_conns": ["*internal"],
+     "thresholds_conns": ["*birpc_internal"],
+     "chargers_conns": ["*internal"],
+     "rals_conns": ["*internal"],
+     "backup_interval": "5s"
+   },
+   "diameter_agent": {
+     "enabled": true,
+     "sessions_conns": ["*birpc_internal"],
+     "slr_template": "*slr",
+     "snr_template": "*snr",
+     "str_template": "*str"
+   }
+ 
+ThresholdS connectivity
+"""""""""""""""""""""""
+ 
+The bidirectional connection between **SessionS** and **ThresholdS** can be either internal or custom.
+ 
+Internal connection:
+ 
+.. code-block:: json
+ 
+   "sessions": {
+     "enabled": true,
+     "thresholds_conns": ["*birpc_internal"]
+   },
+ 
+Custom connection:
+ 
+.. code-block:: json
+ 
    "rpc_conns": {
      "*bijson_localhost_thresholds": {
        "conns": [
@@ -447,66 +521,119 @@ Custom connection
        ]
      }
    },
-
+ 
    "sessions": {
      "enabled": true,
      "thresholds_conns": ["*bijson_localhost_thresholds"]
    },
-
-Internal connection
-"""""""""""""""""""
-
+ 
+Default templates
+^^^^^^^^^^^^^^^^^
+ 
+Sy requests can be handled in two ways:
+ 
+* with the default templates (**\*slr**, **\*snr**, **\*str**) configured via *slr_template*, *snr_template* and *str_template*, which require no *request_processors* entry at all;
+* with dedicated *request_processors*, which give full control over the fields exchanged with CGRateS (described in the following sections).
+ 
+The default templates, defined in the *templates* section, are:
+ 
 .. code-block:: json
-
-   "sessions": {
-     "enabled": true,
-     "thresholds_conns": ["*birpc_internal"]
-   },
-
-A connection between **RALs** and **ThresholdS** is also required.
-
-.. code-block:: json
-
-   "rals": {
-     "enabled": true,
-     "thresholds_conns": ["*internal"]
-   },
-
+ 
+   "*slr": [
+     {"tag": "OriginID", "path": "*cgreq.OriginID", "type": "*variable",
+       "value": "~*req.Session-Id", "mandatory": true},
+     {"tag": "OriginHost", "path": "*cgreq.OriginHost", "type": "*variable",
+       "value": "~*req.Origin-Host", "mandatory": true},
+     {"tag": "OriginRealm", "path": "*cgreq.OriginRealm", "type": "*variable",
+       "value": "~*req.Origin-Realm", "mandatory": true},
+     {"tag": "DestinationRealm", "path": "*cgreq.DestinationRealm", "type": "*variable",
+       "value": "~*req.Destination-Realm", "mandatory": true},
+     {"tag": "DestinationHost", "path": "*cgreq.DestinationHost", "type": "*variable",
+       "value": "~*req.Destination-Host", "mandatory": true},
+     {"tag": "AuthApplicationId", "path": "*cgreq.AuthApplicationId", "type": "*variable",
+       "value": "~*vars.*appid", "mandatory": true},
+     {"tag": "Account", "path": "*cgreq.Account", "type": "*variable",
+       "value": "~*req.Subscription-Id.Subscription-Id-Data[~Subscription-Id-Type(0)]"},
+     {"tag": "RequestType", "path": "*cgreq.RequestType", "type": "*constant",
+       "value": "*sy"},
+     {"tag": "BalanceIDPolicyFilterNormal", "path": "*opts.*syPolicyFilters.THD_NORMAL",
+       "type": "*group", "new_branch": true, "mandatory": true,
+       "value": "*gt:~*asm.BalanceSummaries.balance_data.Value:0"},
+     {"tag": "BalanceIDPolicyFilterNormal", "path": "*opts.*syPolicyFilters.THD_NORMAL",
+       "type": "*group", "mandatory": true,
+       "value": "*lt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value"},
+     {"tag": "BalanceIDPolicyFilterThrottle", "path": "*opts.*syPolicyFilters.THD_THROTTLE",
+       "type": "*group", "new_branch": true, "mandatory": true,
+       "value": "*lte:~*asm.BalanceSummaries.balance_data.Value:0"},
+     {"tag": "BalanceIDPolicyFilterThrottle", "path": "*opts.*syPolicyFilters.THD_THROTTLE",
+       "type": "*group", "mandatory": true,
+       "value": "*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value"}
+   ],
+   "*snr": [
+     {"tag": "SessionId", "path": "*diamreq.Session-Id", "type": "*variable",
+       "value": "~*req.OriginID", "mandatory": true},
+     {"tag": "OriginHost", "path": "*diamreq.Origin-Host", "type": "*variable",
+       "value": "~*req.OriginHost", "mandatory": true},
+     {"tag": "OriginRealm", "path": "*diamreq.Origin-Realm", "type": "*variable",
+       "value": "~*req.OriginRealm", "mandatory": true},
+     {"tag": "DestinationRealm", "path": "*diamreq.Destination-Realm", "type": "*variable",
+       "value": "~*req.DestinationRealm", "mandatory": true},
+     {"tag": "DestinationHost", "path": "*diamreq.Destination-Host", "type": "*variable",
+       "value": "~*req.DestinationHost", "mandatory": true},
+     {"tag": "AuthApplicationId", "path": "*diamreq.Auth-Application-Id", "type": "*variable",
+       "value": "~*vars.*appid", "mandatory": true},
+     {"tag": "Policy-Counter-Identifier",
+       "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Identifier",
+       "type": "*group", "new_branch": true, "value": "Monthly"},
+     {"tag": "Policy-Counter-Status",
+       "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Status",
+       "type": "*group", "value": "~*opts.*syPolicyStatus"}
+   ],
+   "*str": [
+     {"tag": "OriginID", "path": "*cgreq.OriginID", "type": "*variable",
+       "value": "~*req.Session-Id", "mandatory": true},
+     {"tag": "OriginHost", "path": "*cgreq.OriginHost", "type": "*variable",
+       "value": "~*req.Origin-Host", "mandatory": true},
+     {"tag": "OriginRealm", "path": "*cgreq.OriginRealm", "type": "*variable",
+       "value": "~*req.Origin-Realm", "mandatory": true},
+     {"tag": "RequestType", "path": "*cgreq.RequestType", "type": "*constant",
+       "value": "*sy"}
+   ],
+ 
+With these defaults, an initial SLR creates two thresholds on the account's **balance_data** balance: **THD_NORMAL** (balance greater than 0) and **THD_THROTTLE** (balance less than or equal to 0).
+ 
 Processing Sy requests
 ^^^^^^^^^^^^^^^^^^^^^^
-
+ 
 Events received from the PCRF are processed through the configured ``request_processors``. Depending on the matching ``filters``, the request will be handled accordingly.
-
+ 
 Processing Initial SLR Requests
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
+"""""""""""""""""""""""""""""""
+ 
 To process an initial **SLR** request, the processor must contain at least the following filters:
-
+ 
 .. code-block:: json
-
+ 
    "filters": [
      "*string:~*vars.*cmd:SLR",
      "*string:~*req.SL-Request-Type:0"
    ],
-
-The first filter checks whether the Diameter command is ``SLR``.
-The second filter verifies that ``SL-Request-Type`` is ``0`` (initial request).
-
-Since an initial SLR starts a new Sy session, the ``"*initiate"`` flag must also be enabled:
-
+ 
+The first filter checks whether the Diameter command is ``SLR``. The second one verifies that ``SL-Request-Type`` is ``0`` (initial request).
+ 
+Since an initial SLR starts a new Sy session, the ``*initiate`` flag must also be enabled:
+ 
 .. code-block:: json
-
-   "flags": ["*initiate"],
-
+ 
+   "flags": ["*log", "*initiate"],
+ 
 Required request fields
-"""""""""""""""""""""""
-
-Inside ``request_fields``, populate the fields required to build the CGRateS event used to initiate the session.
-
-The following fields are mandatory:
-
+~~~~~~~~~~~~~~~~~~~~~~~
+ 
+Inside ``request_fields``, populate the fields required to build the CGRateS event used to initiate the session. The following fields are mandatory:
+ 
 .. code-block:: json
-
+ 
    {
      "tag": "OriginID",
      "path": "*cgreq.OriginID",
@@ -529,6 +656,27 @@ The following fields are mandatory:
      "mandatory": true
    },
    {
+     "tag": "DestinationRealm",
+     "path": "*cgreq.DestinationRealm",
+     "type": "*variable",
+     "value": "~*req.Destination-Realm",
+     "mandatory": true
+   },
+   {
+     "tag": "DestinationHost",
+     "path": "*cgreq.DestinationHost",
+     "type": "*variable",
+     "value": "~*req.Destination-Host",
+     "mandatory": true
+   },
+   {
+     "tag": "AuthApplicationId",
+     "path": "*cgreq.AuthApplicationId",
+     "type": "*variable",
+     "value": "~*req.Auth-Application-Id",
+     "mandatory": true
+   },
+   {
      "tag": "Account",
      "path": "*cgreq.Account",
      "type": "*variable",
@@ -541,46 +689,108 @@ The following fields are mandatory:
      "type": "*constant",
      "value": "*sy"
    },
-
+ 
 .. important::
-
+ 
    ``RequestType`` must be set to ``*sy``. Otherwise, the event will not be treated as a Sy session.
-
+ 
+   ``OriginID``, ``OriginHost`` and ``OriginRealm`` identify the Sy session and the diameter peer the SNR messages will be sent to. ``DestinationRealm``, ``DestinationHost`` and ``AuthApplicationId`` are stored with the session and are used by the ``*snr`` template to build the SNR.
+ 
 Dynamic threshold generation
-""""""""""""""""""""""""""""
-
-One or more additional fields are required to dynamically generate thresholds that trigger SNR messages towards the PCRF.
-
-These fields should:
-
-- use the path ``"*opts.*syPolicyFilters"``
-- use the type ``"*group"``
-- contain raw filter expressions used for threshold generation
-
-Example:
-
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 
+One or more additional fields are required to generate the thresholds that trigger SNR messages towards the PCRF. These fields must:
+ 
+- use the path ``*opts.*syPolicyFilters.<PolicyCounterStatus>``, where ``<PolicyCounterStatus>`` is the name of the policy counter status that will be reported in the SNR (e.g. ``THD_NORMAL``);
+- use the type ``*group``;
+- contain, as ``value``, a raw filter expression.
+ 
+All fields sharing the same ``<PolicyCounterStatus>`` are combined (all the filters must match) into **one** threshold profile. The first field of every status should set ``"new_branch": true``.
+ 
+Example, generating two thresholds out of one SLR:
+ 
 .. code-block:: json
-
+ 
    {
-     "tag": "BalanceValuePolicyFilter",
-     "path": "*opts.*syPolicyFilters",
+     "tag": "BalanceValuePolicyFilterNORMAL",
+     "path": "*opts.*syPolicyFilters.THD_NORMAL",
      "type": "*group",
-     "value": "*lte:~*asm.BalanceSummaries.balance_data.Value:1023"
+     "value": "*gte:~*asm.BalanceSummaries.balance_data.Value:1024",
+     "new_branch": true
+   },
+   {
+     "tag": "BalanceValuePolicyFilterNORMAL",
+     "path": "*opts.*syPolicyFilters.THD_NORMAL",
+     "type": "*group",
+     "value": "*lt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value"
+   },
+   {
+     "tag": "BalanceValuePolicyFilterTHROTTLE",
+     "path": "*opts.*syPolicyFilters.THD_THROTTLE",
+     "type": "*group",
+     "value": "*lte:~*asm.BalanceSummaries.balance_data.Value:1023",
+     "new_branch": true
+   },
+   {
+     "tag": "BalanceValuePolicyFilterTHROTTLE",
+     "path": "*opts.*syPolicyFilters.THD_THROTTLE",
+     "type": "*group",
+     "value": "*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value"
    }
-
-This filter triggers an SNR when the balance value of the balance with ID ``balance_data`` becomes less than or equal to ``1023``.
-
-Additional information about SNR generation is described later in this section.
-
+ 
+The filters are evaluated against the account summary (``*asm``) published by **RALs** on every balance change. For each balance, ``BalanceSummaries.<BalanceID>`` exposes:
+ 
+- ``Value``: the balance value after the change;
+- ``Initial``: the balance value before the change.
+ 
+Comparing ``Initial`` with ``Value`` makes the direction of the change part of the condition:
+ 
+- **THD_NORMAL** triggers when the balance ``balance_data`` is at least ``1024`` **and** it has just been credited (``Initial`` lower than ``Value``);
+- **THD_THROTTLE** triggers when the balance ``balance_data`` is at most ``1023`` **and** it has just been debited (``Initial`` higher than ``Value``).
+ 
+Without the direction filters, a threshold would also match unrelated balance updates while the balance stays on the same side of the limit.
+ 
+For every status, the following threshold profile is created automatically:
+ 
+.. list-table::
+   :widths: 25 75
+   :header-rows: 1
+ 
+   * - Field
+     - Value
+   * - Tenant
+     - tenant of the event
+   * - ID
+     - ``*sy_<OriginID>_<OriginHost>:<PolicyCounterStatus>`` (e.g. ``*sy_a1b2c3_Sy-CGR-DA:THD_NORMAL``)
+   * - FilterIDs
+     - the configured filters, plus ``*string:~*req.AccountID:<Account>``
+   * - MaxHits
+     - ``1``
+   * - Async
+     - ``true``
+   * - ActionIDs
+     - ``["*sy_publish"]``
+ 
+The threshold profiles live as long as the Sy session: they are replaced by an intermediate SLR and removed by an STR.
+ 
+Threshold lifecycle
+~~~~~~~~~~~~~~~~~~~
+ 
+Since ``MaxHits`` is ``1``, a threshold triggers once and cannot trigger again by itself. To keep the PCRF informed about every change of status, the thresholds of a session are linked to each other:
+ 
+- when the session is created, all its thresholds are triggerable;
+- when one threshold triggers (and its SNR is sent), all the **other** thresholds of the same session are reset and become triggerable again;
+- the threshold that has just triggered stays untriggerable until another threshold of the session triggers.
+ 
+As a result, the same status is never reported twice in a row, while a status can be reported again once any other status of the session has been reported. For example, with *THD_NORMAL* and *THD_THROTTLE*: after *THD_THROTTLE* triggers, *THD_THROTTLE* is blocked and *THD_NORMAL* is armed; when *THD_NORMAL* triggers later, *THD_NORMAL* is blocked and *THD_THROTTLE* is armed again.
+ 
 Building the SLA response
-"""""""""""""""""""""""""
-
-The ``reply_fields`` section defines the SLA response returned to the PCRF.
-
-Example:
-
+~~~~~~~~~~~~~~~~~~~~~~~~~
+ 
+The ``reply_fields`` section defines the SLA returned to the PCRF:
+ 
 .. code-block:: json
-
+ 
    "reply_fields": [
      {
        "tag": "FailedAVP",
@@ -657,49 +867,46 @@ Example:
        "value": "*now"
      }
    ]
-
+ 
 Processing Intermediate SLR Requests
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
+""""""""""""""""""""""""""""""""""""
+ 
 Intermediate SLR requests use the same flow as initial requests, with two differences:
-
-- ``SL-Request-Type`` must be ``1``
-- ``"*update"`` must be used instead of ``"*initiate"``
-
-Example:
-
+ 
+- ``SL-Request-Type`` must be ``1``;
+- ``*update`` must be used instead of ``*initiate``.
+ 
 .. code-block:: json
-
+ 
    "filters": [
      "*string:~*vars.*cmd:SLR",
      "*string:~*req.SL-Request-Type:1"
    ],
-   "flags": ["*update"],
-
-The existing threshold associated with the live session will be updated using the new ``request_fields`` values.
-
-The ``"*update"`` flag is required to update the session previously created by the initial SLR.
-
+   "flags": ["*log", "*update"],
+ 
+The request fields are the same as for the initial SLR (``OriginID``, ``OriginHost``, ``OriginRealm``, ``Account`` and ``RequestType`` are required), together with the new ``*opts.*syPolicyFilters.<PolicyCounterStatus>`` fields.
+ 
+When the update is processed, **all** the thresholds previously created for the session are removed and replaced by the ones generated from the intermediate SLR. Statuses present in the initial SLR but missing from the intermediate one stop being monitored. For example, an initial SLR defining *THD_NORMAL* and *THD_THROTTLE*, followed by an intermediate SLR defining only *NEVER_THROTTLE*, leaves the session with the single *NEVER_THROTTLE* threshold.
+ 
 Processing STR Requests
-^^^^^^^^^^^^^^^^^^^^^^^
-
+"""""""""""""""""""""""
+ 
 To process STR requests, the following filters and flags are required:
-
+ 
 .. code-block:: json
-
+ 
    "filters": [
      "*string:~*vars.*cmd:STR"
    ],
-   "flags": ["*terminate"],
-
-The filter checks whether the Diameter command is ``STR``.
-The ``"*terminate"`` flag instructs CGRateS to terminate the live session.
-
+   "flags": ["*log", "*terminate"],
+ 
+The ``*terminate`` flag instructs CGRateS to terminate the Sy session and remove all its thresholds.
+ 
 Required request fields for STR
-"""""""""""""""""""""""""""""""
-
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 
 .. code-block:: json
-
+ 
    "request_fields": [
      {
        "tag": "OriginID",
@@ -729,16 +936,12 @@ Required request fields for STR
        "value": "*sy"
      }
    ],
-
-These fields are used to generate the event responsible for terminating the CGRateS session.
-
+ 
 Building the STA response
-"""""""""""""""""""""""""
-
-The STA returned to the PCRF is generated from the ``reply_fields`` section:
-
+~~~~~~~~~~~~~~~~~~~~~~~~~
+ 
 .. code-block:: json
-
+ 
    "reply_fields": [
      {
        "tag": "Session-Id",
@@ -765,61 +968,48 @@ The STA returned to the PCRF is generated from the ``reply_fields`` section:
        "value": "2001"
      }
    ]
-
-Using SLR, STR, and SNR Templates
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-You can define reusable templates in the ``templates`` configuration section and reference them through the following Diameter agent configuration fields:
-
-.. code-block:: json
-
-   "slr_template": "*slr",
-   "snr_template": "*snr",
-   "str_template": "*str",
-
-SNR Generation
+ 
+SNR generation
 ^^^^^^^^^^^^^^
-
-When a threshold is triggered, CGRateS generates an SNR request towards the PCRF.
-
-By default, the SNR message is built using the ``"*snr"`` template from the ``templates`` section:
-
+ 
+When a threshold of a Sy session is triggered, CGRateS generates an SNR request and sends it to the PCRF over the diameter connection that opened the session. The message is built with the template referenced by ``snr_template`` (``*snr`` by default):
+ 
 .. code-block:: json
-
+ 
    "*snr": [
      {
        "tag": "SessionId",
        "path": "*diamreq.Session-Id",
        "type": "*variable",
-       "value": "~*req.Session-Id",
+       "value": "~*req.OriginID",
        "mandatory": true
      },
      {
        "tag": "OriginHost",
        "path": "*diamreq.Origin-Host",
        "type": "*variable",
-       "value": "~*req.Origin-Host",
+       "value": "~*req.OriginHost",
        "mandatory": true
      },
      {
        "tag": "OriginRealm",
        "path": "*diamreq.Origin-Realm",
        "type": "*variable",
-       "value": "~*req.Origin-Realm",
+       "value": "~*req.OriginRealm",
        "mandatory": true
      },
      {
        "tag": "DestinationRealm",
        "path": "*diamreq.Destination-Realm",
        "type": "*variable",
-       "value": "~*req.Destination-Realm",
+       "value": "~*req.DestinationRealm",
        "mandatory": true
      },
      {
        "tag": "DestinationHost",
        "path": "*diamreq.Destination-Host",
        "type": "*variable",
-       "value": "~*req.Destination-Host",
+       "value": "~*req.DestinationHost",
        "mandatory": true
      },
      {
@@ -840,22 +1030,88 @@ By default, the SNR message is built using the ``"*snr"`` template from the ``te
        "tag": "Policy-Counter-Status",
        "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Status",
        "type": "*group",
-       "value": "512KBPS"
-     },
-     {
-       "tag": "Pending-Policy-Counter-Information-Status",
-       "path": "*diamreq.Policy-Counter-Status-Report.Pending-Policy-Counter-Information.Policy-Counter-Status",
-       "type": "*group",
-       "value": "30GB"
-     },
-     {
-       "tag": "Pending-Policy-Counter-Information-Status-Change-Time",
-       "path": "*diamreq.Policy-Counter-Status-Report.Pending-Policy-Counter-Information.Pending-Policy-Counter-Change-Time",
-       "type": "*datetime",
-       "value": "*now"
+       "value": "~*opts.*syPolicyStatus"
      }
    ],
-
-When ``"snr_template"`` is configured, the fields in the SNR message are populated using data stored from the original PCRF events.
-
-You can customize the ``"*snr"`` template to control exactly which fields are included in the SNR sent to the PCRF.
+ 
+In this template:
+ 
+- ``~*req`` refers to the CGRateS event stored with the Sy session, i.e. the fields defined by the ``request_fields`` (or by the ``*slr`` template) of the SLR. This is why ``OriginID``, ``OriginHost``, ``OriginRealm``, ``DestinationRealm``, ``DestinationHost`` and ``AuthApplicationId`` must be populated when the session is initiated.
+- ``~*opts.*syPolicyStatus`` is the name of the policy counter status of the threshold that triggered (the ``<PolicyCounterStatus>`` part of the ``*opts.*syPolicyFilters`` path, e.g. ``THD_THROTTLE``).
+- ``*diamreq`` is the diameter request being built.
+ 
+The template can be customized to control exactly which fields are sent to the PCRF (for example the ``Policy-Counter-Identifier``).
+ 
+Building the SNR with a request processor
+"""""""""""""""""""""""""""""""""""""""""
+ 
+To generate the SNR without using the template, similarly to the rest of the requests, a *request_processor* matching the ``SNR`` command is required:
+ 
+.. code-block:: json
+ 
+   "filters": [
+     "*string:~*vars.*cmd:SNR"
+   ],
+ 
+The fields of the SNR are then defined in ``request_fields``:
+ 
+.. code-block:: json
+ 
+   "request_fields": [
+     {
+       "tag": "SessionId",
+       "path": "*diamreq.Session-Id",
+       "type": "*variable",
+       "value": "~*req.OriginID",
+       "mandatory": true
+     },
+     {
+       "tag": "OriginHost",
+       "path": "*diamreq.Origin-Host",
+       "type": "*variable",
+       "value": "~*req.OriginHost",
+       "mandatory": true
+     },
+     {
+       "tag": "OriginRealm",
+       "path": "*diamreq.Origin-Realm",
+       "type": "*variable",
+       "value": "~*req.OriginRealm",
+       "mandatory": true
+     },
+     {
+       "tag": "DestinationRealm",
+       "path": "*diamreq.Destination-Realm",
+       "type": "*variable",
+       "value": "~*req.DestinationRealm",
+       "mandatory": true
+     },
+     {
+       "tag": "DestinationHost",
+       "path": "*diamreq.Destination-Host",
+       "type": "*variable",
+       "value": "~*req.DestinationHost",
+       "mandatory": true
+     },
+     {
+       "tag": "AuthApplicationId",
+       "path": "*diamreq.Auth-Application-Id",
+       "type": "*variable",
+       "value": "~*vars.*appid",
+       "mandatory": true
+     },
+     {
+       "tag": "Policy-Counter-Identifier",
+       "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Identifier",
+       "type": "*group",
+       "value": "Monthly",
+       "new_branch": true
+     },
+     {
+       "tag": "Policy-Counter-Status",
+       "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Status",
+       "type": "*group",
+       "value": "~*opts.*syPolicyStatus"
+     }
+   ]
+ 
