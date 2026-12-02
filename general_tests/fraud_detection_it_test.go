@@ -19,6 +19,18 @@ import (
 	"github.com/cgrates/cgrates/utils"
 )
 
+// TestFraudDetectionAccountDisable tests a fraud detection setup built from
+// StatS and ThresholdS, where an account is disabled when its call count
+// during the night reaches a limit.
+//
+// Events for account 1001 are sent through SessionSv1.ProcessEvent, first to
+// StatS and then to ThresholdS. SQ_FRAUD counts only the events with SetupTime
+// between 20:00 and 07:59 using the *sum:1 metric. Once the sum reaches 10
+// within the TTL, TH_FRAUD_TEMP disables the account and logs it for the
+// admin. After the account is enabled back and the TTL expires, the same
+// events trigger TH_FRAUD_PERM, which needs two hits before it executes and
+// disables the account again.
+
 func TestFraudDetectionAccountDisable(t *testing.T) {
 	switch *utils.DBType {
 	case utils.MetaInternal:
