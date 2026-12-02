@@ -1201,8 +1201,12 @@ const CGRATES_CFG_JSON = `
 			"value": "*sy"},
 		{"tag": "BalanceIDPolicyFilterNormal", "path": "*opts.*syPolicyFilters.THD_NORMAL", "type": "*group", "new_branch": true,
 			"value": "*gt:~*asm.BalanceSummaries.balance_data.Value:0", "mandatory": true},
+		{"tag": "BalanceIDPolicyFilterNormal", "path": "*opts.*syPolicyFilters.THD_NORMAL", "type": "*group",
+			"value": "*lt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value", "mandatory": true},
 		{"tag": "BalanceIDPolicyFilterThrottle", "path": "*opts.*syPolicyFilters.THD_THROTTLE", "type": "*group", "new_branch": true,
-			"value": "*lte:~*asm.BalanceSummaries.balance_data.Value:0", "mandatory": true}
+			"value": "*lte:~*asm.BalanceSummaries.balance_data.Value:0", "mandatory": true},
+		{"tag": "BalanceIDPolicyFilterThrottle", "path": "*opts.*syPolicyFilters.THD_THROTTLE", "type": "*group",
+			"value": "*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value", "mandatory": true}
 	],
 	"*snr": [
           {"tag": "SessionId", "path": "*diamreq.Session-Id", "type": "*variable",

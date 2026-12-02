@@ -1874,12 +1874,26 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Mandatory:  utils.BoolPointer(true),
 			},
 			{
+				Tag:       utils.StringPointer("BalanceIDPolicyFilterNormal"),
+				Path:      utils.StringPointer("*opts.*syPolicyFilters.THD_NORMAL"),
+				Type:      utils.StringPointer(utils.MetaGroup),
+				Value:     utils.StringPointer("*lt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value"),
+				Mandatory: utils.BoolPointer(true),
+			},
+			{
 				Tag:        utils.StringPointer("BalanceIDPolicyFilterThrottle"),
 				Path:       utils.StringPointer("*opts.*syPolicyFilters.THD_THROTTLE"),
 				Type:       utils.StringPointer(utils.MetaGroup),
 				New_branch: utils.BoolPointer(true),
 				Value:      utils.StringPointer("*lte:~*asm.BalanceSummaries.balance_data.Value:0"),
-				Mandatory:  utils.BoolPointer(true)},
+				Mandatory:  utils.BoolPointer(true),
+			},
+			{
+				Tag:       utils.StringPointer("BalanceIDPolicyFilterThrottle"),
+				Path:      utils.StringPointer("*opts.*syPolicyFilters.THD_THROTTLE"),
+				Type:      utils.StringPointer(utils.MetaGroup),
+				Value:     utils.StringPointer("*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value"),
+				Mandatory: utils.BoolPointer(true)},
 		},
 		utils.MetaSNR: {
 			{

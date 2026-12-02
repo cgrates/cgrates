@@ -437,11 +437,23 @@
             "new_branch": true
           },
           {
+            "tag": "BalanceValuePolicyFilterNORMAL", // trigger only when the balance credits
+            "path": "*opts.*syPolicyFilters.THD_NORMAL",
+            "type": "*group",
+            "value": "*lt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value" // initial is lower than the current value
+          },
+          {
             "tag": "BalanceValuePolicyFilterTHROTTLE", // The balance Value which when under it, it will trigger the SNR
             "path": "*opts.*syPolicyFilters.THD_THROTTLE",
             "type": "*group",
             "value": "*lte:~*asm.BalanceSummaries.balance_data.Value:1023",
             "new_branch": true
+          },
+          {
+            "tag": "BalanceValuePolicyFilterTHROTTLE", // trigger only when the balance debits
+            "path": "*opts.*syPolicyFilters.THD_THROTTLE",
+            "type": "*group",
+            "value": "*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value" // initial is higher than the current value
           }
         ],
         "reply_fields": [
