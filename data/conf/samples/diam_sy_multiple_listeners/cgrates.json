@@ -449,6 +449,12 @@
             "path": "*opts.*syPolicyFilters.THD_THROTTLE",
             "type": "*group",
             "value": "*lte:~*asm.BalanceSummaries.balance_data.Value:85000"
+          },
+          {
+            "tag": "BalanceValuePolicyFilter",
+            "path": "*opts.*syPolicyFilters.THD_THROTTLE",
+            "type": "*group",
+            "value": "*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value"
           }
         ],
         "reply_fields": [

@@ -178,6 +178,7 @@ RP_1001,DR_DATA,*any,10`,
 		ID:     syThresholdID(syOriginID, "Sy-CGR-DA", "THD_NORMAL"),
 		FilterIDs: []string{
 			"*gte:~*asm.BalanceSummaries.balance_data.Value:1024",
+			"*lt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value",
 			"*string:~*req.AccountID:1001",
 		},
 		MaxHits:   1,
@@ -198,6 +199,7 @@ RP_1001,DR_DATA,*any,10`,
 		Tenant: "cgrates.org",
 		ID:     syThresholdID(syOriginID, "Sy-CGR-DA", "THD_THROTTLE"),
 		FilterIDs: []string{
+			"*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value",
 			"*lte:~*asm.BalanceSummaries.balance_data.Value:1023",
 			"*string:~*req.AccountID:1001",
 		},
@@ -320,41 +322,9 @@ RP_1001,DR_DATA,*any,10`,
 	snaSent := make(chan struct{})
 	// prepare to receive SNR when updating CCR
 	go func() {
-		// receive SNR from the first change on account even though status didnt change, any changes to the account that dont change the status after this, should not send an SNR
-		reply = diamClientSy.ReceivedMessage(2 * time.Second)
-		if reply == nil {
-			t.Fatal("received empty reply")
-		}
-		expected := fmt.Sprintf(`Spending-Status-Notification-Request (SNR)
-%s
-	Session-Id {Code:263,Flags:0x40,Length:16,VendorId:0,Value:UTF8String{%s},Padding:1}
-	Origin-Host {Code:264,Flags:0x40,Length:20,VendorId:0,Value:DiameterIdentity{Sy-CGR-DA},Padding:3}
-	Origin-Realm {Code:296,Flags:0x40,Length:20,VendorId:0,Value:DiameterIdentity{cgrates.org},Padding:1}
-	Destination-Realm {Code:283,Flags:0x40,Length:24,VendorId:0,Value:DiameterIdentity{dr-cgrates.org},Padding:2}
-	Destination-Host {Code:293,Flags:0x40,Length:20,VendorId:0,Value:DiameterIdentity{CGR-DA-DH},Padding:3}
-	Auth-Application-Id {Code:258,Flags:0x40,Length:12,VendorId:0,Value:Unsigned32{16777302}}
-	Policy-Counter-Status-Report {Code:2903,Flags:0xc0,Length:56,VendorId:10415,Value:Grouped{
-		Policy-Counter-Identifier {Code:2901,Flags:0xc0,Length:20,VendorId:10415,Value:UTF8String{Monthly},Padding:1},
-		Policy-Counter-Status {Code:2902,Flags:0xc0,Length:24,VendorId:10415,Value:UTF8String{THD_NORMAL},Padding:2},
-	}}
-`, reply.Header, syOriginID)
-		if expected != reply.String() {
-			t.Fatalf("expected \n<%v>, \nreceived \n<%v>", expected, reply.String())
-		}
-		// Send SNA
-		sna := diam.NewRequest(SSN, 16777302, nil)
-		sna.NewAVP(avp.SessionID, avp.Mbit, 0, datatype.UTF8String(syOriginID))
-		sna.NewAVP(avp.ResultCode, avp.Mbit, 0, datatype.Unsigned32(2001))
-		sna.NewAVP(avp.OriginHost, avp.Mbit, 0, datatype.DiameterIdentity("Sy-CGR-DA"))
-		sna.NewAVP(avp.OriginRealm, avp.Mbit, 0, datatype.DiameterIdentity("cgrates.org"))
-		// t.Log("sendingg msg: ", sna.PrettyDump())
-		if err := diamClientSy.SendMessage(sna); err != nil {
-			t.Errorf("failed to send diameter message: %v", err)
-		}
-
 		// receive SNR when policy status changes
 		reply = diamClientSy.ReceivedMessage(2 * time.Second)
-		expected = fmt.Sprintf(`Spending-Status-Notification-Request (SNR)
+		expected := fmt.Sprintf(`Spending-Status-Notification-Request (SNR)
 %s
 	Session-Id {Code:263,Flags:0x40,Length:16,VendorId:0,Value:UTF8String{%s},Padding:1}
 	Origin-Host {Code:264,Flags:0x40,Length:20,VendorId:0,Value:DiameterIdentity{Sy-CGR-DA},Padding:3}
@@ -371,7 +341,7 @@ RP_1001,DR_DATA,*any,10`,
 			t.Errorf("expected \n<%v>, \nreceived \n<%v>", expected, reply.String())
 		}
 		// Send SNA
-		sna = diam.NewRequest(SSN, 16777302, nil)
+		sna := diam.NewRequest(SSN, 16777302, nil)
 		sna.NewAVP(avp.SessionID, avp.Mbit, 0, datatype.UTF8String(syOriginID))
 		sna.NewAVP(avp.ResultCode, avp.Mbit, 0, datatype.Unsigned32(2001))
 		sna.NewAVP(avp.OriginHost, avp.Mbit, 0, datatype.DiameterIdentity("Sy-CGR-DA"))
@@ -1034,6 +1004,7 @@ RP_1001,DR_DATA,*any,10`,
 		ID:     syThresholdID(syOriginID, "Sy-CGR-DA", "THD_NORMAL"),
 		FilterIDs: []string{
 			"*gte:~*asm.BalanceSummaries.balance_data.Value:1024",
+			"*lt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value",
 			"*string:~*req.AccountID:1001",
 		},
 		MaxHits:   1,
@@ -1054,6 +1025,7 @@ RP_1001,DR_DATA,*any,10`,
 		Tenant: "cgrates.org",
 		ID:     syThresholdID(syOriginID, "Sy-CGR-DA", "THD_THROTTLE"),
 		FilterIDs: []string{
+			"*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value",
 			"*lte:~*asm.BalanceSummaries.balance_data.Value:1023",
 			"*string:~*req.AccountID:1001",
 		},
@@ -1198,41 +1170,9 @@ RP_1001,DR_DATA,*any,10`,
 	snaSent := make(chan struct{})
 	// prepare to receive SNR when updating CCR
 	go func() {
-		// receive SNR from the first change on account even though status didnt change, any changes to the account that dont change the status after this, should not send an SNR
-		reply = diamClientSy.ReceivedMessage(2 * time.Second)
-		if reply == nil {
-			t.Fatal("nil reply")
-		}
-		expected := fmt.Sprintf(`Spending-Status-Notification-Request (SNR)
-%s
-	Session-Id {Code:263,Flags:0x40,Length:16,VendorId:0,Value:UTF8String{%s},Padding:1}
-	Origin-Host {Code:264,Flags:0x40,Length:20,VendorId:0,Value:DiameterIdentity{Sy-CGR-DA},Padding:3}
-	Origin-Realm {Code:296,Flags:0x40,Length:20,VendorId:0,Value:DiameterIdentity{cgrates.org},Padding:1}
-	Destination-Realm {Code:283,Flags:0x40,Length:24,VendorId:0,Value:DiameterIdentity{dr-cgrates.org},Padding:2}
-	Destination-Host {Code:293,Flags:0x40,Length:20,VendorId:0,Value:DiameterIdentity{CGR-DA-DH},Padding:3}
-	Auth-Application-Id {Code:258,Flags:0x40,Length:12,VendorId:0,Value:Unsigned32{16777302}}
-	Policy-Counter-Status-Report {Code:2903,Flags:0xc0,Length:56,VendorId:10415,Value:Grouped{
-		Policy-Counter-Identifier {Code:2901,Flags:0xc0,Length:20,VendorId:10415,Value:UTF8String{Monthly},Padding:1},
-		Policy-Counter-Status {Code:2902,Flags:0xc0,Length:24,VendorId:10415,Value:UTF8String{THD_NORMAL},Padding:2},
-	}}
-`, reply.Header, syOriginID)
-		if expected != reply.String() {
-			t.Fatalf("expected \n<%v>, \nreceived \n<%v>", expected, reply.String())
-		}
-		// Send SNA
-		sna := diam.NewRequest(SSN, 16777302, nil)
-		sna.NewAVP(avp.SessionID, avp.Mbit, 0, datatype.UTF8String(syOriginID))
-		sna.NewAVP(avp.ResultCode, avp.Mbit, 0, datatype.Unsigned32(2001))
-		sna.NewAVP(avp.OriginHost, avp.Mbit, 0, datatype.DiameterIdentity("Sy-CGR-DA"))
-		sna.NewAVP(avp.OriginRealm, avp.Mbit, 0, datatype.DiameterIdentity("cgrates.org"))
-		// t.Log("sendingg msg: ", sna.PrettyDump())
-		if err := diamClientSy.SendMessage(sna); err != nil {
-			t.Errorf("failed to send diameter message: %v", err)
-		}
-
 		// receive SNR when policy status changes
 		reply = diamClientSy.ReceivedMessage(2 * time.Second)
-		expected = fmt.Sprintf(`Spending-Status-Notification-Request (SNR)
+		expected := fmt.Sprintf(`Spending-Status-Notification-Request (SNR)
 %s
 	Session-Id {Code:263,Flags:0x40,Length:16,VendorId:0,Value:UTF8String{%s},Padding:1}
 	Origin-Host {Code:264,Flags:0x40,Length:20,VendorId:0,Value:DiameterIdentity{Sy-CGR-DA},Padding:3}
@@ -1249,7 +1189,7 @@ RP_1001,DR_DATA,*any,10`,
 			t.Errorf("expected \n<%v>, \nreceived \n<%v>", expected, reply.String())
 		}
 		// Send SNA
-		sna = diam.NewRequest(SSN, 16777302, nil)
+		sna := diam.NewRequest(SSN, 16777302, nil)
 		sna.NewAVP(avp.SessionID, avp.Mbit, 0, datatype.UTF8String(syOriginID))
 		sna.NewAVP(avp.ResultCode, avp.Mbit, 0, datatype.Unsigned32(2001))
 		sna.NewAVP(avp.OriginHost, avp.Mbit, 0, datatype.DiameterIdentity("Sy-CGR-DA"))
@@ -1869,6 +1809,7 @@ RP_1001,DR_DATA,*any,10`,
 		ID:     syThresholdID(syOriginID, "CGR-DA", "THD_NORMAL"),
 		FilterIDs: []string{
 			"*gt:~*asm.BalanceSummaries.balance_data.Value:0",
+			"*lt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value",
 			"*string:~*req.AccountID:1001",
 		},
 		MaxHits:   1,
@@ -1889,6 +1830,7 @@ RP_1001,DR_DATA,*any,10`,
 		Tenant: "cgrates.org",
 		ID:     syThresholdID(syOriginID, "CGR-DA", "THD_THROTTLE"),
 		FilterIDs: []string{
+			"*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value",
 			"*lte:~*asm.BalanceSummaries.balance_data.Value:0",
 			"*string:~*req.AccountID:1001",
 		},
@@ -2085,6 +2027,7 @@ RP_1001,DR_DATA,*any,10`,
 			Tenant: "cgrates.org",
 			ID:     syThresholdID(syOriginID, "CGR-DA", "THD_THROTTLE"),
 			FilterIDs: []string{
+				"*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value",
 				"*lte:~*asm.BalanceSummaries.balance_data.Value:1023",
 				"*string:~*req.AccountID:1001",
 			},
@@ -2898,6 +2841,7 @@ RP_1001,DR_DATA,*any,10`,
 	time.Sleep(100 * time.Millisecond) // wait for DiameterAgent service to start
 	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
 	defer cancel()
+	engine.WaitForService(t, ctx, client, utils.SchedulerSv1)
 	engine.WaitForService(t, ctx, client, utils.SessionSv1)
 
 	diamClientRo, err := NewDiameterClient(cfg.DiameterAgentCfg().Listeners[0].Address, cfg.DiameterAgentCfg().OriginHost,
@@ -3231,8 +3175,9 @@ RP_1001,DR_DATA,*any,10`,
 			Tenant: "cgrates.org",
 			ID:     syThresholdID(syOriginID, "Sy-CGR-DA"+strconv.Itoa(i), "THD_THROTTLE"),
 			FilterIDs: []string{
-				utils.ConcatenatedKey(utils.MetaLessOrEqual, utils.DynamicDataPrefix+utils.MetaAsm+utils.NestingSep+utils.BalanceSummaries+utils.NestingSep+"balance_data"+utils.NestingSep+utils.Value, "85000"),
-				utils.ConcatenatedKey(utils.MetaString, utils.MetaDynReq+utils.NestingSep+utils.AccountID, "1001"),
+				"*gt:~*asm.BalanceSummaries.balance_data.Initial:~*asm.BalanceSummaries.balance_data.Value",
+				"*lte:~*asm.BalanceSummaries.balance_data.Value:85000",
+				"*string:~*req.AccountID:1001",
 			},
 			MaxHits:   1,
 			Async:     true,
