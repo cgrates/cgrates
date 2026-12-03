@@ -1818,6 +1818,24 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 		},
 		utils.MetaSLR: {
 			{
+				Tag:       utils.StringPointer("RemoteHost"),
+				Path:      utils.StringPointer(fmt.Sprintf("%s.RemoteHost", utils.MetaOpts)),
+				Type:      utils.StringPointer(utils.MetaVariable),
+				Value:     utils.StringPointer("~*vars.RemoteHost"),
+				Mandatory: utils.BoolPointer(true)},
+			{
+				Tag:       utils.StringPointer("PeerOriginHost"),
+				Path:      utils.StringPointer(fmt.Sprintf("%s.PeerOriginHost", utils.MetaOpts)),
+				Type:      utils.StringPointer(utils.MetaVariable),
+				Value:     utils.StringPointer("~*vars.PeerOriginHost"),
+				Mandatory: utils.BoolPointer(true)},
+			{
+				Tag:       utils.StringPointer("PeerOriginRealm"),
+				Path:      utils.StringPointer(fmt.Sprintf("%s.PeerOriginRealm", utils.MetaOpts)),
+				Type:      utils.StringPointer(utils.MetaVariable),
+				Value:     utils.StringPointer("~*vars.PeerOriginRealm"),
+				Mandatory: utils.BoolPointer(true)},
+			{
 				Tag:       utils.StringPointer("OriginID"),
 				Path:      utils.StringPointer(fmt.Sprintf("%s.OriginID", utils.MetaCgreq)),
 				Type:      utils.StringPointer(utils.MetaVariable),
@@ -1906,17 +1924,11 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Tag:       utils.StringPointer("OriginHost"),
 				Path:      utils.StringPointer(fmt.Sprintf("%s.Origin-Host", utils.MetaDiamreq)),
 				Type:      utils.StringPointer(utils.MetaVariable),
-				Value:     utils.StringPointer("~*req.OriginHost"),
+				Value:     utils.StringPointer("~*req.DestinationHost"),
 				Mandatory: utils.BoolPointer(true)},
 			{
 				Tag:       utils.StringPointer("OriginRealm"),
 				Path:      utils.StringPointer(fmt.Sprintf("%s.Origin-Realm", utils.MetaDiamreq)),
-				Type:      utils.StringPointer(utils.MetaVariable),
-				Value:     utils.StringPointer("~*req.OriginRealm"),
-				Mandatory: utils.BoolPointer(true)},
-			{
-				Tag:       utils.StringPointer("DestinationRealm"),
-				Path:      utils.StringPointer(fmt.Sprintf("%s.Destination-Realm", utils.MetaDiamreq)),
 				Type:      utils.StringPointer(utils.MetaVariable),
 				Value:     utils.StringPointer("~*req.DestinationRealm"),
 				Mandatory: utils.BoolPointer(true)},
@@ -1924,7 +1936,13 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Tag:       utils.StringPointer("DestinationHost"),
 				Path:      utils.StringPointer(fmt.Sprintf("%s.Destination-Host", utils.MetaDiamreq)),
 				Type:      utils.StringPointer(utils.MetaVariable),
-				Value:     utils.StringPointer("~*req.DestinationHost"),
+				Value:     utils.StringPointer("~*req.OriginHost"),
+				Mandatory: utils.BoolPointer(true)},
+			{
+				Tag:       utils.StringPointer("DestinationRealm"),
+				Path:      utils.StringPointer(fmt.Sprintf("%s.Destination-Realm", utils.MetaDiamreq)),
+				Type:      utils.StringPointer(utils.MetaVariable),
+				Value:     utils.StringPointer("~*req.OriginRealm"),
 				Mandatory: utils.BoolPointer(true)},
 			{
 				Tag:       utils.StringPointer("AuthApplicationId"),

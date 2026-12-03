@@ -381,6 +381,27 @@
         "flags": ["*log", "*initiate"],
         "request_fields": [
           {
+            "tag": "RemoteHost",
+            "path": "*opts.RemoteHost", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteHost",
+            "mandatory": true
+          },
+		      {
+            "tag": "PeerOriginHost", 
+            "path": "*opts.PeerOriginHost", 
+            "type": "*variable",
+			      "value": "~*vars.PeerOriginHost",
+            "mandatory": true
+          },
+		      {
+            "tag": "PeerOriginRealm",
+            "path": "*opts.PeerOriginRealm",
+            "type": "*variable",
+			      "value": "~*vars.PeerOriginRealm",
+            "mandatory": true
+          },
+          {
             "tag": "OriginID",
             "path": "*cgreq.OriginID",
             "type": "*variable",
@@ -547,6 +568,27 @@
         ],
         "flags": ["*log", "*update"],
         "request_fields": [
+          {
+            "tag": "RemoteHost",
+            "path": "*opts.RemoteHost", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteHost",
+            "mandatory": true
+          },
+		      {
+            "tag": "PeerOriginHost", 
+            "path": "*opts.PeerOriginHost", 
+            "type": "*variable",
+			      "value": "~*vars.PeerOriginHost",
+            "mandatory": true
+          },
+		      {
+            "tag": "PeerOriginRealm",
+            "path": "*opts.PeerOriginRealm",
+            "type": "*variable",
+			      "value": "~*vars.PeerOriginRealm",
+            "mandatory": true
+          },
           {
             "tag": "OriginID",
             "path": "*cgreq.OriginID",

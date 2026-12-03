@@ -267,6 +267,10 @@ func (da *DiameterAgent) handleMessage(c diam.Conn, m *diam.Message) {
 			utils.RemoteHost:  utils.NewLeafNode(c.RemoteAddr().String()),
 		},
 	}
+	if peer, ok := smpeer.FromContext(c.Context()); ok {
+		reqVars.Map[utils.PeerOriginHost] = utils.NewLeafNode(string(peer.OriginHost))
+		reqVars.Map[utils.PeerOriginRealm] = utils.NewLeafNode(string(peer.OriginRealm))
+	}
 	if da.caps.IsLimited() {
 		if err := da.caps.Allocate(); err != nil {
 			diamErr(c, m, diam.TooBusy, reqVars, da.cgrCfg, da.filterS)
@@ -620,7 +624,7 @@ func (da *DiameterAgent) sendConnStatusReport(metadata *smpeer.Metadata, status,
 	}
 }
 
-// handleConns handles all connections to the agent and registers them for DPR support.
+// handleConns handles all connections to the agent and registers them for DPR and SNR support.
 func (da *DiameterAgent) handleConns(peers <-chan diam.Conn) {
 	for c := range peers {
 		localAddr, remoteAddr := c.LocalAddr().String(), c.RemoteAddr().String()
@@ -794,7 +798,27 @@ func (da *DiameterAgent) V1SpendingStatusNotification(_ *context.Context, cgrEv 
 				utils.DiameterAgent, utils.ToJSON(cgrEv.Event)))
 		return utils.NewErrMandatoryIeMissing(utils.OriginID)
 	}
-	// try to get the conection from registered peers using OriginHost and OriginRealm
+	// try to get the conection from registered peers using RemoteAddress or PeerOriginHost and PeerOriginRealm if RemoteAddress isnt found
+	remoteHost, err := cgrEv.OptAsString(utils.RemoteHost)
+	if err != nil {
+		utils.Logger.Warning(
+			fmt.Sprintf("<%s> RemoteHost not found in SNR event, trying to find peer using PeerOriginHost and PeerOriginHost: %s",
+				utils.DiameterAgent, utils.ToJSON(cgrEv.Event)))
+	}
+	peerOriginHost, err := cgrEv.OptAsString(utils.PeerOriginHost)
+	if err != nil {
+		utils.Logger.Warning(
+			fmt.Sprintf("<%s> cannot send SNR, missing PeerOriginHost in event: %s",
+				utils.DiameterAgent, utils.ToJSON(cgrEv.Event)))
+		return utils.NewErrMandatoryIeMissing(utils.PeerOriginHost)
+	}
+	peerOriginRealm, err := cgrEv.OptAsString(utils.PeerOriginRealm)
+	if err != nil {
+		utils.Logger.Warning(
+			fmt.Sprintf("<%s> cannot send SNR, missing PeerOriginRealm in event: %s",
+				utils.DiameterAgent, utils.ToJSON(cgrEv.Event)))
+		return utils.NewErrMandatoryIeMissing(utils.PeerOriginRealm)
+	}
 	originHost, err := cgrEv.FieldAsString(utils.OriginHost)
 	if err != nil {
 		utils.Logger.Warning(
@@ -802,29 +826,13 @@ func (da *DiameterAgent) V1SpendingStatusNotification(_ *context.Context, cgrEv 
 				utils.DiameterAgent, utils.ToJSON(cgrEv.Event)))
 		return utils.NewErrMandatoryIeMissing(utils.OriginHost)
 	}
-	originRealm, err := cgrEv.FieldAsString(utils.OriginRealm)
-	if err != nil {
-		utils.Logger.Warning(
-			fmt.Sprintf("<%s> cannot send SNR, missing OriginRealm in event: %s",
-				utils.DiameterAgent, utils.ToJSON(cgrEv.Event)))
-		return utils.NewErrMandatoryIeMissing(utils.OriginRealm)
-	}
-	var conn diam.Conn // the first connection matching OriginHost and OriginRealm
-	da.peersLck.Lock()
-	for _, c := range da.peers {
-		meta, ok := smpeer.FromContext(c.Context()) // this will get the OriginHost and OriginRealm that were used to create the client connection
-		if ok &&
-			string(meta.OriginHost) == originHost &&
-			string(meta.OriginRealm) == originRealm {
-			conn = c
-			break
-		}
-	}
-	da.peersLck.Unlock()
+
+	// the first connection matching OriginHost and OriginRealm
+	conn := da.findPeerConn(remoteHost, peerOriginHost, peerOriginRealm)
 	if conn == nil {
 		utils.Logger.Warning(
-			fmt.Sprintf("<%s> could't retrieve a peer conection from OriginID <%s>, OriginHost <%v> and OriginRealm <%v>",
-				utils.DiameterAgent, ssID, originHost, originRealm))
+			fmt.Sprintf("<%s> could't retrieve a peer conection from OriginID <%s>, PeerOriginHost <%v> and PeerOriginRealm <%v>",
+				utils.DiameterAgent, ssID, peerOriginHost, peerOriginRealm))
 		return utils.ErrMandatoryIeMissing
 	}
 
@@ -868,8 +876,8 @@ func (da *DiameterAgent) V1SpendingStatusNotification(_ *context.Context, cgrEv 
 	if !passFilters { // take from *snr template if it didnt pass any RequestProcessors filters
 		if err = aReq.SetFields(da.cgrCfg.TemplatesCfg()[da.cgrCfg.DiameterAgentCfg().SNRTemplate]); err != nil {
 			utils.Logger.Warning(
-				fmt.Sprintf("<%s> cannot send SNR with OriginID <%s>, OriginHost <%v> and OriginRealm <%v>, err: %s",
-					utils.DiameterAgent, ssID, originHost, originRealm, err.Error()))
+				fmt.Sprintf("<%s> cannot send SNR with OriginID <%s> and OriginHost <%v>, err: <%v>",
+					utils.DiameterAgent, ssID, originHost, err))
 			return utils.ErrServerError
 		}
 	}
@@ -880,8 +888,8 @@ func (da *DiameterAgent) V1SpendingStatusNotification(_ *context.Context, cgrEv 
 	if err = updateDiamMsgFromNavMap(m, aReq.diamreq,
 		da.cgrCfg.GeneralCfg().DefaultTimezone); err != nil {
 		utils.Logger.Warning(
-			fmt.Sprintf("<%s> cannot send SNR session with OriginID <%s>, OriginHost <%v> and OriginRealm <%v>, err: %s",
-				utils.DiameterAgent, ssID, originHost, originRealm, err.Error()))
+			fmt.Sprintf("<%v> cannot send SNR session with OriginID <%s>and  OriginHost <%v>, err: <%v>",
+				utils.DiameterAgent, ssID, originHost, err))
 		return utils.ErrServerError
 	}
 
@@ -942,4 +950,26 @@ func (da *DiameterAgent) V1SpendingStatusNotification(_ *context.Context, cgrEv 
 				utils.DiameterAgent, ssID, originHost, replyTimeout))
 		return utils.ErrTimedOut
 	}
+}
+
+// findPeerConn returns the connection for a Sy peer. It first tries the exact
+// RemoteHost address, then falls back to any live connection whose CER identity
+// (Origin-Host/Origin-Realm) matches, e.g. the same client after a reconnect.
+// Not thread-safe
+func (da *DiameterAgent) findPeerConn(remoteHost, originHost, originRealm string) diam.Conn {
+	da.peersLck.Lock()
+	defer da.peersLck.Unlock()
+	if remoteHost != "" {
+		if c, has := da.peers[remoteHost]; has {
+			return c
+		}
+	}
+	for _, c := range da.peers {
+		if peer, ok := smpeer.FromContext(c.Context()); ok &&
+			string(peer.OriginHost) == originHost &&
+			string(peer.OriginRealm) == originRealm {
+			return c
+		}
+	}
+	return nil
 }
