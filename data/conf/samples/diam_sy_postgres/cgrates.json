@@ -381,6 +381,27 @@
         "flags": ["*log", "*initiate"],
         "request_fields": [
           {
+            "tag": "RemoteAddress",
+            "path": "*opts.RemoteAddress", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteAddress",
+            "mandatory": true
+          },
+		      {
+            "tag": "RemoteHost", 
+            "path": "*opts.RemoteHost", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteHost",
+            "mandatory": true
+          },
+		      {
+            "tag": "RemoteRealm",
+            "path": "*opts.RemoteRealm",
+            "type": "*variable",
+			      "value": "~*vars.RemoteRealm",
+            "mandatory": true
+          },
+          {
             "tag": "OriginID",
             "path": "*cgreq.OriginID",
             "type": "*variable",
@@ -548,6 +569,27 @@
         "flags": ["*log", "*update"],
         "request_fields": [
           {
+            "tag": "RemoteAddress",
+            "path": "*opts.RemoteAddress", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteAddress",
+            "mandatory": true
+          },
+		      {
+            "tag": "RemoteHost", 
+            "path": "*opts.RemoteHost", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteHost",
+            "mandatory": true
+          },
+		      {
+            "tag": "RemoteRealm",
+            "path": "*opts.RemoteRealm",
+            "type": "*variable",
+			      "value": "~*vars.RemoteRealm",
+            "mandatory": true
+          },
+          {
             "tag": "OriginID",
             "path": "*cgreq.OriginID",
             "type": "*variable",
@@ -673,22 +715,22 @@
       //     "*string:~*vars.*cmd:SNR"
       //   ],
       //   "request_fields": [ // build the SN request. ~*req and ~*opts fields are defined from the SLR request and ~*opts.*syPolicyStatus is the current policy status, picked dynamically from the SLR *syPolicyFilters path
-      //     {"tag": "SessionId", "path": "*diamreq.Session-Id", "type": "*variable",
-      //       "value": "~*req.OriginID", "mandatory": true},
-      //     {"tag": "OriginHost", "path": "*diamreq.Origin-Host", "type": "*variable",
-      //       "value": "~*req.OriginHost", "mandatory": true},
-      //     {"tag": "OriginRealm", "path": "*diamreq.Origin-Realm", "type": "*variable",
-      //       "value": "~*req.OriginRealm", "mandatory": true},
-      //     {"tag": "DestinationRealm", "path": "*diamreq.Destination-Realm", "type": "*variable",
-      //       "value": "~*req.DestinationRealm", "mandatory": true},
-      //     {"tag": "DestinationHost", "path": "*diamreq.Destination-Host", "type": "*variable",
-      //       "value": "~*req.DestinationHost", "mandatory": true},
-      //     {"tag": "AuthApplicationId", "path": "*diamreq.Auth-Application-Id", "type": "*variable",
-      //       "value": "~*vars.*appid", "mandatory": true},
-      //     {"tag": "Policy-Counter-Identifier", "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Identifier", "type": "*group", 
-      //       "value": "Monthly", "new_branch": true},
-      //     {"tag": "Policy-Counter-Status", "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Status", "type": "*group", 
-      //       "value": "~*opts.*syPolicyStatus"}
+      // {"tag": "SessionId", "path": "*diamreq.Session-Id", "type": "*variable",
+      //   "value": "~*req.OriginID", "mandatory": true},
+      // {"tag": "OriginHost", "path": "*diamreq.Origin-Host", "type": "*variable",
+      //   "value": "~*req.DestinationHost", "mandatory": true},
+      // {"tag": "OriginRealm", "path": "*diamreq.Origin-Realm", "type": "*variable",
+      //   "value": "~*req.DestinationRealm", "mandatory": true},
+      // {"tag": "DestinationHost", "path": "*diamreq.Destination-Host", "type": "*variable",
+	    //   "value": "~*req.OriginHost", "mandatory": true},
+      // {"tag": "DestinationRealm", "path": "*diamreq.Destination-Realm", "type": "*variable",
+      //   "value": "~*req.OriginRealm", "mandatory": true},
+      // {"tag": "AuthApplicationId", "path": "*diamreq.Auth-Application-Id", "type": "*variable",
+      //   "value": "~*vars.*appid", "mandatory": true},
+      // {"tag": "Policy-Counter-Identifier", "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Identifier", "type": "*group", 
+      //   "value": "Monthly", "new_branch": true},
+      // {"tag": "Policy-Counter-Status", "path": "*diamreq.Policy-Counter-Status-Report.Policy-Counter-Status", "type": "*group", 
+      //   "value": "~*opts.*syPolicyStatus"}
       //   ]
       // },
       {
