@@ -151,6 +151,8 @@ func (aL *actExport) execute(ctx context.Context, data utils.MapStorage, _ strin
 	if eesConns, err = engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaEEs, aL.tnt, data, nil, aL.fltrS); err != nil {
 		return
 	}
+	opts := data[utils.MetaOpts].(map[string]any)
+	opts[utils.MetaEventSource] = utils.MetaActions
 	var rply map[string]map[string]any
 	return aL.connMgr.Call(ctx, eesConns,
 		utils.EeSv1ProcessEvent, &utils.CGREventWithEeIDs{
@@ -159,7 +161,7 @@ func (aL *actExport) execute(ctx context.Context, data utils.MapStorage, _ strin
 				Tenant:  aL.tnt,
 				ID:      utils.GenUUID(),
 				Event:   data[utils.MetaReq].(map[string]any),
-				APIOpts: data[utils.MetaOpts].(map[string]any),
+				APIOpts: opts,
 			},
 		}, &rply)
 }

@@ -71,6 +71,10 @@ func (aL *actSetBalance) execute(ctx context.Context, data utils.MapStorage, trg
 			break
 		}
 	}
+	if args.APIOpts == nil {
+		args.APIOpts = make(map[string]any)
+	}
+	args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 	var rply string
 	return aL.connMgr.Call(ctx, conns,
 		utils.AccountSv1ActionSetBalance, args, &rply)
@@ -119,6 +123,10 @@ func (aL *actRemBalance) execute(ctx context.Context, data utils.MapStorage, trg
 			break
 		}
 	}
+	if args.APIOpts == nil {
+		args.APIOpts = make(map[string]any)
+	}
+	args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 	var rply string
 	return aL.connMgr.Call(ctx, conns,
 		utils.AccountSv1ActionRemoveBalance, args, &rply)

@@ -138,6 +138,7 @@ func (cS *ChargerS) processEvent(ctx context.Context, tnt string, cgrEv *utils.C
 		if err != nil {
 			return nil, err
 		}
+		clonedEv.APIOpts[utils.MetaEventSource] = utils.MetaChargers
 		if err = cS.connMgr.Call(ctx, attrConns,
 			utils.AttributeSv1ProcessEvent, clonedEv, &evReply); err != nil {
 			if err.Error() != utils.ErrNotFound.Error() {

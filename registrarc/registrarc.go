@@ -80,6 +80,7 @@ func (dhS *RegistrarCService) registerRPCHosts() {
 			if err != nil {
 				continue
 			}
+			args.Opts[utils.MetaEventSource] = utils.MetaRegistrarc
 			var rply string
 			if err := dhS.connMgr.Call(context.TODO(), []string{connID}, utils.RegistrarSv1RegisterRPCHosts, args, &rply); err != nil {
 				utils.Logger.Warning(fmt.Sprintf("<%s> Unable to set the hosts to the conn with ID <%s> because : %s",
@@ -97,7 +98,9 @@ func unregisterHosts(connMgr *engine.ConnManager, regCfg *config.RegistrarCCfg, 
 			if tnt == utils.MetaDefault {
 				tnt = dTnt
 			}
-			if err := connMgr.Call(context.TODO(), []string{connID}, method, NewUnregisterArgs(tnt, hostCfgs), &rply); err != nil {
+			args := NewUnregisterArgs(tnt, hostCfgs)
+			args.Opts[utils.MetaEventSource] = utils.MetaRegistrarc
+			if err := connMgr.Call(context.TODO(), []string{connID}, method, args, &rply); err != nil {
 				utils.Logger.Warning(fmt.Sprintf("<%s> Unable to unregister the hosts with tenant<%s> to the conn with ID <%s> because : %s",
 					utils.RegistrarC, tnt, connID, err))
 			}

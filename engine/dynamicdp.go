@@ -88,7 +88,10 @@ func (dDP *DynamicDP) fieldAsInterface(fldPath []string) (val any, err error) {
 		}
 		var account utils.Account
 		if err = dDP.fs.connMgr.Call(dDP.ctx, acctConns, utils.AccountSv1GetAccount,
-			&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]}}, &account); err != nil {
+			&utils.TenantIDWithAPIOpts{
+				TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]},
+				APIOpts:  map[string]any{utils.MetaEventSource: utils.MetaFilters},
+			}, &account); err != nil {
 			return
 		}
 		//construct dataProvider from account and set it further
@@ -104,7 +107,10 @@ func (dDP *DynamicDP) fieldAsInterface(fldPath []string) (val any, err error) {
 		}
 		var reply utils.ResourceWithConfig
 		if err := dDP.fs.connMgr.Call(dDP.ctx, resConns, utils.ResourceSv1GetResourceWithConfig,
-			&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]}}, &reply); err != nil {
+			&utils.TenantIDWithAPIOpts{
+				TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]},
+				APIOpts:  map[string]any{utils.MetaEventSource: utils.MetaFilters},
+			}, &reply); err != nil {
 			return nil, err
 		}
 		dp := utils.NewObjectDP(&reply)
@@ -119,8 +125,10 @@ func (dDP *DynamicDP) fieldAsInterface(fldPath []string) (val any, err error) {
 		}
 		var statValues map[string]*utils.Decimal
 		if err := dDP.fs.connMgr.Call(dDP.ctx, statConns, utils.StatSv1GetQueueDecimalMetrics,
-			&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]}},
-			&statValues); err != nil {
+			&utils.TenantIDWithAPIOpts{
+				TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]},
+				APIOpts:  map[string]any{utils.MetaEventSource: utils.MetaFilters},
+			}, &statValues); err != nil {
 			return nil, err
 		}
 		for k, v := range statValues {
@@ -136,7 +144,7 @@ func (dDP *DynamicDP) fieldAsInterface(fldPath []string) (val any, err error) {
 			return false, err
 		}
 		var trendSum utils.TrendSummary
-		if err := dDP.fs.connMgr.Call(dDP.ctx, trendConns, utils.TrendSv1GetTrendSummary, &utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]}}, &trendSum); err != nil {
+		if err := dDP.fs.connMgr.Call(dDP.ctx, trendConns, utils.TrendSv1GetTrendSummary, &utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]}, APIOpts: map[string]any{utils.MetaEventSource: utils.MetaFilters}}, &trendSum); err != nil {
 			return nil, err
 		}
 		dp := utils.NewObjectDP(trendSum)
@@ -150,7 +158,7 @@ func (dDP *DynamicDP) fieldAsInterface(fldPath []string) (val any, err error) {
 			return false, err
 		}
 		var rankingSum utils.RankingSummary
-		if err := dDP.fs.connMgr.Call(dDP.ctx, rnkConns, utils.RankingSv1GetRankingSummary, &utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]}}, &rankingSum); err != nil {
+		if err := dDP.fs.connMgr.Call(dDP.ctx, rnkConns, utils.RankingSv1GetRankingSummary, &utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: dDP.tenant, ID: fldPath[1]}, APIOpts: map[string]any{utils.MetaEventSource: utils.MetaFilters}}, &rankingSum); err != nil {
 			return nil, err
 		}
 		dp := utils.NewObjectDP(rankingSum)

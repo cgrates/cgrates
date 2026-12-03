@@ -103,8 +103,9 @@ func populateStatsForLoadRoute(ctx context.Context, cfg *config.CGRConfig,
 			connIDs,
 			utils.StatSv1GetQueueDecimalMetrics,
 			&utils.TenantIDWithAPIOpts{
-				TenantID: &utils.TenantID{
-					Tenant: tenant, ID: statWithMetric[0]}},
+				TenantID: &utils.TenantID{Tenant: tenant, ID: statWithMetric[0]},
+				APIOpts:  map[string]any{utils.MetaEventSource: utils.MetaRoutes},
+			},
 			&metrics); err != nil &&
 			err.Error() != utils.ErrNotFound.Error() {
 			utils.Logger.Warning(

@@ -194,7 +194,10 @@ func (erS *ERService) processEvent(cgrEv *utils.CGREvent,
 	rdrCfg *config.EventReaderCfg) (reply *sessions.V1ProcessEventReply, err error) {
 	startTime := time.Now()
 	replyState := utils.OK
-
+	if cgrEv.APIOpts == nil {
+		cgrEv.APIOpts = make(map[string]any)
+	}
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaERs
 	// Defer stats and thresholds processing to ensure it happens even with early returns.
 	defer func() {
 		endTime := time.Now()
@@ -221,7 +224,8 @@ func (erS *ERService) processEvent(cgrEv *utils.CGREvent,
 				utils.EventReaderID:  rdrCfg.ID,
 			},
 			APIOpts: map[string]any{
-				utils.MetaEventType: utils.EventPerformanceReport,
+				utils.MetaEventType:   utils.EventPerformanceReport,
+				utils.MetaEventSource: utils.MetaERs,
 			},
 		}
 
@@ -559,8 +563,9 @@ func (erS *ERService) exportRawEvent(event *erEvent, processingFailed bool) erro
 		&utils.CGREventWithEeIDs{
 			EeIDs: exporterIDs,
 			CGREvent: &utils.CGREvent{
-				Tenant: erS.cfg.GeneralCfg().DefaultTenant,
-				Event:  event.rawEvent,
+				Tenant:  erS.cfg.GeneralCfg().DefaultTenant,
+				Event:   event.rawEvent,
+				APIOpts: map[string]any{utils.MetaEventSource: utils.MetaERs},
 			},
 		}, &reply)
 }

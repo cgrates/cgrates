@@ -415,6 +415,7 @@ func (sa *SIPAgent) processRequest(reqProcessor *config.RequestProcessor,
 		if err != nil {
 			return
 		}
+		cgrEv.APIOpts[utils.MetaEventSource] = utils.SIPAgent
 		err = sa.connMgr.Call(context.TODO(), sessionsConns, utils.SessionSv1ProcessEvent,
 			cgrEv, rply)
 		if err != nil {
@@ -460,7 +461,8 @@ func (sa *SIPAgent) processRequest(reqProcessor *config.RequestProcessor,
 			utils.RequestProcessorID: reqProcessor.ID,
 		},
 		APIOpts: map[string]any{
-			utils.MetaEventType: utils.EventPerformanceReport,
+			utils.MetaEventType:   utils.EventPerformanceReport,
+			utils.MetaEventSource: utils.SIPAgent,
 		},
 	}
 

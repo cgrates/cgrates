@@ -81,7 +81,10 @@ func (rkS *RankingS) computeRanking(ctx context.Context, rkP *utils.RankingProfi
 		var floatMetrics map[string]float64
 		if err := rkS.connMgr.Call(context.Background(), statConns,
 			utils.StatSv1GetQueueFloatMetrics,
-			&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: rkP.Tenant, ID: statID}},
+			&utils.TenantIDWithAPIOpts{
+				TenantID: &utils.TenantID{Tenant: rkP.Tenant, ID: statID},
+				APIOpts:  map[string]any{utils.MetaEventSource: utils.MetaRankings},
+			},
 			&floatMetrics); err != nil {
 			utils.Logger.Warning(
 				fmt.Sprintf(
@@ -143,7 +146,8 @@ func (rkS *RankingS) processThresholds(rk *utils.Ranking) (err error) {
 		return
 	}
 	opts := map[string]any{
-		utils.MetaEventType: utils.RankingUpdate,
+		utils.MetaEventType:   utils.RankingUpdate,
+		utils.MetaEventSource: utils.MetaRankings,
 	}
 	var thIDs []string
 	if len(rk.Config().ThresholdIDs) != 0 {
@@ -192,7 +196,8 @@ func (rkS *RankingS) processEEs(rk *utils.Ranking) (err error) {
 		return
 	}
 	opts := map[string]any{
-		utils.MetaEventType: utils.RankingUpdate,
+		utils.MetaEventType:   utils.RankingUpdate,
+		utils.MetaEventSource: utils.MetaRankings,
 	}
 	sortedStatIDs := make([]string, len(rk.SortedStatIDs))
 	copy(sortedStatIDs, rk.SortedStatIDs)

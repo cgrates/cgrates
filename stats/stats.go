@@ -296,6 +296,7 @@ func (s *StatS) processThresholds(ctx context.Context, sQs []*matchedStatQueue, 
 		opts = make(map[string]any)
 	}
 	opts[utils.MetaEventType] = utils.StatUpdate
+	opts[utils.MetaEventSource] = utils.MetaStats
 	var withErrs bool
 	for _, m := range sQs {
 		if len(m.profile.ThresholdIDs) == 1 &&
@@ -344,6 +345,7 @@ func (s *StatS) processEEs(ctx context.Context, sQs []*matchedStatQueue, opts ma
 	if opts == nil {
 		opts = make(map[string]any)
 	}
+	opts[utils.MetaEventSource] = utils.MetaStats
 	for _, m := range sQs {
 		metrics := make(map[string]any)
 		for metricID, metric := range m.statQueue.SQMetrics {

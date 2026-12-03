@@ -58,6 +58,7 @@ func processRequest(ctx context.Context, reqProcessor *config.RequestProcessor,
 	case utils.MetaDryRun: // do nothing on CGRateS side, logging handled above
 
 	case utils.MetaSessionS:
+		cgrEv.APIOpts[utils.MetaEventSource] = agentName
 		rply := new(sessions.V1ProcessEventReply)
 		err = connMgr.Call(ctx, sessionsConns, utils.SessionSv1ProcessEvent,
 			cgrEv, rply)
@@ -113,7 +114,8 @@ func processRequest(ctx context.Context, reqProcessor *config.RequestProcessor,
 			utils.RequestProcessorID: reqProcessor.ID,
 		},
 		APIOpts: map[string]any{
-			utils.MetaEventType: utils.EventPerformanceReport,
+			utils.MetaEventType:   utils.EventPerformanceReport,
+			utils.MetaEventSource: agentName,
 		},
 	}
 
@@ -181,6 +183,7 @@ func processAgRequest(ctx context.Context, reqProcessor *config.RequestProcessor
 	case utils.MetaDryRun: // do nothing on CGRateS side, logging handled above
 
 	case utils.MetaSessionS:
+		cgrEv.APIOpts[utils.MetaEventSource] = agentName
 		rply := new(sessions.V1ProcessEventReply)
 		err = connMgr.Call(ctx, sessionsConns, utils.SessionSv1ProcessEvent,
 			cgrEv, rply)

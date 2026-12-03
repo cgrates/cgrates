@@ -69,6 +69,7 @@ func (aL *actURLog) execute(ctx context.Context, data utils.MapStorage, tnt stri
 		optsMS = utils.MapStorage{}
 	}
 	optsMS[utils.MetaChargers] = false // do not try to get the chargers for urLog
+	optsMS[utils.MetaEventSource] = utils.MetaActions
 	oNm := map[string]*utils.OrderedNavigableMap{
 		utils.MetaUR: utils.NewOrderedNavigableMap(),
 	}

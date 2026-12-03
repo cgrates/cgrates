@@ -321,6 +321,7 @@ func (s *ResourceS) processThresholds(ctx context.Context, tnt string, ev *utils
 		opts = make(map[string]any)
 	}
 	opts[utils.MetaEventType] = utils.ResourceUpdate
+	opts[utils.MetaEventSource] = utils.MetaResources
 
 	var withErrs bool
 	for _, r := range rs {

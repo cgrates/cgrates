@@ -102,7 +102,7 @@ func (eeS *EeS) attrSProcessEvent(ctx context.Context, cgrEv *utils.CGREvent, at
 		utils.IfaceAsString(cgrEv.APIOpts[utils.OptsContext]),
 		utils.MetaEEs)
 	cgrEv.APIOpts[utils.OptsAttributesProfileIDs] = attrIDs
-
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaEEs
 	attrConns, err := engine.GetConnIDs(ctx, eeS.cfg.EEsNoLksCfg().Conns, utils.MetaAttributes, cgrEv.Tenant, cgrEv.AsDataProvider(), nil, eeS.fltrS)
 	if err != nil {
 		return
@@ -139,6 +139,10 @@ func ExportWithAttempts(ctx context.Context, exp EventExporter, eEv any, key any
 							utils.EEs, exp.Cfg().ID, utils.EFs, errConn.Error()))
 					return
 				}
+				if args.APIOpts == nil {
+					args.APIOpts = make(map[string]any)
+				}
+				args.APIOpts[utils.MetaEventSource] = utils.MetaEEs
 				if err = connMngr.Call(ctx, efsConns,
 					utils.EfSv1ProcessEvent, args, &reply); err != nil {
 					utils.Logger.Warning(

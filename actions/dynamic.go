@@ -175,6 +175,7 @@ func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorag
 				return err
 			}
 		}
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the ThresholdProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -356,7 +357,7 @@ func (aL *actDynamicStats) execute(ctx context.Context, data utils.MapStorage, t
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the StatQueueProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -500,7 +501,7 @@ func (aL *actDynamicAttribute) execute(ctx context.Context, data utils.MapStorag
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the AttributeProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -645,7 +646,7 @@ func (aL *actDynamicResource) execute(ctx context.Context, data utils.MapStorage
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the ResourceProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -789,7 +790,7 @@ func (aL *actDynamicTrend) execute(ctx context.Context, data utils.MapStorage, t
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the TrendProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -909,7 +910,7 @@ func (aL *actDynamicRanking) execute(ctx context.Context, data utils.MapStorage,
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the RankingProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -1013,7 +1014,7 @@ func (aL *actDynamicFilter) execute(ctx context.Context, data utils.MapStorage, 
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the Filter based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -1273,7 +1274,7 @@ func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, t
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the RouteProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -1471,7 +1472,7 @@ func (aL *actDynamicRate) execute(ctx context.Context, data utils.MapStorage, tr
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the RateProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -1635,7 +1636,7 @@ func (aL *actDynamicIP) execute(ctx context.Context, data utils.MapStorage, trgI
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the IPProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
@@ -1858,7 +1859,7 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 				return err
 			}
 		}
-
+		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 		// create the ActionProfile based on the populated parameters
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,

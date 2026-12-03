@@ -381,6 +381,7 @@ func (s *ThresholdS) processAttributeS(ctx context.Context, tnt string, mt *matc
 	cgrEv.APIOpts[utils.OptsContext] = utils.FirstNonEmpty(
 		utils.IfaceAsString(cgrEv.APIOpts[utils.OptsContext]),
 		utils.MetaThresholds)
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaThresholds
 	var rplyAttr utils.AttributesProcessEventReply
 	if err = s.cm.Call(ctx, attrConns, utils.AttributeSv1ProcessEvent, cgrEv, &rplyAttr); err != nil {
 		if err.Error() != utils.ErrNotFound.Error() {
@@ -417,6 +418,7 @@ func (s *ThresholdS) processEEs(ctx context.Context, opts map[string]any, mt *ma
 	sortedFilterIDs := slices.Clone(mt.profile.FilterIDs)
 	slices.Sort(sortedFilterIDs)
 	opts[utils.MetaEventType] = utils.ThresholdHit
+	opts[utils.MetaEventSource] = utils.MetaThresholds
 	cgrEv := &utils.CGREvent{
 		Tenant: mt.threshold.Tenant,
 		ID:     utils.GenUUID(),

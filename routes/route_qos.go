@@ -109,7 +109,10 @@ func populatStatsForQOSRoute(ctx context.Context, cfg *config.CGRConfig,
 	for _, statID := range statIDs {
 		var metrics map[string]*utils.Decimal
 		if err = connMgr.Call(ctx, connIDs, utils.StatSv1GetQueueDecimalMetrics,
-			&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: tenant, ID: statID}}, &metrics); err != nil &&
+			&utils.TenantIDWithAPIOpts{
+				TenantID: &utils.TenantID{Tenant: tenant, ID: statID},
+				APIOpts:  map[string]any{utils.MetaEventSource: utils.MetaRoutes},
+			}, &metrics); err != nil &&
 			err.Error() != utils.ErrNotFound.Error() {
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s getting statMetrics for stat : %s", utils.RouteS, err.Error(), statID))

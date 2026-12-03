@@ -60,6 +60,8 @@ func (expEv *FailedExportersLog) ReplayFailedPosts(ctx context.Context, attempts
 			return err
 		}
 		if err := expLogger.WriteMessage(content); err != nil {
+			opts := expLogger.GetMeta()
+			opts[utils.MetaEventSource] = utils.MetaEFs
 			var reply string
 			// if there are any errors in kafka, we will post in FailedPostDirectory
 			return expEv.connMngr.Call(ctx, expEv.cfg.LoggerCfg().EFsConns, utils.EfSv1ProcessEvent,
@@ -69,7 +71,7 @@ func (expEv *FailedExportersLog) ReplayFailedPosts(ctx context.Context, attempts
 					Event:     event,
 					FailedDir: expLogger.FldPostDir,
 					Module:    utils.Kafka,
-					APIOpts:   expLogger.GetMeta(),
+					APIOpts:   opts,
 				}, &reply)
 		}
 	}

@@ -213,7 +213,7 @@ func (pa *PrometheusAgent) updateStatsMetrics() {
 			adminsConnID := adminConns[connIdx]
 			if err := pa.cm.Call(context.Background(), []string{adminsConnID},
 				utils.AdminSv1GetStatQueueProfileIDs,
-				&utils.ArgsItemIDs{}, &sqIDs); err != nil {
+				&utils.ArgsItemIDs{APIOpts: map[string]any{utils.MetaEventSource: utils.PrometheusAgent}}, &sqIDs); err != nil {
 				utils.Logger.Err(fmt.Sprintf(
 					"<%s> failed to retrieve all StatQueue IDs (connID=%q): %v",
 					utils.PrometheusAgent, adminsConnID, err))
@@ -233,6 +233,7 @@ func (pa *PrometheusAgent) updateStatsMetrics() {
 				utils.StatSv1GetQueueFloatMetrics,
 				&utils.TenantIDWithAPIOpts{
 					TenantID: tenantID,
+					APIOpts:  map[string]any{utils.MetaEventSource: utils.PrometheusAgent},
 				}, &metrics)
 			if err != nil && err.Error() != utils.ErrNotFound.Error() {
 				utils.Logger.Err(fmt.Sprintf(
@@ -261,6 +262,7 @@ func (pa *PrometheusAgent) updateCacheStats() {
 			utils.CacheSv1GetStats,
 			&utils.AttrCacheIDsWithAPIOpts{
 				CacheIDs: pa.cfg.PrometheusAgentCfg().CacheIDs,
+				APIOpts:  map[string]any{utils.MetaEventSource: utils.PrometheusAgent},
 			}, &reply); err != nil {
 			utils.Logger.Err(fmt.Sprintf(
 				"<%s> failed to retrieve cache stats (connID=%q): %v",
@@ -375,7 +377,8 @@ func (c *coreMetricsCollector) Collect(ch chan<- prometheus.Metric) {
 		if err := c.cm.Call(context.Background(), []string{connID},
 			utils.CoreSv1Status,
 			&cores.V1StatusParams{
-				Debug: true,
+				Debug:   true,
+				APIOpts: map[string]any{utils.MetaEventSource: utils.PrometheusAgent},
 			},
 			&reply); err != nil {
 			utils.Logger.Err(fmt.Sprintf(

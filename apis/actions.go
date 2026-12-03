@@ -189,6 +189,7 @@ func (admS *AdminSv1) SetActionProfile(ctx context.Context, ap *utils.ActionProf
 		if err != nil {
 			return utils.APIErrorHandler(err)
 		}
+		ap.APIOpts[utils.MetaEventSource] = utils.AdminS
 		if err := admS.connMgr.Call(ctx, connIDs, utils.ActionSv1Reschedule, &utils.TenantIDWithAPIOpts{
 			TenantID: &utils.TenantID{Tenant: ap.Tenant, ID: ap.ID},
 			APIOpts:  ap.APIOpts,

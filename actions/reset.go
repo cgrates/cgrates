@@ -40,6 +40,10 @@ func (aL *actResetStat) execute(ctx context.Context, data utils.MapStorage, trgI
 	if statsConns, err = engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaStats, aL.tnt, data, nil, aL.fltrS); err != nil {
 		return
 	}
+	if args.APIOpts == nil {
+		args.APIOpts = make(map[string]any)
+	}
+	args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 	var rply string
 	return aL.connMgr.Call(ctx, statsConns,
 		utils.StatSv1ResetStatQueue, args, &rply)
@@ -74,6 +78,10 @@ func (aL *actResetThreshold) execute(ctx context.Context, data utils.MapStorage,
 	if threshConns, err = engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaThresholds, aL.tnt, data, nil, aL.fltrS); err != nil {
 		return
 	}
+	if args.APIOpts == nil {
+		args.APIOpts = make(map[string]any)
+	}
+	args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 	var rply string
 	return aL.connMgr.Call(ctx, threshConns,
 		utils.ThresholdSv1ResetThreshold, args, &rply)
