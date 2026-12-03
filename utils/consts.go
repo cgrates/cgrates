@@ -801,6 +801,8 @@ const (
 	SLR                     = "SLR"
 	SNR                     = "SNR"
 	RemoteHost              = "RemoteHost"
+	PeerOriginHost          = "PeerOriginHost"
+	PeerOriginRealm         = "PeerOriginRealm"
 	Local                   = "local"
 	TCP                     = "tcp"
 	UDP                     = "udp"
