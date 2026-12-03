@@ -188,9 +188,6 @@ func processAgRequest(ctx context.Context, reqProcessor *config.RequestProcessor
 			return
 		}
 		agReq.setCGRReply(rply, err)
-		if maxUsage, has := minAccountUsage(agReq.CGRReply); has {
-			agReq.Vars.Map[utils.CapMaxUsage] = utils.NewLeafNode(maxUsage)
-		}
 	}
 	if err = agReq.SetFields(reqProcessor.ReplyFields); err != nil {
 		return

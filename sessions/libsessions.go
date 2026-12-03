@@ -285,7 +285,7 @@ func (v1Rply *V1ProcessEventReply) AsNavigableMap() map[string]*utils.DataNode {
 		for k, v := range v1Rply.AccountsUsage {
 			usage.Map[k] = utils.NewLeafNode(v)
 		}
-		cgrReply[utils.CapMaxUsage] = usage
+		cgrReply[utils.CapAccountsUsage] = usage
 	}
 	if v1Rply.IPsAllocation != nil {
 		ipAlloc := &utils.DataNode{Type: utils.NMMapType, Map: make(map[string]*utils.DataNode)}
@@ -351,6 +351,7 @@ func (v1Rply *V1ProcessEventReply) AsNavigableMap() map[string]*utils.DataNode {
 		for k, cost := range v1Rply.RatesCost {
 			costs.Map[k] = utils.NewLeafNode(cost)
 		}
+		cgrReply[utils.CapRatesCost] = costs
 	}
 	if v1Rply.STIRIdentity != nil {
 		stir := &utils.DataNode{Type: utils.NMMapType, Map: make(map[string]*utils.DataNode)}
@@ -358,6 +359,17 @@ func (v1Rply *V1ProcessEventReply) AsNavigableMap() map[string]*utils.DataNode {
 			stir.Map[k] = utils.NewLeafNode(v)
 		}
 		cgrReply[utils.OptsStirIdentity] = stir
+	}
+	if v1Rply.EventExporters != nil {
+		ees := &utils.DataNode{Type: utils.NMMapType, Map: make(map[string]*utils.DataNode)}
+		for k, exporters := range v1Rply.EventExporters {
+			eesIDs := &utils.DataNode{Type: utils.NMSliceType, Slice: make([]*utils.DataNode, len(exporters))}
+			for i, v := range exporters {
+				eesIDs.Slice[i] = utils.NewLeafNode(v)
+			}
+			ees.Map[k] = eesIDs
+		}
+		cgrReply[utils.CapEventExporters] = ees
 	}
 	if v1Rply.UsageRecords != nil {
 		usageRecords := &utils.DataNode{Type: utils.NMMapType, Map: make(map[string]*utils.DataNode)}

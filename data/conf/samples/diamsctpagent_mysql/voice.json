@@ -122,7 +122,7 @@
 					"tag": "GrantedUnits",
 					"path": "*rep.Granted-Service-Unit.CC-Time",
 					"type": "*variable",
-					"value": "~*cgrep.MaxUsage{*durationSeconds}",
+					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds}",
 					"mandatory": true
 				},
 			],
@@ -159,13 +159,13 @@
 					"path": "*rep.Result-Code", "type": "*constant", "value": "5030", "blocker": true},
 				{"tag": "ResultCode", "path": "*rep.Result-Code", "type": "*constant", "value": "2001"},
 				{"tag": "GrantedUnits", "path": "*rep.Granted-Service-Unit.CC-Time", "type": "*variable",
-					"value": "~*cgrep.MaxUsage{*durationSeconds}", "mandatory": true},
+					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds}", "mandatory": true},
 			],
 		},
 		{
 			"id": "VoiceTerminateEmulate",
 			"filters": ["*string:~*vars.*cmd:CCR", "*string:~*req.CC-Request-Type:1",
-				"*prefix:~*req.Service-Context-Id:voice","*eq:~*cgrep.MaxUsage:0"],
+				"*prefix:~*req.Service-Context-Id:voice","*eq:~*cgrep.AccountsUsage[*primary]:0"],
 			"flags": ["*sessions"],
 			"requestFields":[
 				{"tag": "OptSession", "path": "*opts.*session", "type": "*constant", "value": "true"},
@@ -230,7 +230,7 @@
 					"path": "*rep.Result-Code", "type": "*constant", "value": "5030", "blocker": true},
 				{"tag": "ResultCode", "path": "*rep.Result-Code", "type": "*constant", "value": "2001"},
 				{"tag": "GrantedUnits", "path": "*rep.Granted-Service-Unit.CC-Time", "type": "*variable",
-					"value": "~*cgrep.MaxUsage{*durationSeconds}", "mandatory": true},
+					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds}", "mandatory": true},
 			],
 		},
 		{

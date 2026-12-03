@@ -1068,10 +1068,13 @@ const (
 	CapResourceAllocation   = "ResourceAllocation"
 	AllocatedIPField        = "AllocatedIP"
 	CapMaxUsage             = "MaxUsage"
+	CapAccountsUsage        = "AccountsUsage"
 	CapRoutes               = "Routes"
 	CapRouteProfiles        = "RouteProfiles"
 	CapThresholds           = "Thresholds"
 	CapStatQueues           = "StatQueues"
+	CapRatesCost            = "RatesCost"
+	CapEventExporters       = "EventExporters"
 )
 
 const (

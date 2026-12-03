@@ -106,7 +106,7 @@
         ],
         "replyFields": [
           {"tag": "CCATemplate", "type": "*template", "value": "*cca"},
-          {"tag": "GrantedUnits", "path": "*rep.Granted-Service-Unit.CC-Time", "type": "*variable", "value": "~*cgrep.MaxUsage.*primary{*durationSeconds}", "mandatory": true}
+          {"tag": "GrantedUnits", "path": "*rep.Granted-Service-Unit.CC-Time", "type": "*variable", "value": "~*cgrep.AccountsUsage.*primary{*durationSeconds}", "mandatory": true}
         ]
       },
       {
@@ -132,7 +132,7 @@
         ],
         "replyFields": [
           {"tag": "CCATemplate", "type": "*template", "value": "*cca"},
-          {"tag": "GrantedUnits", "path": "*rep.Granted-Service-Unit.CC-Time", "type": "*variable", "value": "~*cgrep.MaxUsage.*primary{*durationSeconds}", "mandatory": true}
+          {"tag": "GrantedUnits", "path": "*rep.Granted-Service-Unit.CC-Time", "type": "*variable", "value": "~*cgrep.AccountsUsage.*primary{*durationSeconds}", "mandatory": true}
         ]
       },
       {

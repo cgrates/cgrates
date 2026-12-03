@@ -82,7 +82,7 @@
           { "tag": "Error", "path": "*rep.Error", "type": "*variable",
             "value": "~*cgrep.Error" },
           { "tag": "MaxUsage", "path": "*rep.MaxUsage", "type": "*variable",
-            "value": "~*vars.MaxUsage{*durationSeconds}" },
+            "value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds}" },
           { "tag": "Routes", "path": "*rep.Routes", "type": "*variable",
             "value": "~*cgrep.RouteProfiles[*primary]{*routesDigest}" },
           { "tag": "Attributes", "path": "*rep.Attributes", "type": "*variable",

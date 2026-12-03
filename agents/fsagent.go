@@ -237,7 +237,7 @@ func (fsa *FSsessions) authorizePark(uuid string, connIdx int, destNr string, cg
 }
 
 func minAccountUsage(cgrRply *utils.DataNode) (time.Duration, bool) {
-	maxUsage, has := cgrRply.Map[utils.CapMaxUsage]
+	maxUsage, has := cgrRply.Map[utils.CapAccountsUsage]
 	if !has || maxUsage == nil {
 		return 0, false
 	}

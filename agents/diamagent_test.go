@@ -102,7 +102,7 @@ func TestProcessRequest(t *testing.T) {
 				Value: utils.NewRSRParsersMustCompile("2001", utils.InfieldSep)},
 			{Tag: "GrantedUnits",
 				Type: utils.MetaVariable, Path: utils.MetaRep + utils.NestingSep + "Granted-Service-Unit.CC-Time",
-				Value:     utils.NewRSRParsersMustCompile("~*cgrep.MaxUsage.*primary{*durationSeconds}", utils.InfieldSep),
+				Value:     utils.NewRSRParsersMustCompile("~*cgrep.AccountsUsage.*primary{*durationSeconds}", utils.InfieldSep),
 				Mandatory: true},
 		},
 	}
@@ -209,7 +209,7 @@ func TestProcessRequest(t *testing.T) {
 			Value: utils.NewRSRParsersMustCompile("2001", utils.InfieldSep)},
 		{Tag: "GrantedUnits",
 			Type: utils.MetaVariable, Path: utils.MetaRep + utils.NestingSep + "Granted-Service-Unit.CC-Time",
-			Value:     utils.NewRSRParsersMustCompile("~*cgrep.MaxUsage.*primary{*durationSeconds}", utils.InfieldSep),
+			Value:     utils.NewRSRParsersMustCompile("~*cgrep.AccountsUsage.*primary{*durationSeconds}", utils.InfieldSep),
 			Mandatory: true},
 	}
 	for _, v := range tmpls {
