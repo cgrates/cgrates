@@ -72,6 +72,27 @@
         "flags": ["*log", "*initiate"],
         "request_fields": [
           {
+            "tag": "RemoteAddress",
+            "path": "*opts.RemoteAddress", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteAddress",
+            "mandatory": true
+          },
+		      {
+            "tag": "RemoteHost", 
+            "path": "*opts.RemoteHost", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteHost",
+            "mandatory": true
+          },
+		      {
+            "tag": "RemoteRealm",
+            "path": "*opts.RemoteRealm",
+            "type": "*variable",
+			      "value": "~*vars.RemoteRealm",
+            "mandatory": true
+          },
+          {
             "tag": "OriginID",
             "path": "*cgreq.OriginID",
             "type": "*variable",
@@ -233,6 +254,27 @@
         ],
         "flags": ["*log", "*update"],
         "request_fields": [
+          {
+            "tag": "RemoteAddress",
+            "path": "*opts.RemoteAddress", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteAddress",
+            "mandatory": true
+          },
+		      {
+            "tag": "RemoteHost", 
+            "path": "*opts.RemoteHost", 
+            "type": "*variable",
+			      "value": "~*vars.RemoteHost",
+            "mandatory": true
+          },
+		      {
+            "tag": "RemoteRealm",
+            "path": "*opts.RemoteRealm",
+            "type": "*variable",
+			      "value": "~*vars.RemoteRealm",
+            "mandatory": true
+          },
           {
             "tag": "OriginID",
             "path": "*cgreq.OriginID",

@@ -800,7 +800,9 @@ const (
 
 	SLR                     = "SLR"
 	SNR                     = "SNR"
+	RemoteAddress           = "RemoteAddress"
 	RemoteHost              = "RemoteHost"
+	RemoteRealm             = "RemoteRealm"
 	Local                   = "local"
 	TCP                     = "tcp"
 	UDP                     = "udp"
