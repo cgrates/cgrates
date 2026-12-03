@@ -175,7 +175,7 @@
 			],
 			"replyFields":[
 				{"tag": "MaxUsage", "path": "*rep.CGRMaxSessionTime", "type": "*variable",
-					"value": "~*vars.MaxUsage"}
+					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds&*multiply:1000}"}
 			]
 		},
 		{

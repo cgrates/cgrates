@@ -953,7 +953,7 @@ func TestV1ProcessEventReplyAsNavigableMap(t *testing.T) {
 	}
 	//max usage check
 	v1per.AccountsUsage = map[string]time.Duration{utils.MetaDefault: 5 * time.Minute}
-	expected[utils.CapMaxUsage] = &utils.DataNode{Type: utils.NMMapType, Map: map[string]*utils.DataNode{utils.MetaDefault: utils.NewLeafNode(5 * time.Minute)}}
+	expected[utils.CapAccountsUsage] = &utils.DataNode{Type: utils.NMMapType, Map: map[string]*utils.DataNode{utils.MetaDefault: utils.NewLeafNode(5 * time.Minute)}}
 	if rply := v1per.AsNavigableMap(); !reflect.DeepEqual(expected, rply) {
 		t.Errorf("Expecting \n%+v\n, received: \n%+v", expected, rply)
 	}
@@ -1001,6 +1001,7 @@ func TestV1ProcessEventReplyAsNavigableMap(t *testing.T) {
 	cost := map[string]float64{"TEST1": 2.0}
 	v1per.RatesCost = cost
 	v1per.RatesCost[utils.MetaRaw] = cost["TEST1"]
+	expected[utils.CapRatesCost] = &utils.DataNode{Type: utils.NMMapType, Map: map[string]*utils.DataNode{utils.MetaRaw: {Type: utils.NMDataType, Value: &utils.DataLeaf{Data: 2.0}}, "TEST1": {Value: &utils.DataLeaf{Data: 2.0}}}}
 	if rply := v1per.AsNavigableMap(); !reflect.DeepEqual(expected, rply) {
 		t.Errorf("Expecting \n%+v\n, received: \n%+v", expected, rply)
 	}
@@ -1090,6 +1091,125 @@ func TestV1ProcessEventReplyAsNavigableMap(t *testing.T) {
 	if rply := v1per.AsNavigableMap(); !reflect.DeepEqual(expected, rply) {
 		t.Errorf("Expecting \n%+v\n, received: \n%+v", expected, rply)
 	}
+}
+
+func TestV1ProcessEventReplyAsNavigableMapAllFields(t *testing.T) {
+	routes := utils.SortedRoutesList{{
+		ProfileID: "ROUTE1",
+		Sorting:   utils.MetaWeight,
+		Routes:    []*utils.SortedRoute{{RouteID: "route1", SortingData: map[string]any{utils.Weight: 10.0}}},
+	}}
+	testCases := []struct {
+		field string
+		rply  *V1ProcessEventReply
+		exp   map[string]*utils.DataNode
+	}{
+		{
+			field: "AccountsUsage",
+			rply:  &V1ProcessEventReply{AccountsUsage: map[string]time.Duration{utils.MetaPrimary: time.Minute}},
+			exp: map[string]*utils.DataNode{
+				utils.CapAccountsUsage: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: utils.NewLeafNode(time.Minute)}}},
+		},
+		{
+			field: "RatesCost",
+			rply:  &V1ProcessEventReply{RatesCost: map[string]float64{utils.MetaPrimary: 0.01794, "customer": 0.02}},
+			exp: map[string]*utils.DataNode{
+				utils.CapRatesCost: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: utils.NewLeafNode(0.01794),
+					"customer":        utils.NewLeafNode(0.02)}}},
+		},
+		{
+			field: "ResourceAllocation",
+			rply:  &V1ProcessEventReply{ResourceAllocation: map[string]string{utils.MetaPrimary: "RES1"}},
+			exp: map[string]*utils.DataNode{
+				utils.CapResourceAllocation: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: utils.NewLeafNode("RES1")}}},
+		},
+		{
+			field: "IPsAllocation",
+			rply: &V1ProcessEventReply{IPsAllocation: map[string]*utils.AllocatedIP{utils.MetaPrimary: {
+				ProfileID: "IP1", PoolID: "POOL1", Message: "allocated", Address: netip.MustParseAddr("192.168.1.10")}}},
+			exp: map[string]*utils.DataNode{
+				utils.AllocatedIPField: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+						utils.ProfileID: utils.NewLeafNode("IP1"),
+						utils.PoolID:    utils.NewLeafNode("POOL1"),
+						utils.Message:   utils.NewLeafNode("allocated"),
+						utils.Address:   utils.NewLeafNode("192.168.1.10")}}}}},
+		},
+		{
+			field: "Attributes",
+			rply: &V1ProcessEventReply{Attributes: map[string]*utils.AttributesProcessEventReply{utils.MetaPrimary: {
+				AlteredFields: []*utils.FieldsAltered{{MatchedProfileID: "ATTR1", Fields: []string{"*req.Account"}}},
+				CGREvent:      &utils.CGREvent{Event: map[string]any{utils.AccountField: "1002", utils.Destination: "1003"}},
+			}}},
+			exp: map[string]*utils.DataNode{
+				utils.CapAttributes: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+						utils.AccountField: utils.NewLeafNode("1002")}}}}},
+		},
+		{
+			field: "RouteProfiles",
+			rply:  &V1ProcessEventReply{RouteProfiles: map[string]utils.SortedRoutesList{utils.MetaPrimary: routes}},
+			exp: map[string]*utils.DataNode{
+				utils.CapRouteProfiles: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: routes.AsNavigableMap()}}},
+		},
+		{
+			field: "ThresholdIDs",
+			rply:  &V1ProcessEventReply{ThresholdIDs: map[string][]string{utils.MetaPrimary: {"THD1", "THD2"}}},
+			exp: map[string]*utils.DataNode{
+				utils.CapThresholds: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: {Type: utils.NMSliceType, Slice: []*utils.DataNode{
+						utils.NewLeafNode("THD1"), utils.NewLeafNode("THD2")}}}}},
+		},
+		{
+			field: "StatQueueIDs",
+			rply:  &V1ProcessEventReply{StatQueueIDs: map[string][]string{utils.MetaPrimary: {"STAT1"}}},
+			exp: map[string]*utils.DataNode{
+				utils.CapStatQueues: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: {Type: utils.NMSliceType, Slice: []*utils.DataNode{
+						utils.NewLeafNode("STAT1")}}}}},
+		},
+		{
+			field: "STIRIdentity",
+			rply:  &V1ProcessEventReply{STIRIdentity: map[string]string{utils.MetaPrimary: "ID1"}},
+			exp: map[string]*utils.DataNode{
+				utils.OptsStirIdentity: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: utils.NewLeafNode("ID1")}}},
+		},
+		{
+			field: "EventExporters",
+			rply:  &V1ProcessEventReply{EventExporters: map[string][]string{utils.MetaPrimary: {utils.MetaDefault}}},
+			exp: map[string]*utils.DataNode{
+				utils.CapEventExporters: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: {Type: utils.NMSliceType, Slice: []*utils.DataNode{
+						utils.NewLeafNode(utils.MetaDefault)}}}}},
+		},
+		{
+			field: "UsageRecords",
+			rply: &V1ProcessEventReply{UsageRecords: map[string]*utils.CGREvent{utils.MetaPrimary: {
+				Event:   map[string]any{utils.AccountField: "1001"},
+				APIOpts: map[string]any{utils.MetaOriginID: "origin1"},
+			}}},
+			exp: map[string]*utils.DataNode{
+				"UsageRecords": {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+					utils.MetaPrimary: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+						utils.MetaReq: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+							utils.AccountField: utils.NewLeafNode("1001")}},
+						utils.MetaOpts: {Type: utils.NMMapType, Map: map[string]*utils.DataNode{
+							utils.MetaOriginID: utils.NewLeafNode("origin1")}}}}}}},
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.field, func(t *testing.T) {
+			if rcv := tc.rply.AsNavigableMap(); !reflect.DeepEqual(rcv, tc.exp) {
+				t.Errorf("expected %s, received %s", utils.ToJSON(tc.exp), utils.ToJSON(rcv))
+			}
+		})
+	}
+
 }
 
 // func TestSessionSrelocateSessionS(t *testing.T) {

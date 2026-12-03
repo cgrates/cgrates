@@ -34,7 +34,7 @@
 					{"tag": "Error", "filters": ["*notempty:~*cgrep.Error:"], "path": "*rep.Error",
 					"type": "*variable", "value": "~*cgrep.Error", "blocker": true},
 					{"tag": "MaxUsage", "path": "*rep.MaxUsage", "type": "*variable",
-						"value": "~*cgrep.MaxUsage.*primary{*units}", "mandatory": true}
+						"value": "~*cgrep.AccountsUsage.*primary{*units}", "mandatory": true}
 				]
 			},
 			{
@@ -76,7 +76,7 @@
 					{"tag": "Error", "filters": ["*notempty:~*cgrep.Error:"], "path": "*rep.Error",
 					"type": "*variable", "value": "~*cgrep.Error", "blocker": true},
 					{"tag": "MaxUsage", "path": "*rep.MaxUsage", "type": "*variable",
-						"value": "~*cgrep.MaxUsage.*primary{*units}", "mandatory": true}
+						"value": "~*cgrep.AccountsUsage.*primary{*units}", "mandatory": true}
 				]
 			},
 		]
