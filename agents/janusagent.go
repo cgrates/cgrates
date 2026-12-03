@@ -122,6 +122,7 @@ func (ja *JanusAgent) authSession(origIP string) (err error) {
 			utils.AccountField: origIP,
 			utils.Destination:  "echotest",
 		},
+		APIOpts: map[string]any{utils.MetaEventSource: utils.JanusAgent},
 	}
 	tnt := ja.cgrCfg.GeneralCfg().DefaultTenant
 	sessConns, err := engine.GetConnIDs(ja.ctx, ja.cgrCfg.JanusAgentCfg().Conns, utils.MetaSessionS, tnt, utils.MapStorage{}, nil, ja.filterS)
@@ -146,6 +147,7 @@ func (ja *JanusAgent) acntStartSession(s *janus.Session) (err error) {
 			utils.Destination:  s.Data[utils.Destination],
 			utils.AnswerTime:   s.Data[utils.AnswerTime],
 		},
+		APIOpts: map[string]any{utils.MetaEventSource: utils.JanusAgent},
 	}
 
 	tnt := ja.cgrCfg.GeneralCfg().DefaultTenant
@@ -173,6 +175,7 @@ func (ja *JanusAgent) acntStopSession(s *janus.Session) (err error) {
 			utils.AnswerTime:   s.Data[utils.AnswerTime],
 			utils.Usage:        s.Data[utils.Usage],
 		},
+		APIOpts: map[string]any{utils.MetaEventSource: utils.JanusAgent},
 	}
 	tnt := ja.cgrCfg.GeneralCfg().DefaultTenant
 	sessConns, err := engine.GetConnIDs(ja.ctx, ja.cgrCfg.JanusAgentCfg().Conns, utils.MetaSessionS, tnt, utils.MapStorage{}, nil, ja.filterS)

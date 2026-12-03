@@ -29,6 +29,7 @@ func populateCostForRoutes(ctx context.Context, cfg *config.CGRConfig, connMgr *
 		return
 	}
 	ev.APIOpts[utils.MetaUsage] = usage
+	ev.APIOpts[utils.MetaEventSource] = utils.MetaRoutes
 	sortedRoutes = make([]*utils.SortedRoute, 0, len(routes))
 	for _, route := range routes {
 		if len(route.RateProfileIDs) == 0 && len(route.AccountIDs) == 0 {

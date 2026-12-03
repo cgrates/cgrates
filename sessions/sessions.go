@@ -353,6 +353,7 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *Session, extraUsage 
 		args.ID = utils.UUIDSha1Prefix()
 		args.APIOpts[utils.OptsResourcesUsageID] = s.ID
 		args.APIOpts[utils.OptsResourcesUnits] = 1
+		args.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 		if err := sS.connMgr.Call(ctx, resSConns,
 			utils.ResourceSv1ReleaseResources,
 			args, &reply); err != nil {
@@ -370,6 +371,7 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *Session, extraUsage 
 		args := s.OriginCGREvent.Clone()
 		args.ID = utils.UUIDSha1Prefix()
 		args.APIOpts[utils.OptsIPsAllocationID] = s.ID
+		args.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 		if err := sS.connMgr.Call(ctx, ipsConns,
 			utils.IPsV1ReleaseIP,
 			args, &reply); err != nil {
@@ -562,6 +564,7 @@ func (sS *SessionS) replicateSessions(ctx context.Context, sID string, psv bool)
 			err = utils.NewErrNotConnected(utils.MetaReplication)
 			return
 		}
+		sCln.OriginCGREvent.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 		var rply string
 		if err = sS.connMgr.Call(ctx, conns,
 			utils.SessionSv1SetPassiveSession,
@@ -1093,6 +1096,7 @@ func (sS *SessionS) ipsAuthorize(ctx context.Context, cgrEv *utils.CGREvent) (rp
 		originID = utils.UUIDSha1Prefix()
 	}
 	cgrEv.APIOpts[utils.OptsIPsAllocationID] = originID
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var alcIP utils.AllocatedIP
 	if err = sS.connMgr.Call(ctx, conns,
 		utils.IPsV1AuthorizeIP,
@@ -1120,6 +1124,7 @@ func (sS *SessionS) ipsAllocate(ctx context.Context, cgrEv *utils.CGREvent) (*ut
 		return nil, utils.NewErrMandatoryIeMissing(utils.MetaOriginID)
 	}
 	cgrEv.APIOpts[utils.OptsIPsAllocationID] = originID
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var allocatedIP utils.AllocatedIP
 	if err := sS.connMgr.Call(ctx, conns, utils.IPsV1AllocateIP, cgrEv, &allocatedIP); err != nil {
 		return nil, err
@@ -1143,6 +1148,7 @@ func (sS *SessionS) ipsRelease(ctx context.Context, cgrEv *utils.CGREvent) error
 		return utils.NewErrMandatoryIeMissing(utils.MetaOriginID)
 	}
 	cgrEv.APIOpts[utils.OptsIPsAllocationID] = originID
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var reply string
 	return sS.connMgr.Call(ctx, conns, utils.IPsV1ReleaseIP, cgrEv, &reply)
 }
@@ -1170,6 +1176,7 @@ func (sS *SessionS) resourcesAuthorize(ctx context.Context, cgrEv *utils.CGREven
 		return
 	}
 	cgrEv.APIOpts[utils.OptsResourcesUnits] = resUnits
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var resMessage string
 	if err = sS.connMgr.Call(ctx, conns,
 		utils.ResourceSv1AuthorizeResources,
@@ -1200,6 +1207,7 @@ func (sS *SessionS) resourcesAllocate(ctx context.Context, cgrEv *utils.CGREvent
 		return "", err
 	}
 	cgrEv.APIOpts[utils.OptsResourcesUnits] = resUnits
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var resMessage string
 	if err := sS.connMgr.Call(ctx, conns,
 		utils.ResourceSv1AllocateResources,
@@ -1224,6 +1232,7 @@ func (sS *SessionS) resourcesRelease(ctx context.Context, cgrEv *utils.CGREvent)
 		return err
 	}
 	cgrEv.APIOpts[utils.OptsResourcesUsageID] = resUsageID
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var reply string
 	return sS.connMgr.Call(ctx, conns,
 		utils.ResourceSv1ReleaseResources,
@@ -1244,6 +1253,7 @@ func (sS *SessionS) accountsMaxAbstracts(ctx context.Context, cgrEv *utils.CGREv
 		err = utils.NewErrNotConnected(utils.AccountS)
 		return
 	}
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var acntCost utils.EventCharges
 	if err = sS.connMgr.Call(ctx, conns,
 		utils.AccountSv1MaxAbstracts, cgrEv, &acntCost); err != nil {
@@ -1261,6 +1271,10 @@ func (sS *SessionS) ratesCost(ctx context.Context, cgrEv *utils.CGREvent) (*util
 	if len(rateConns) == 0 {
 		return nil, utils.NewErrNotConnected(utils.RateS)
 	}
+	if cgrEv.APIOpts == nil {
+		cgrEv.APIOpts = make(map[string]any)
+	}
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var rtsCost utils.RateProfileCost
 	if err := sS.connMgr.Call(ctx, rateConns,
 		utils.RateSv1CostForEvent, cgrEv, &rtsCost); err != nil {
@@ -1288,6 +1302,7 @@ func (sS *SessionS) accountSDebitEvent(ctx context.Context, cgrEv *utils.CGREven
 		err = utils.NewErrNotConnected(utils.AccountS)
 		return
 	}
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var reply utils.EventCharges
 	if err = sS.connMgr.Call(ctx, conns,
 		utils.AccountSv1DebitAbstracts, cgrEv, &reply); err != nil {
@@ -1313,7 +1328,8 @@ func (sS *SessionS) accountSRefundCharges(ctx context.Context, rfndEc *utils.Eve
 	var ign string
 	return sS.connMgr.Call(ctx, conns,
 		utils.AccountSv1RefundCharges,
-		&utils.APIEventCharges{Tenant: cgrEv.Tenant, EventCharges: rfndEc}, &ign)
+		&utils.APIEventCharges{Tenant: cgrEv.Tenant, EventCharges: rfndEc, APIOpts: map[string]any{utils.MetaEventSource: utils.MetaSessionS}},
+		&ign)
 }
 
 // getSessions is used to return in a thread-safe manner active or passive sessions
@@ -1599,6 +1615,10 @@ func (sS *SessionS) accountSMaxAbstracts(ctx context.Context, cgrEvs map[string]
 	}
 	maxAbstracts = make(map[string]*utils.Decimal)
 	for runID, cgrEv := range cgrEvs {
+		if cgrEv.APIOpts == nil {
+			cgrEv.APIOpts = make(map[string]any)
+		}
+		cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 		var acntCost utils.EventCharges
 		if err = sS.connMgr.Call(ctx, acctConns,
 			utils.AccountSv1MaxAbstracts, cgrEv, &acntCost); err != nil {
@@ -1820,6 +1840,10 @@ func (sS *SessionS) processThreshold(ctx context.Context, cgrEv *utils.CGREvent,
 		return tIDs, utils.NewErrNotConnected(utils.ThresholdS)
 	}
 	cgrEv.SetCloneable(clnb)
+	if cgrEv.APIOpts == nil {
+		cgrEv.APIOpts = make(map[string]any)
+	}
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	//initialize the returned variable
 	err = sS.connMgr.Call(ctx, conns, utils.ThresholdSv1ProcessEvent, cgrEv, &tIDs)
 	return
@@ -1836,6 +1860,10 @@ func (sS *SessionS) processStats(ctx context.Context, cgrEv *utils.CGREvent, cln
 		return sIDs, utils.NewErrNotConnected(utils.StatS)
 	}
 	cgrEv.SetCloneable(clnb)
+	if cgrEv.APIOpts == nil {
+		cgrEv.APIOpts = make(map[string]any)
+	}
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	//initialize the returned variable
 	err = sS.connMgr.Call(ctx, conns, utils.StatSv1ProcessEvent, cgrEv, &sIDs)
 	return
@@ -1854,6 +1882,10 @@ func (sS *SessionS) getRoutes(ctx context.Context, cgrEv *utils.CGREvent) (route
 	if acd, has := cgrEv.Event[utils.ACD]; has {
 		cgrEv.Event[utils.Usage] = acd
 	}
+	if cgrEv.APIOpts == nil {
+		cgrEv.APIOpts = make(map[string]any)
+	}
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	if err = sS.connMgr.Call(ctx, conns, utils.RouteSv1GetRoutes,
 		cgrEv, &routesReply); err != nil {
 		return routesReply, utils.NewErrRouteS(err)
@@ -1871,6 +1903,10 @@ func (sS *SessionS) eesProcessEvent(ctx context.Context, cgrEv *utils.CGREvent) 
 	if len(conns) == 0 {
 		return eesIDs, utils.NewErrNotConnected(utils.EEs)
 	}
+	if cgrEv.APIOpts == nil {
+		cgrEv.APIOpts = make(map[string]any)
+	}
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
 	var procEEs map[string]map[string]any
 	if err = sS.connMgr.Call(ctx, conns, utils.EeSv1ProcessEvent,
 		&utils.CGREventWithEeIDs{CGREvent: cgrEv}, &procEEs); err != nil {

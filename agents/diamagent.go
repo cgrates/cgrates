@@ -526,6 +526,7 @@ func (da *DiameterAgent) sendConnStatusReport(metadata *smpeer.Metadata, status,
 
 	if len(statConns) != 0 {
 		ev.APIOpts[utils.OptsStatsProfileIDs] = daCfg.ConnStatusStatQueueIDs
+		ev.APIOpts[utils.MetaEventSource] = utils.DiameterAgent
 		var reply []string
 		if err := da.connMgr.Call(context.TODO(), statConns,
 			utils.StatSv1ProcessEvent, ev, &reply); err != nil {
@@ -536,6 +537,7 @@ func (da *DiameterAgent) sendConnStatusReport(metadata *smpeer.Metadata, status,
 	}
 	if len(threshConns) != 0 {
 		ev.APIOpts[utils.OptsThresholdProfileIDs] = daCfg.ConnStatusThresholdIDs
+		ev.APIOpts[utils.MetaEventSource] = utils.DiameterAgent
 		var reply []string
 		if err := da.connMgr.Call(context.TODO(), threshConns,
 			utils.ThresholdSv1ProcessEvent, ev, &reply); err != nil {

@@ -37,7 +37,10 @@ func (admS *AdminSv1) GetURs(ctx context.Context, args *URFiltersFromReader, rep
 	if err != nil {
 		return err
 	}
-
+	if args.APIOpts == nil {
+		args.APIOpts = make(map[string]any)
+	}
+	args.APIOpts[utils.MetaEventSource] = utils.MetaAdminS
 	ersReplies := new([]*sessions.V1ProcessEventReply)
 	err = admS.connMgr.Call(context.TODO(), ersConns,
 		utils.ErSv1ProcessReaderEvents, &ers.V1RunReaderParams{

@@ -34,6 +34,7 @@ func (rpS *RouteS) V1GetRoutes(ctx context.Context, args *utils.CGREvent, reply 
 			return
 		}
 		args.APIOpts[utils.OptsContext] = context
+		args.APIOpts[utils.MetaEventSource] = utils.MetaRoutes
 		var rplyEv utils.AttributesProcessEventReply
 		if err := rpS.connMgr.Call(ctx, attrConns,
 			utils.AttributeSv1ProcessEvent, args, &rplyEv); err == nil && len(rplyEv.AlteredFields) != 0 {

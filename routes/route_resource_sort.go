@@ -45,8 +45,10 @@ func populateResourcesForRoutes(ctx context.Context, cfg *config.CGRConfig,
 		for _, resID := range route.ResourceIDs {
 			var res utils.Resource
 			if err = connMgr.Call(ctx, resSConns, utils.ResourceSv1GetResource,
-				&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: ev.Tenant, ID: resID}},
-				&res); err != nil && err.Error() != utils.ErrNotFound.Error() {
+				&utils.TenantIDWithAPIOpts{
+					TenantID: &utils.TenantID{Tenant: ev.Tenant, ID: resID},
+					APIOpts:  map[string]any{utils.MetaEventSource: utils.MetaRoutes},
+				}, &res); err != nil && err.Error() != utils.ErrNotFound.Error() {
 				utils.Logger.Warning(
 					fmt.Sprintf("<%s> error: %s getting resource for ID : %s", utils.RouteS, err.Error(), resID))
 				err = nil

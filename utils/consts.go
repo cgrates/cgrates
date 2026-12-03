@@ -966,6 +966,7 @@ const (
 	MetaActionProfiles    = "*actionProfiles"
 	MetaLoadIDs           = "*loadIDs"
 	MetaIPv4              = "*ipv4"
+	MetaRegistrarc        = "*registrarc"
 )
 
 // MetaMetrics

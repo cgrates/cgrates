@@ -14,6 +14,10 @@ import (
 // CallCache caching the item based on CacheOpt
 func (admS *AdminSv1) CallCache(ctx context.Context, cacheopt string, tnt, cacheID, itemID, groupID string,
 	filters *[]string, opts map[string]any) (err error) {
+	if opts == nil {
+		opts = make(map[string]any)
+	}
+	opts[utils.MetaEventSource] = utils.MetaAdminS
 	var reply, method string
 	var args any
 	switch utils.FirstNonEmpty(cacheopt, admS.cfg.GeneralCfg().DefaultCaching) {
@@ -145,6 +149,10 @@ func (admS *AdminSv1) composeArgsReload(ctx context.Context, tnt, cacheID, itemI
 // callCacheForIndexes will only call CacheClear because don't have access at ItemID
 func (admS *AdminSv1) callCacheForRemoveIndexes(ctx context.Context, cacheopt string, tnt, cacheID string,
 	itemIDs []string, opts map[string]any) (err error) {
+	if opts == nil {
+		opts = make(map[string]any)
+	}
+	opts[utils.MetaEventSource] = utils.MetaAdminS
 	var reply, method string
 	var args any = utils.NewAttrReloadCacheWithOptsFromMap(map[string][]string{cacheID: itemIDs}, tnt, opts)
 	switch utils.FirstNonEmpty(cacheopt, admS.cfg.GeneralCfg().DefaultCaching) {
@@ -174,6 +182,10 @@ func (admS *AdminSv1) callCacheForRemoveIndexes(ctx context.Context, cacheopt st
 
 func (admS *AdminSv1) callCacheForComputeIndexes(ctx context.Context, cacheopt, tnt string,
 	cacheItems map[string][]string, opts map[string]any) (err error) {
+	if opts == nil {
+		opts = make(map[string]any)
+	}
+	opts[utils.MetaEventSource] = utils.MetaAdminS
 	var reply, method string
 	var args any = utils.NewAttrReloadCacheWithOptsFromMap(cacheItems, tnt, opts)
 	switch utils.FirstNonEmpty(cacheopt, admS.cfg.GeneralCfg().DefaultCaching) {
@@ -210,6 +222,10 @@ func (admS *AdminSv1) callCacheMultiple(ctx context.Context, cacheopt, tnt, cach
 	if len(itemIDs) == 0 {
 		return
 	}
+	if opts == nil {
+		opts = make(map[string]any)
+	}
+	opts[utils.MetaEventSource] = utils.MetaAdminS
 	var reply, method string
 	var args any
 	switch utils.FirstNonEmpty(cacheopt, admS.cfg.GeneralCfg().DefaultCaching) {
@@ -285,6 +301,10 @@ func composeCacheArgsForFilter(dm *engine.DataManager, ctx context.Context, fltr
 // callCacheForFilter will call the cache for filter
 func callCacheForFilter(connMgr *engine.ConnManager, cacheConns []string, ctx context.Context, cacheopt, dftCache, tnt string,
 	argC map[string][]string, opts map[string]any) (err error) {
+	if opts == nil {
+		opts = make(map[string]any)
+	}
+	opts[utils.MetaEventSource] = utils.MetaAdminS
 	var reply, method string
 	var args any = utils.NewAttrReloadCacheWithOptsFromMap(argC, tnt, opts)
 	switch utils.FirstNonEmpty(cacheopt, dftCache) {

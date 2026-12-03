@@ -147,6 +147,7 @@ func NewCacheS(cfg *config.CGRConfig, dm *DataManager, connMgr *ConnManager, cpS
 						&utils.ArgCacheReplicateRemove{
 							CacheID: k,
 							ItemID:  itmID,
+							APIOpts: map[string]any{utils.MetaEventSource: utils.MetaCaches},
 						}, &reply); err != nil {
 						utils.Logger.Warning(fmt.Sprintf("error: %+v when autoexpired item: %+v from: %+v", err, itmID, k))
 					}
@@ -206,6 +207,7 @@ func (chS *CacheS) ReplicateSet(ctx context.Context, chID, itmID string, value a
 			CacheID: chID,
 			ItemID:  itmID,
 			Value:   value,
+			APIOpts: map[string]any{utils.MetaEventSource: utils.MetaCaches},
 		}, &reply)
 }
 
@@ -223,6 +225,10 @@ func (chS *CacheS) SetWithReplicate(ctx context.Context, args *utils.ArgCacheRep
 		!chS.cfg.CacheCfg().Partitions[args.CacheID].Replicate {
 		return
 	}
+	if args.APIOpts == nil {
+		args.APIOpts = make(map[string]any)
+	}
+	args.APIOpts[utils.MetaEventSource] = utils.MetaCaches
 	var reply string
 	return chS.connMgr.Call(ctx, chS.cfg.CacheCfg().ReplicationConns,
 		utils.CacheSv1ReplicateSet, args, &reply)
@@ -248,6 +254,10 @@ func (chS *CacheS) GetWithRemote(ctx context.Context, args *utils.ArgsGetCacheIt
 		!chS.cfg.CacheCfg().Partitions[args.CacheID].Remote {
 		return nil, utils.ErrNotFound
 	}
+	if args.APIOpts == nil {
+		args.APIOpts = make(map[string]any)
+	}
+	args.APIOpts[utils.MetaEventSource] = utils.MetaCaches
 	// item was not found locally, query from remote
 	if err = chS.connMgr.Call(ctx, chS.cfg.CacheCfg().RemoteConns,
 		utils.CacheSv1GetItem, args, &itm); err != nil &&
@@ -541,6 +551,7 @@ func (chS *CacheS) ReplicateRemove(ctx context.Context, chID, itmID string) (err
 		&utils.ArgCacheReplicateRemove{
 			CacheID: chID,
 			ItemID:  itmID,
+			APIOpts: map[string]any{utils.MetaEventSource: utils.MetaCaches},
 		}, &reply)
 }
 
@@ -553,6 +564,10 @@ func (chS *CacheS) V1ReplicateRemove(_ context.Context, args *utils.ArgCacheRepl
 
 // CallCache call the cache reload after data load
 func CallCache(connMgr *ConnManager, ctx context.Context, cacheConns []string, caching string, args map[string][]string, cacheIDs []string, opts map[string]any, verbose bool, tenant string) (err error) {
+	if opts == nil {
+		opts = make(map[string]any)
+	}
+	opts[utils.MetaEventSource] = utils.MetaCaches
 	var method, reply string
 	var cacheArgs any = utils.NewAttrReloadCacheWithOptsFromMap(args, tenant, opts)
 	switch caching {

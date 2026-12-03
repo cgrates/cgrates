@@ -127,6 +127,7 @@ func ratesCostForEvent(ctx context.Context, connMgr *engine.ConnManager, cgrEv *
 	}
 	tmp := cgrEv.APIOpts[utils.OptsRatesProfileIDs]
 	cgrEv.APIOpts[utils.OptsRatesProfileIDs] = slices.Clone(rpIDs)
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaAccounts
 	var tmpReply utils.RateProfileCost
 	err = connMgr.Call(ctx, rateSConns, utils.RateSv1CostForEvent,
 		cgrEv, &tmpReply)

@@ -340,6 +340,7 @@ func (ra *RadiusAgent) processRequest(req *radigo.Packet, reqProcessor *config.R
 		if err != nil {
 			return
 		}
+		cgrEv.APIOpts[utils.MetaEventSource] = utils.RadiusAgent
 		err = ra.cm.Call(ra.ctx, sessionsConns, utils.SessionSv1ProcessEvent,
 			cgrEv, rply)
 		if err != nil {
@@ -395,7 +396,8 @@ func (ra *RadiusAgent) processRequest(req *radigo.Packet, reqProcessor *config.R
 			utils.RequestProcessorID: reqProcessor.ID,
 		},
 		APIOpts: map[string]any{
-			utils.MetaEventType: utils.EventPerformanceReport,
+			utils.MetaEventType:   utils.EventPerformanceReport,
+			utils.MetaEventSource: utils.RadiusAgent,
 		},
 	}
 

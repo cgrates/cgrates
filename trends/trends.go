@@ -63,7 +63,7 @@ func (t *TrendS) computeTrend(ctx context.Context, tP *utils.TrendProfile) {
 	}
 	if err := t.connMgr.Call(context.Background(), statConns,
 		utils.StatSv1GetQueueFloatMetrics,
-		&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: tP.Tenant, ID: tP.StatID}},
+		&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: tP.Tenant, ID: tP.StatID}, APIOpts: map[string]any{utils.MetaEventSource: utils.MetaTrends}},
 		&floatMetrics); err != nil {
 		utils.Logger.Warning(
 			fmt.Sprintf(
@@ -156,7 +156,8 @@ func (t *TrendS) processThresholds(trnd *utils.Trend) (err error) {
 		return
 	}
 	opts := map[string]any{
-		utils.MetaEventType: utils.TrendUpdate,
+		utils.MetaEventType:   utils.TrendUpdate,
+		utils.MetaEventSource: utils.MetaTrends,
 	}
 	var thIDs []string
 	if len(trnd.Config().ThresholdIDs) != 0 {
@@ -205,7 +206,8 @@ func (t *TrendS) processEEs(trnd *utils.Trend) (err error) {
 		return
 	}
 	opts := map[string]any{
-		utils.MetaEventType: utils.TrendUpdate,
+		utils.MetaEventType:   utils.TrendUpdate,
+		utils.MetaEventSource: utils.MetaTrends,
 	}
 	ts := trnd.AsTrendSummary()
 	trndEv := &utils.CGREventWithEeIDs{

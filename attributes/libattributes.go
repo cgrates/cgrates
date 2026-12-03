@@ -30,6 +30,7 @@ func AttributeScProcessEvent(ctx context.Context, fltrS *engine.FilterS,
 	cgrEv.APIOpts[utils.OptsContext] = utils.FirstNonEmpty(
 		utils.IfaceAsString(cgrEv.APIOpts[utils.OptsContext]),
 		subsys)
+	cgrEv.APIOpts[utils.MetaEventSource] = subsys
 	reply = &utils.AttributesProcessEventReply{}
 	err = connMgr.Call(ctx, conns, utils.AttributeSv1ProcessEvent,
 		cgrEv, reply)

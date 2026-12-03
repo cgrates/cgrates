@@ -28,6 +28,10 @@ func ChargerScProcessEvent(ctx context.Context, fltrS *engine.FilterS,
 	if x, ok := cache.Get(utils.CacheEventCharges, cgrEv.ID); ok && x != nil {
 		return x.([]*ChrgSProcessEventReply), nil
 	}
+	if cgrEv.APIOpts == nil {
+		cgrEv.APIOpts = make(map[string]any)
+	}
+	cgrEv.APIOpts[utils.MetaEventSource] = subsys
 	var chrgrs []*ChrgSProcessEventReply
 	if err = connMgr.Call(ctx, conns,
 		utils.ChargerSv1ProcessEvent, cgrEv, &chrgrs); err != nil {
