@@ -178,7 +178,7 @@ type SRun struct {
 	AutoChargeInterval *time.Duration      // Enable auto-charging
 	NextAutoCharge     *time.Time          // Save here the next auto-charge so we can continue on failover
 
-	autoChargeStop chan struct{} // stop the autoCharge from outside by closing this channel, not nil means it was already started
+	autoChargeStop chan struct{} // stop signal for the AutoCharge loop
 
 	lclDebit  *utils.Decimal // last positive adjustment done, treated as local debit
 	nextDebit *utils.Decimal // this specifies the amount should be debitted on next run
