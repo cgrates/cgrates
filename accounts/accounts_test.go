@@ -7006,7 +7006,10 @@ func TestProcessThresholdsAccountIDsPriority(t *testing.T) {
 		ID:     "evID",
 		APIOpts: map[string]any{
 			utils.MetaThresholds:          true,
+			utils.MetaEventType:           utils.MetaSession,
+			utils.MetaEventSource:         utils.MetaSessionS,
 			utils.OptsThresholdProfileIDs: []string{"TH_EVENT"},
+			"ICCID":                       "8901000000000000502",
 		},
 	}
 
@@ -7055,9 +7058,15 @@ func TestProcessThresholdsAccountIDsPriority(t *testing.T) {
 	if cgrEv == nil {
 		t.Fatal("ThresholdS was not called")
 	}
-	rcv := cgrEv.APIOpts[utils.OptsThresholdProfileIDs]
-	if !reflect.DeepEqual(rcv, []string{"TH_ACC1"}) {
-		t.Errorf("Expected %v, received %v", []string{"TH_ACC1"}, rcv)
+	want := map[string]any{
+		utils.MetaThresholds:          true,
+		utils.MetaEventType:           utils.MetaAccount,
+		utils.MetaEventSource:         utils.MetaAccounts,
+		utils.OptsThresholdProfileIDs: []string{"TH_ACC1"},
+		"ICCID":                       "8901000000000000502",
+	}
+	if !reflect.DeepEqual(cgrEv.APIOpts, want) {
+		t.Errorf("threshold event APIOpts: %v, want %v", cgrEv.APIOpts, want)
 	}
 }
 
