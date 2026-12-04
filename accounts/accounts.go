@@ -406,8 +406,10 @@ func (aS *AccountS) processThresholds(ctx context.Context, origEv *utils.CGREven
 		config.ThresholdsProfileIDsDftOpt, utils.OptsThresholdProfileIDs); err != nil {
 		return
 	}
-	// Event being sent to ThresholdS
-	cgrEv := acnt.AsCGREvent(map[string]any{utils.MetaEventSource: utils.MetaAccounts})
+	// Build the account event for ThresholdS.
+	cgrEv := acnt.AsCGREvent(origEv.APIOpts)
+	cgrEv.APIOpts[utils.MetaEventType] = utils.MetaAccount
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.MetaAccounts
 	if len(thdIDs) != 0 {
 		cgrEv.APIOpts[utils.OptsThresholdProfileIDs] = thdIDs
 	}
