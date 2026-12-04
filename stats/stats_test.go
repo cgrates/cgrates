@@ -2027,6 +2027,7 @@ func TestStatQueueProcessThresholdsOK(t *testing.T) {
 					APIOpts: map[string]any{
 						utils.MetaEventType:           utils.StatUpdate,
 						utils.OptsThresholdProfileIDs: []string{"TH1"},
+						utils.MetaEventSource:         utils.MetaStats,
 					},
 				}
 				if !reflect.DeepEqual(exp, args) {

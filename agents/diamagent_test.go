@@ -122,7 +122,9 @@ func TestProcessRequest(t *testing.T) {
 		utils.RemoteHost:  utils.NewLeafNode(utils.LocalAddr().String()),
 	}}
 
-	expAPIOpts := map[string]any{}
+	expAPIOpts := map[string]any{
+		utils.MetaEventSource: utils.DiameterAgent,
+	}
 	var callback *birpc.Service
 	registered := false
 	sS := &testMockSessionConn{calls: map[string]func(_ context.Context, _, _ any) error{
@@ -247,8 +249,9 @@ func TestProcessRequest(t *testing.T) {
 		cfg.GeneralCfg().DefaultTimezone, cfg, cacheS, filters, nil)
 
 	expAPIOpts = map[string]any{
-		utils.MetaAttributes: "true",
-		utils.MetaSession:    "true",
+		utils.MetaAttributes:  "true",
+		utils.MetaSession:     "true",
+		utils.MetaEventSource: utils.DiameterAgent,
 	}
 	pr, err = processRequest(da.ctx, clnReq2, agReq, utils.DiameterAgent, connMgr,
 		[]string{utils.ConcatenatedKey(rpcclient.BiRPCInternal, utils.MetaSessionS)}, nil, nil, da.fltrS)
@@ -284,8 +287,9 @@ func TestProcessRequest(t *testing.T) {
 		cfg.GeneralCfg().DefaultTimezone, cfg, cacheS, filters, nil)
 
 	expAPIOpts = map[string]any{
-		utils.MetaAttributes: "true",
-		utils.MetaSession:    "true",
+		utils.MetaAttributes:  "true",
+		utils.MetaSession:     "true",
+		utils.MetaEventSource: utils.DiameterAgent,
 	}
 	pr, err = processRequest(da.ctx, clnReq, agReq, utils.DiameterAgent, connMgr, []string{"*internal"}, nil, nil, da.fltrS)
 	if err != nil {
@@ -319,7 +323,8 @@ func TestProcessRequest(t *testing.T) {
 		cfg.GeneralCfg().DefaultTimezone, cfg, cacheS, filters, nil)
 
 	expAPIOpts = map[string]any{
-		utils.MetaTerminate: "true",
+		utils.MetaTerminate:   "true",
+		utils.MetaEventSource: utils.DiameterAgent,
 	}
 	pr, err = processRequest(da.ctx, clnReq, agReq, utils.DiameterAgent, connMgr, []string{"*internal"}, nil, nil, da.fltrS)
 	if err != nil {
@@ -352,9 +357,10 @@ func TestProcessRequest(t *testing.T) {
 		cfg.GeneralCfg().DefaultTimezone, cfg, cacheS, filters, nil)
 
 	expAPIOpts = map[string]any{
-		utils.MetaSession:    "true",
-		utils.MetaTerminate:  "true",
-		utils.MetaAttributes: "true",
+		utils.MetaSession:     "true",
+		utils.MetaTerminate:   "true",
+		utils.MetaAttributes:  "true",
+		utils.MetaEventSource: utils.DiameterAgent,
 	}
 	pr, err = processRequest(da.ctx, clnReq, agReq, utils.DiameterAgent, connMgr, []string{"*internal"}, nil, nil, da.fltrS)
 	if err != nil {

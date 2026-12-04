@@ -1338,7 +1338,8 @@ func TestCallCacheReloadCacheFirstCallErr(t *testing.T) {
 			utils.CacheSv1ReloadCache: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrReloadCacheWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys: utils.MetaChargers,
+						utils.MetaSubsys:      utils.MetaChargers,
+						utils.MetaEventSource: utils.MetaCaches,
 					},
 					FilterIDs: []string{"cgrates.org:FLTR_ID1", "cgrates.org:FLTR_ID2"},
 					Tenant:    "cgrates.org",
@@ -1365,7 +1366,8 @@ func TestCallCacheReloadCacheFirstCallErr(t *testing.T) {
 	}
 	cacheIDs := []string{}
 	opts := map[string]any{
-		utils.MetaSubsys: utils.MetaChargers,
+		utils.MetaSubsys:      utils.MetaChargers,
+		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
 
@@ -1403,7 +1405,8 @@ func TestCallCacheReloadCacheSecondCallErr(t *testing.T) {
 			utils.CacheSv1Clear: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrCacheIDsWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys: utils.MetaChargers,
+						utils.MetaSubsys:      utils.MetaChargers,
+						utils.MetaEventSource: utils.MetaCaches,
 					},
 					CacheIDs: []string{"cacheID"},
 					Tenant:   "cgrates.org",
@@ -1430,7 +1433,8 @@ func TestCallCacheReloadCacheSecondCallErr(t *testing.T) {
 	}
 	cacheIDs := []string{"cacheID"}
 	opts := map[string]any{
-		utils.MetaSubsys: utils.MetaChargers,
+		utils.MetaSubsys:      utils.MetaChargers,
+		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
 
@@ -1477,7 +1481,8 @@ func TestCallCacheLoadCache(t *testing.T) {
 			utils.CacheSv1LoadCache: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrReloadCacheWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys: utils.MetaChargers,
+						utils.MetaSubsys:      utils.MetaChargers,
+						utils.MetaEventSource: utils.MetaCaches,
 					},
 					FilterIDs: []string{"cgrates.org:FLTR_ID1", "cgrates.org:FLTR_ID2"},
 					Tenant:    "cgrates.org",
@@ -1494,7 +1499,8 @@ func TestCallCacheLoadCache(t *testing.T) {
 			utils.CacheSv1Clear: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrCacheIDsWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys: utils.MetaChargers,
+						utils.MetaSubsys:      utils.MetaChargers,
+						utils.MetaEventSource: utils.MetaCaches,
 					},
 					CacheIDs: []string{"cacheID"},
 					Tenant:   "cgrates.org",
@@ -1543,7 +1549,8 @@ func TestCallCacheRemoveItems(t *testing.T) {
 			utils.CacheSv1RemoveItems: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrReloadCacheWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys: utils.MetaChargers,
+						utils.MetaSubsys:      utils.MetaChargers,
+						utils.MetaEventSource: utils.MetaCaches,
 					},
 					FilterIDs: []string{"cgrates.org:FLTR_ID1", "cgrates.org:FLTR_ID2"},
 					Tenant:    "cgrates.org",
@@ -1560,7 +1567,8 @@ func TestCallCacheRemoveItems(t *testing.T) {
 			utils.CacheSv1Clear: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrCacheIDsWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys: utils.MetaChargers,
+						utils.MetaSubsys:      utils.MetaChargers,
+						utils.MetaEventSource: utils.MetaCaches,
 					},
 					CacheIDs: []string{"cacheID"},
 					Tenant:   "cgrates.org",
@@ -1609,7 +1617,8 @@ func TestCallCacheClear(t *testing.T) {
 			utils.CacheSv1Clear: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrCacheIDsWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys: utils.MetaChargers,
+						utils.MetaSubsys:      utils.MetaChargers,
+						utils.MetaEventSource: utils.MetaCaches,
 					},
 					Tenant: "cgrates.org",
 				}
@@ -1635,7 +1644,8 @@ func TestCallCacheClear(t *testing.T) {
 	}
 	cacheIDs := []string{}
 	opts := map[string]any{
-		utils.MetaSubsys: utils.MetaChargers,
+		utils.MetaSubsys:      utils.MetaChargers,
+		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
 

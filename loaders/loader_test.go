@@ -526,7 +526,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			AttributeProfileIDs: []string{tntID}}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -534,7 +535,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			CacheIDs: []string{utils.CacheAttributeFilterIndexes}}
 		if !reflect.DeepEqual(expClear, clearCache) {
@@ -554,7 +556,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			ResourceProfileIDs: []string{tntID}, ResourceIDs: []string{tntID}}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -562,7 +565,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			CacheIDs: []string{utils.CacheResourceFilterIndexes}}
 		if !reflect.DeepEqual(expClear, clearCache) {
@@ -582,7 +586,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			StatsQueueProfileIDs: []string{tntID}, StatsQueueIDs: []string{tntID}}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -590,7 +595,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			CacheIDs: []string{utils.CacheStatFilterIndexes}}
 		if !reflect.DeepEqual(expClear, clearCache) {
@@ -611,7 +617,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			ThresholdProfileIDs: []string{tntID}, ThresholdIDs: []string{tntID}}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -619,7 +626,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			CacheIDs: []string{utils.CacheThresholdFilterIndexes}}
 		if !reflect.DeepEqual(expClear, clearCache) {
@@ -640,7 +648,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			RouteProfileIDs: []string{tntID}}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -648,7 +657,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			CacheIDs: []string{utils.CacheRouteFilterIndexes}}
 		if !reflect.DeepEqual(expClear, clearCache) {
@@ -669,7 +679,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			ChargerProfileIDs: []string{tntID}}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -677,7 +688,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			CacheIDs: []string{utils.CacheChargerFilterIndexes}}
 		if !reflect.DeepEqual(expClear, clearCache) {
@@ -698,7 +710,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			RateProfileIDs: []string{tntID}}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -706,7 +719,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			CacheIDs: []string{utils.CacheRateProfilesFilterIndexes, utils.CacheRateFilterIndexes}}
 		if !reflect.DeepEqual(expClear, clearCache) {
@@ -727,7 +741,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			ActionProfileIDs: []string{tntID}}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -735,7 +750,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			CacheIDs: []string{utils.CacheActionProfiles, utils.CacheActionProfilesFilterIndexes}}
 		if !reflect.DeepEqual(expClear, clearCache) {
@@ -758,7 +774,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		exp := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 			FilterIDs: []string{tntID}}
 		if !reflect.DeepEqual(exp, reloadCache) {
@@ -784,7 +801,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		}
 		expReload := &utils.AttrReloadCacheWithAPIOpts{
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 		}
 		if !reflect.DeepEqual(expReload, reloadCache) {
@@ -793,7 +811,8 @@ func TestLoaderProcessCallCahe(t *testing.T) {
 		expClear := &utils.AttrCacheIDsWithAPIOpts{
 			CacheIDs: []string{utils.CacheAccounts, utils.CacheAccountsFilterIndexes},
 			APIOpts: map[string]any{
-				utils.MetaCache: utils.MetaReload,
+				utils.MetaCache:       utils.MetaReload,
+				utils.MetaEventSource: utils.MetaCaches,
 			},
 		}
 		if !reflect.DeepEqual(expClear, clearCache) {

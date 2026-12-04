@@ -250,7 +250,8 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 					EeIDs:            []string{"eeID1", "eeID2"},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -286,7 +287,8 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 					EeIDs:            []string{"eeID1", "eeID2"},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -319,7 +321,9 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 					Async:            false,
 					EeIDs:            nil,
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -344,7 +348,9 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 					ActionProfileIDs: []string{"ACT_LOG_WARNING"},
 					EeIDs:            []string{"eeID1", "eeID2"},
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{{
 				ID: "d1",
@@ -361,7 +367,10 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 					ID:     "THD_ACNT_1001",
 					Async:  true,
 				},
-				APIOpts: map[string]any{"key": "value"},
+				APIOpts: map[string]any{
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{{
 				ID: "d1",
@@ -668,7 +677,8 @@ func TestActDynamicStatsExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -733,7 +743,8 @@ func TestActDynamicStatsExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -766,7 +777,9 @@ func TestActDynamicStatsExecute(t *testing.T) {
 					Blockers:     nil,
 					Metrics:      nil,
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -1163,7 +1176,8 @@ func TestActDynamicAttributeExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -1215,7 +1229,8 @@ func TestActDynamicAttributeExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -1243,7 +1258,9 @@ func TestActDynamicAttributeExecute(t *testing.T) {
 					Blockers:   nil,
 					Attributes: nil,
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -1556,7 +1573,8 @@ func TestActDynamicResourceExecute(t *testing.T) {
 					ThresholdIDs: []string{"THD_1001"},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -1595,7 +1613,8 @@ func TestActDynamicResourceExecute(t *testing.T) {
 					ThresholdIDs: []string{"THD_1001"},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -1628,7 +1647,9 @@ func TestActDynamicResourceExecute(t *testing.T) {
 					Weights:           nil,
 					ThresholdIDs:      nil,
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -1940,7 +1961,8 @@ func TestActDynamicTrendExecute(t *testing.T) {
 					ThresholdIDs:    []string{"THD_1001"},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -1975,7 +1997,8 @@ func TestActDynamicTrendExecute(t *testing.T) {
 					ThresholdIDs:    []string{"THD_1001"},
 				},
 				APIOpts: map[string]any{
-					"key": "value",
+					"key":                 "value",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -2009,7 +2032,9 @@ func TestActDynamicTrendExecute(t *testing.T) {
 					Stored:          false,
 					ThresholdIDs:    nil,
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -2297,8 +2322,9 @@ func TestActDynamicRankingExecute(t *testing.T) {
 					ThresholdIDs:      []string{"THD_1", "THD_2"},
 				},
 				APIOpts: map[string]any{
-					"key1": "value1",
-					"key2": "value2",
+					"key1":                "value1",
+					"key2":                "value2",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -2330,7 +2356,8 @@ func TestActDynamicRankingExecute(t *testing.T) {
 					ThresholdIDs:      []string{"THD_1001"},
 				},
 				APIOpts: map[string]any{
-					"account": "1001",
+					"account":             "1001",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -2361,7 +2388,9 @@ func TestActDynamicRankingExecute(t *testing.T) {
 					MetricIDs:         nil,
 					ThresholdIDs:      nil,
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -2582,7 +2611,8 @@ func TestActDynamicFilterExecute(t *testing.T) {
 					}},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys: "*sessions",
+					utils.MetaSubsys:      "*sessions",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -2613,7 +2643,8 @@ func TestActDynamicFilterExecute(t *testing.T) {
 					}},
 				},
 				APIOpts: map[string]any{
-					"account": "1001",
+					"account":             "1001",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -2643,7 +2674,9 @@ func TestActDynamicFilterExecute(t *testing.T) {
 						Values:  nil,
 					}},
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -2880,7 +2913,8 @@ func TestActDynamicRouteExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys: "*sessions",
+					utils.MetaSubsys:      "*sessions",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -2913,7 +2947,8 @@ func TestActDynamicRouteExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					"account": "1001",
+					"account":             "1001",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -2938,7 +2973,9 @@ func TestActDynamicRouteExecute(t *testing.T) {
 					ID:      "ROUTE_EMPTY",
 					Sorting: "",
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -3172,7 +3209,8 @@ func TestActDynamicIPExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys: "*sessions",
+					utils.MetaSubsys:      "*sessions",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -3206,7 +3244,8 @@ func TestActDynamicIPExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					"account": "1001",
+					"account":             "1001",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -3239,7 +3278,9 @@ func TestActDynamicIPExecute(t *testing.T) {
 						},
 					},
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -3477,7 +3518,8 @@ func TestActDynamicRateExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys: "*sessions",
+					utils.MetaSubsys:      "*sessions",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -3516,7 +3558,8 @@ func TestActDynamicRateExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					"account": "1001",
+					"account":             "1001",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -3548,7 +3591,9 @@ func TestActDynamicRateExecute(t *testing.T) {
 						},
 					},
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -3927,8 +3972,9 @@ func TestActDynamicActionExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys: "*sessions",
-					"timeout":        "60s",
+					utils.MetaSubsys:      "*sessions",
+					"timeout":             "60s",
+					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
 			diktats: []*utils.APDiktat{
@@ -3967,7 +4013,9 @@ func TestActDynamicActionExecute(t *testing.T) {
 						},
 					},
 				},
-				APIOpts: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaEventSource: utils.MetaActions,
+				},
 			},
 			diktats: []*utils.APDiktat{
 				{
@@ -4450,7 +4498,9 @@ func TestActDynamicRouteExecuteModifyExistingRoute(t *testing.T) {
 				},
 			},
 		},
-		APIOpts: map[string]any{},
+		APIOpts: map[string]any{
+			utils.MetaEventSource: utils.MetaActions,
+		},
 	}
 
 	if !reflect.DeepEqual(rpo, expRpo) {

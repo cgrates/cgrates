@@ -1152,6 +1152,7 @@ func TestChargersprocessEventCallErr(t *testing.T) {
 					utils.OptsContext:              "*chargers",
 					utils.MetaRunID:                "*default",
 					utils.MetaSubsys:               "*chargers",
+					utils.MetaEventSource:          "*chargers",
 				},
 			},
 		},
