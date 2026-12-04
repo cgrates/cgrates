@@ -1,0 +1,3293 @@
+{
+	"info": {
+		"_postman_id": "b4dd6808-3c66-4434-91ff-500b9a8af534",
+		"name": "CGRateS 1.0 Modules",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "50854024",
+		"_collection_link": "https://armir-veliaj-6785241.postman.co/workspace/Armir-Veliaj's-Workspace~21f08ff6-63e6-4768-8232-94ed953c13a2/collection/50854024-b4dd6808-3c66-4434-91ff-500b9a8af534?action=share&source=collection_link&creator=50854024"
+	},
+	"item": [
+		{
+			"name": "ConfigS",
+			"item": [
+				{
+					"name": "1. ConfigSv1.GetConfig",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ConfigSv1.GetConfig\",\n  \"params\": [\n    {\n      \"tenant\": \"cgrates.org\",\n      \"Sections\": [\n        \"resources\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. ConfigSv1.GetConfigAsJSON",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ConfigSv1.GetConfigAsJSON\",\n  \"params\": [\n    {\n      \"tenant\": \"cgrates.org\",\n      \"Sections\": [\n        \"resources\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. ConfigSv1.SetConfig",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ConfigSv1.SetConfig\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"Config\": {\"resources\": {\"enabled\": true, \"storeInterval\": \"-1\"}},\n    \"DryRun\": true,\n    \"APIOpts\": {}\n  }],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. ConfigSv1.SetConfigFromJSON",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ConfigSv1.SetConfigFromJSON\",\n  \"params\": [{\n    \"tenant\": \"cgrates.org\",\n    \"Config\": \"{\\\"resources\\\":{\\\"enabled\\\":true,\\\"storeInterval\\\":\\\"-1\\\"}}\",\n    \"DryRun\": true,\n    \"APIOpts\": {}\n  }],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. ConfigSv1.ReloadConfig",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ConfigSv1.ReloadConfig\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"Section\": \"resources\",\n      \"DryRun\": true,\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. ConfigSv1.StoreCfgInDB",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ConfigSv1.StoreCfgInDB\",\n  \"params\": [\n    {\n      \"tenant\": \"cgrates.org\",\n      \"Sections\": [\n        \"resources\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "CacheS",
+			"item": [
+				{
+					"name": "1. CacheSv1.GetStats",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.GetStats\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheIDs\": [\n        \"*resourceProfiles\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. CacheSv1.GetCacheStats",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.GetCacheStats\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheIDs\": [\n        \"*resourceProfiles\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. CacheSv1.PrecacheStatus",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.PrecacheStatus\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheIDs\": [\n        \"*resourceProfiles\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. CacheSv1.GetItemIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.GetItemIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"ItemIDPrefix\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. CacheSv1.HasItem",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.HasItem\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"ItemID\": \"cgrates.org:RES_CACHE\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. CacheSv1.GetItem",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.GetItem\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"ItemID\": \"cgrates.org:RES_CACHE\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7. CacheSv1.GetItemWithRemote",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.GetItemWithRemote\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"ItemID\": \"cgrates.org:RES_CACHE\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8. CacheSv1.GetItemExpiryTime",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.GetItemExpiryTime\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"ItemID\": \"cgrates.org:RES_CACHE\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9. CacheSv1.HasGroup",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.HasGroup\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"GroupID\": \"cgrates.org\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10. CacheSv1.GetGroupItemIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.GetGroupItemIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"GroupID\": \"cgrates.org\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 11\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11. CacheSv1.RemoveItem",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.RemoveItem\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"ItemID\": \"cgrates.org:RES_CACHE\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 12\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12. CacheSv1.RemoveItems",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.RemoveItems\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ResourceProfileIDs\": [\n        \"cgrates.org:RES_CACHE\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 13\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13. CacheSv1.RemoveGroup",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.RemoveGroup\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheID\": \"*resourceProfiles\",\n      \"GroupID\": \"cgrates.org\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 14\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "14. CacheSv1.ReloadCache",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.ReloadCache\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ResourceProfileIDs\": [\n        \"cgrates.org:RES_CACHE\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 15\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "15. CacheSv1.LoadCache",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.LoadCache\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ResourceProfileIDs\": [\n        \"cgrates.org:RES_CACHE\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 16\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "16. CacheSv1.Clear",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"CacheSv1.Clear\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"CacheIDs\": [\n        \"*resourceProfiles\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 17\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "AccountS",
+			"item": [
+				{
+					"name": "AdminSv1.SetAccount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetAccount\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"1001\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"Weights\": [{\"Weight\": 10}],\n    \"Balances\": {\n      \"abstract1\": {\n        \"ID\": \"abstract1\",\n        \"Type\": \"*abstract\",\n        \"Units\": 3600000000000,\n        \"Weights\": [{\"Weight\": 25}],\n        \"CostIncrements\": [{\n          \"Increment\": 1000000000,\n          \"FixedFee\": 0,\n          \"RecurrentFee\": 0\n        }]\n      },\n      \"concrete1\": {\n        \"ID\": \"concrete1\",\n        \"Type\": \"*concrete\",\n        \"Units\": 100,\n        \"Weights\": [{\"Weight\": 20}],\n        \"CostIncrements\": [{\n          \"Increment\": 1000000000,\n          \"FixedFee\": 0,\n          \"RecurrentFee\": 0\n        }]\n      }\n    },\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetAccount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetAccount\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"1001\", \"APIOpts\": {}}],\n  \"id\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetAccountIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetAccountIDs\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetAccounts",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetAccounts\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 4\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetAccountsCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetAccountsCount\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 5\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.GetAccount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.GetAccount\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"1001\", \"APIOpts\": {}}],\n  \"id\": 6\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.AccountsForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.AccountsForEvent\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ev1\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {}\n  }],\n  \"id\": 7\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.MaxAbstracts",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.MaxAbstracts\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ev2\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\n      \"*usage\": \"10m\",\n      \"*accountsProfileIDs\": \"1001\"\n    }\n  }],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.DebitAbstracts",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.DebitAbstracts\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ev3\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\"*usage\": \"10m\", \"*accountsProfileIDs\": \"1001\"}\n  }],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.RefundCharges",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.RefundCharges\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"Abstracts\": 600000000000,\n    \"Concretes\": null,\n    \"Charges\": [\n      {\"ChargingID\": \"3d53bad\", \"CompressFactor\": 1}\n    ],\n    \"Accounting\": {\n      \"3d53bad\": {\n        \"AccountID\": \"1001\",\n        \"BalanceID\": \"abstract1\",\n        \"Units\": 600000000000,\n        \"BalanceLimit\": 0,\n        \"UnitFactorID\": \"\",\n        \"AttributeIDs\": null,\n        \"RatingID\": \"1a02fbc\",\n        \"JoinedChargeIDs\": null\n      }\n    },\n    \"UnitFactors\": {},\n    \"Rating\": {\n      \"1a02fbc\": {\n        \"IntervalStart\": null,\n        \"Increments\": [\n          {\n            \"IncrementStart\": null,\n            \"RateIntervalIndex\": 0,\n            \"RateID\": \"e2bd590\",\n            \"CompressFactor\": 1,\n            \"Usage\": null\n          }\n        ],\n        \"CompressFactor\": 1\n      }\n    },\n    \"Rates\": {\n      \"e2bd590\": {\n        \"IntervalStart\": null,\n        \"FixedFee\": 0,\n        \"RecurrentFee\": 0,\n        \"Unit\": null,\n        \"Increment\": null\n      }\n    },\n    \"Accounts\": {\n      \"1001\": {\n        \"Tenant\": \"cgrates.org\",\n        \"ID\": \"1001\",\n        \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n        \"Weights\": [{\"FilterIDs\": null, \"Weight\": 10}],\n        \"Blockers\": null,\n        \"Opts\": null,\n        \"Balances\": {\n          \"abstract1\": {\n            \"ID\": \"abstract1\",\n            \"FilterIDs\": null,\n            \"Weights\": [{\"FilterIDs\": null, \"Weight\": 25}],\n            \"Blockers\": null,\n            \"Type\": \"*abstract\",\n            \"Units\": 3000000000000,\n            \"UnitFactors\": null,\n            \"Opts\": null,\n            \"CostIncrements\": [\n              {\"FilterIDs\": null, \"FixedFee\": 0, \"RecurrentFee\": 0, \"Unit\": null, \"Increment\": 1000000000}\n            ],\n            \"AttributeIDs\": null,\n            \"RateProfileIDs\": null\n          },\n          \"concrete1\": {\n            \"ID\": \"concrete1\",\n            \"FilterIDs\": null,\n            \"Weights\": [{\"FilterIDs\": null, \"Weight\": 20}],\n            \"Blockers\": null,\n            \"Type\": \"*concrete\",\n            \"Units\": 100,\n            \"UnitFactors\": null,\n            \"Opts\": null,\n            \"CostIncrements\": [\n              {\"FilterIDs\": null, \"FixedFee\": 0, \"RecurrentFee\": 0, \"Unit\": null, \"Increment\": 1000000000}\n            ],\n            \"AttributeIDs\": null,\n            \"RateProfileIDs\": null\n          }\n        },\n        \"ThresholdIDs\": null\n      }\n    }\n  }],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.MaxConcretes",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.MaxConcretes\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ev4\",\n    \"Event\": {\"Account\": \"1001\", \"Usage\": \"10m\"},\n    \"APIOpts\": {}\n  }],\n  \"id\": 11\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.DebitConcretes",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.DebitConcretes\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ev5\",\n    \"Event\": {\"Account\": \"1001\", \"Usage\": \"10m\"},\n    \"APIOpts\": {}\n  }],\n  \"id\": 12\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.ActionSetBalance",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.ActionSetBalance\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"AccountID\": \"1001\",\n    \"Diktats\": [\n      {\"Path\": \"*balance.abstract1.Units\", \"Value\": \"3600000000000\"}\n    ],\n    \"Reset\": false,\n    \"APIOpts\": {}\n  }],\n  \"id\": 13\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.ActionSetBalance(overwrite Units)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.ActionSetBalance\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"AccountID\": \"1001\",\n    \"Diktats\": [\n      {\"Path\": \"*balance.abstract1.Units\", \"Value\": \"7200000000000\"}\n    ],\n    \"Reset\": true,\n    \"APIOpts\": {}\n  }],\n  \"id\": 14\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AccountSv1.ActionRemoveBalance",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AccountSv1.ActionRemoveBalance\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"AccountID\": \"1001\",\n    \"BalanceIDs\": [\"abstract1\"],\n    \"APIOpts\": {}\n  }],\n  \"id\": 15\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveAccount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveAccount\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"1001\", \"APIOpts\": {}}],\n  \"id\": 16\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "AttributeS",
+			"item": [
+				{
+					"name": "AdminSv1.SetAttributeProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetAttributeProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ATTR_1001\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"Weights\": [{\"Weight\": 10}],\n    \"Attributes\": [\n      {\"Path\": \"*req.RequestType\", \"Type\": \"*constant\", \"Value\": \"*prepaid\"},\n      {\"Path\": \"*req.Category\", \"Type\": \"*constant\", \"Value\": \"call\"},\n      {\"Path\": \"*req.Subject\", \"Type\": \"*variable\", \"Value\": \"~*req.Account\"},\n      {\n        \"FilterIDs\": [\"*prefix:~*req.Destination:+1\"],\n        \"Path\": \"*req.Country\",\n        \"Type\": \"*constant\",\n        \"Value\": \"US\"\n      }\n    ],\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetAttributeProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetAttributeProfile\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"ATTR_1001\", \"APIOpts\": {}}],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetAttributeProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetAttributeProfileIDs\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetAttributeProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetAttributeProfiles\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetAttributeProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetAttributeProfilesCount\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 5\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AttributeSv1.GetAttributeForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AttributeSv1.GetAttributeForEvent\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ev1\",\n    \"Event\": {\"Account\": \"1001\", \"Destination\": \"+14155552671\", \"Usage\": \"5m\"},\n    \"APIOpts\": {\"*attributesProfileIDs\": \"ATTR_1001\"}\n  }],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AttributeSv1.ProcessEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AttributeSv1.ProcessEvent\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ev2\",\n    \"Event\": {\"Account\": \"1001\", \"Destination\": \"+14155552671\", \"Usage\": \"5m\"},\n    \"APIOpts\": {\"*attributesProfileIDs\": \"ATTR_1001\"}\n  }],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveAttributeProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveAttributeProfile\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"ATTR_1001\", \"APIOpts\": {}}],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "ThresholdS",
+			"item": [
+				{
+					"name": "AdminSv1.SetThresholdProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetThresholdProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"TH_FRAUD\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"MaxHits\": 3,\n    \"MinHits\": 1,\n    \"MinSleep\": 1000000000,\n    \"Blocker\": false,\n    \"Weights\": [{\"Weight\": 10}],\n    \"ActionProfileIDs\": [\"ACT_LOG\"],\n    \"Async\": false,\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetThresholdProfile:",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetThresholdProfile\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"TH_FRAUD\", \"APIOpts\": {}}],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetThresholdProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetThresholdProfileIDs\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetThresholdProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetThresholdProfiles\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetThresholdProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetThresholdProfilesCount\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ThresholdSv1.GetThresholdIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ThresholdSv1.GetThresholdIDs\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"APIOpts\": {}}],\n  \"id\": 6\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ThresholdSv1.GetThresholdsForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ThresholdSv1.GetThresholdsForEvent\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_FRAUD_1\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\"*thresholdProfileIDs\": [\"TH_FRAUD\"]}\n  }],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ThresholdSv1.ProcessEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ThresholdSv1.ProcessEvent\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_FRAUD_1\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\"*thresholdProfileIDs\": [\"TH_FRAUD\"]}\n  }],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ThresholdSv1.GetThreshold",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ThresholdSv1.GetThreshold\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"TH_FRAUD\", \"APIOpts\": {}}],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ThresholdSv1.ResetThreshold",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ThresholdSv1.ResetThreshold\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"TH_FRAUD\", \"APIOpts\": {}}],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "RemoveThresholdProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveThresholdProfile\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"TH_FRAUD\", \"APIOpts\": {}}],\n  \"id\": 11\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "ActionS",
+			"item": [
+				{
+					"name": "AdminSv1.SetActionProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetActionProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"ACT_LOG_SCHED\",\n    \"FilterIDs\": [],\n    \"Weights\": [{\"Weight\": 10}],\n    \"Blockers\": [{\"Blocker\": false}],\n    \"Schedule\": \"* * * * *\",\n    \"Actions\": [\n      {\n        \"ID\": \"LOG_SCHED\",\n        \"Type\": \"*log\",\n        \"Weights\": [{\"Weight\": 10}]\n      }\n    ],\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetActionProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetActionProfile\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"ACT_LOG\", \"APIOpts\": {}}],\n  \"id\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetActionProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetActionProfileIDs\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetActionProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetActionProfiles\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetActionProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetActionProfilesCount\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 5\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ActionSv1.ExecuteActions",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ActionSv1.ExecuteActions\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_ACT_1\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\"*actionsProfileIDs\": [\"ACT_LOG\"]}\n  }],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ActionSv1.ScheduleActions:",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ActionSv1.ScheduleActions\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_SCHED_1\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\"*actionsProfileIDs\": [\"ACT_LOG_SCHED\"]}\n  }],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ActionSv1.GetScheduledActions",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ActionSv1.GetScheduledActions\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ActionProfileIDs\": [\"ACT_LOG_SCHED\"]\n  }],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ActionSv1.Reschedule",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ActionSv1.Reschedule\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"ACT_LOG_SCHED\", \"APIOpts\": {}}],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveActionProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveActionProfile\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"ACT_LOG_SCHED\", \"APIOpts\": {}}],\n  \"id\": 11\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "ResourceS",
+			"item": [
+				{
+					"name": "AdminSv1.SetResourceProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetResourceProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"RES_CALLS\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"Limit\": 2,\n    \"AllocationMessage\": \"ALLOC_OK\",\n    \"Blocker\": false,\n    \"Stored\": false,\n    \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n    \"ThresholdIDs\": [],\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetResourceProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetResourceProfile\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"RES_CALLS\", \"APIOpts\": {}}],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetResourceProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetResourceProfileIDs\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetResourceProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetResourceProfiles\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetResourceProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetResourceProfilesCount\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ItemsSearch\": \"\", \"APIOpts\": {}}],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ResourceSv1.GetResourcesForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ResourceSv1.GetResourcesForEvent\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_GET\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\n      \"*resourcesUsageID\": \"USG_1\",\n      \"*resourcesUsageTTL\": \"10m\"\n    }\n  }],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ResourceSv1.AuthorizeResources",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ResourceSv1.AuthorizeResources\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_AUTH\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\n      \"*resourcesUsageID\": \"USG_1\",\n      \"*resourcesUnits\": 1,\n      \"*resourcesUsageTTL\": \"10m\"\n    }\n  }],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ResourceSv1.AllocateResources",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ResourceSv1.AllocateResources\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_ALLOC\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\n      \"*resourcesUsageID\": \"USG_1\",\n      \"*resourcesUnits\": 1,\n      \"*resourcesUsageTTL\": \"10m\"\n    }\n  }],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ResourceSv1.GetResource",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ResourceSv1.GetResource\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"RES_CALLS\", \"APIOpts\": {}}],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ResourceSv1.GetResourceWithConfig",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ResourceSv1.GetResourceWithConfig\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"RES_CALLS\", \"APIOpts\": {}}],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ResourceSv1.ReleaseResources",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ResourceSv1.ReleaseResources\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_REL\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"APIOpts\": {\n      \"*resourcesUsageID\": \"USG_1\",\n      \"*resourcesUsageTTL\": \"10m\"\n    }\n  }],\n  \"id\": 11\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveResourceProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveResourceProfile\",\n  \"params\": [{\"Tenant\": \"cgrates.org\", \"ID\": \"RES_CALLS\", \"APIOpts\": {}}],\n  \"id\": 12\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "StatS",
+			"item": [
+				{
+					"name": "AdminSv1.SetStatQueueProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetStatQueueProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"SQ_CALLS\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n    \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}],\n    \"QueueLength\": 100,\n    \"TTL\": 0,\n    \"MinItems\": 0,\n    \"Stored\": false,\n    \"ThresholdIDs\": [],\n    \"Metrics\": [\n      {\"MetricID\": \"*sum#~*req.Cost\", \"FilterIDs\": [], \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}]},\n      {\"MetricID\": \"*average#~*req.Cost\", \"FilterIDs\": [], \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}]}\n    ],\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetStatQueueProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetStatQueueProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_CALLS\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetStatQueueProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetStatQueueProfileIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetStatQueueProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetStatQueueProfiles\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetStatQueueProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetStatQueueProfilesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "StatSv1.GetQueueIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.GetQueueIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": ". StatSv1.GetStatQueuesForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.GetStatQueuesForEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_GET\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Cost\": 10\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "StatSv1.ProcessEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.ProcessEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_1\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Cost\": 10\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "StatSv1.GetStatQueue",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.GetStatQueue\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_CALLS\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "StatSv1.GetQueueStringMetrics",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.GetQueueStringMetrics\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_CALLS\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "StatSv1.GetQueueFloatMetrics",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.GetQueueFloatMetrics\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_CALLS\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 11\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "StatSv1.GetQueueDecimalMetrics",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.GetQueueDecimalMetrics\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_CALLS\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 12\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "StatSv1.ResetStatQueue",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.ResetStatQueue\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_CALLS\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 13\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveStatQueueProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveStatQueueProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_CALLS\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 14\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "RouteS",
+			"item": [
+				{
+					"name": "AdminSv1.SetRouteProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetRouteProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"RP_TEST\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n    \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}],\n    \"Sorting\": \"*weight\",\n    \"SortingParameters\": [],\n    \"Routes\": [\n      {\n        \"ID\": \"route1\",\n        \"FilterIDs\": [],\n        \"AccountIDs\": [],\n        \"RateProfileIDs\": [],\n        \"ResourceIDs\": [],\n        \"StatIDs\": [],\n        \"Weights\": [{\"FilterIDs\": [], \"Weight\": 20}],\n        \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}],\n        \"RouteParameters\": \"\"\n      },\n      {\n        \"ID\": \"route2\",\n        \"FilterIDs\": [],\n        \"AccountIDs\": [],\n        \"RateProfileIDs\": [],\n        \"ResourceIDs\": [],\n        \"StatIDs\": [],\n        \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n        \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}],\n        \"RouteParameters\": \"\"\n      }\n    ],\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRouteProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRouteProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RP_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRouteProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRouteProfileIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRouteProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRouteProfiles\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRouteProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRouteProfilesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "RouteSv1.GetRouteProfilesForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RouteSv1.GetRouteProfilesForEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_PRF\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Destination\": \"1002\"\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "RouteSv1.GetRoutes",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RouteSv1.GetRoutes\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_ROUTES\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Destination\": \"1002\"\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "RouteSv1.GetRoutesList",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RouteSv1.GetRoutesList\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_LIST\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Destination\": \"1002\"\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveRouteProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveRouteProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RP_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "ChargerS",
+			"item": [
+				{
+					"name": "AdminSv1.SetChargerProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetChargerProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"CHRG_TEST\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n    \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}],\n    \"RunID\": \"RUN_1\",\n    \"AttributeIDs\": [],\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetChargerProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetChargerProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"CHRG_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetChargerProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetChargerProfileIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetChargerProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetChargerProfiles\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetChargerProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetChargerProfilesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ChargerSv1.GetChargersForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ChargerSv1.GetChargersForEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_GET\",\n      \"Event\": {\n        \"Account\": \"1001\"\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ChargerSv1.ProcessEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"ChargerSv1.ProcessEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_PROC\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Destination\": \"1002\"\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveChargerProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveChargerProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"CHRG_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "FilterS",
+			"item": [
+				{
+					"name": "AdminSv1.SetFilter",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetFilter\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"FLTR_TEST\",\n      \"Rules\": [\n        {\n          \"Type\": \"*string\",\n          \"Element\": \"~*req.Account\",\n          \"Values\": [\n            \"1001\"\n          ]\n        }\n      ],\n      \"Overwrite\": false,\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetFilter",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetFilter\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"FLTR_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetFilterIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetFilterIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetFilters",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetFilters\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetFiltersCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetFiltersCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.FiltersMatch",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.FiltersMatch\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"EV_MATCH\",\n    \"Event\": {\"Account\": \"1001\"},\n    \"FilterIDs\": [\"FLTR_TEST\"],\n    \"APIOpts\": {}\n  }],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.SetFilterRule",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetFilterRule\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"FLTR_TEST\",\n    \"Type\": \"*string\",\n    \"Element\": \"~*req.Destination\",\n    \"Values\": [\"1002\"],\n    \"APIOpts\": {}\n  }],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveFilterRule",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveFilterRule\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"FLTR_TEST\",\n    \"Type\": \"*string\",\n    \"Element\": \"~*req.Destination\",\n    \"Values\": [\"1002\"],\n    \"APIOpts\": {}\n  }],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveFilter",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveFilter\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"FLTR_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "RateS",
+			"item": [
+				{
+					"name": "AdminSv1.SetRateProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetRateProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RP_TEST\",\n      \"FilterIDs\": [\n        \"*string:~*req.Account:1001\"\n      ],\n      \"Weights\": [\n        {\n          \"FilterIDs\": [],\n          \"Weight\": 10\n        }\n      ],\n      \"Rates\": {\n        \"RT_ONE\": {\n          \"ID\": \"RT_ONE\",\n          \"FilterIDs\": [],\n          \"ActivationTimes\": \"* * * * *\",\n          \"Weights\": [\n            {\n              \"FilterIDs\": [],\n              \"Weight\": 10\n            }\n          ],\n          \"Blocker\": false,\n          \"IntervalRates\": [\n            {\n              \"IntervalStart\": 0,\n              \"FixedFee\": 0,\n              \"RecurrentFee\": 0.01,\n              \"Unit\": 60000000000,\n              \"Increment\": 1000000000\n            }\n          ]\n        },\n        \"RT_TWO\": {\n          \"ID\": \"RT_TWO\",\n          \"FilterIDs\": [],\n          \"ActivationTimes\": \"* * * * *\",\n          \"Weights\": [\n            {\n              \"FilterIDs\": [],\n              \"Weight\": 5\n            }\n          ],\n          \"Blocker\": false,\n          \"IntervalRates\": [\n            {\n              \"IntervalStart\": 0,\n              \"FixedFee\": 0,\n              \"RecurrentFee\": 0.02,\n              \"Unit\": 60000000000,\n              \"Increment\": 1000000000\n            }\n          ]\n        }\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRateProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRateProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RP_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRateProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRateProfileIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRateProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRateProfiles\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRateProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRateProfilesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRateProfileRateIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRateProfileRateIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ProfileID\": \"RP_TEST\",\n      \"ItemsPrefix\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRateProfileRates",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRateProfileRates\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ProfileID\": \"RP_TEST\",\n      \"ItemsPrefix\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.GetRateProfileRatesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRateProfileRatesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ProfileID\": \"RP_TEST\",\n      \"ItemsPrefix\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "RateSv1.RateProfilesForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRateProfileRatesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ProfileID\": \"RP_TEST\",\n      \"ItemsPrefix\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "RateSv1.RateProfileRatesForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RateSv1.RateProfileRatesForEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_RATES\",\n      \"RateProfileID\": \"RP_TEST\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Destination\": \"1002\"\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "RateSv1.CostForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RateSv1.CostForEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_COST\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Destination\": \"1002\"\n      },\n      \"APIOpts\": {\n        \"*usage\": \"10m\"\n      }\n    }\n  ],\n  \"id\": 11\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveRateProfileRates",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveRateProfileRates\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RP_TEST\",\n      \"RateIDs\": [\n        \"RT_TWO\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 12\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "AdminSv1.RemoveRateProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveRateProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RP_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 13\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "TrendS",
+			"item": [
+				{
+					"name": "0a. AdminSv1.SetStatQueueProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetStatQueueProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_TREND\",\n      \"FilterIDs\": [\n        \"*string:~*req.Account:1001\"\n      ],\n      \"Weights\": [\n        {\n          \"FilterIDs\": [],\n          \"Weight\": 10\n        }\n      ],\n      \"Blockers\": [\n        {\n          \"FilterIDs\": [],\n          \"Blocker\": false\n        }\n      ],\n      \"QueueLength\": 100,\n      \"TTL\": 0,\n      \"MinItems\": 0,\n      \"Stored\": false,\n      \"ThresholdIDs\": [],\n      \"Metrics\": [\n        {\n          \"MetricID\": \"*sum#~*req.Cost\",\n          \"FilterIDs\": [],\n          \"Blockers\": [\n            {\n              \"FilterIDs\": [],\n              \"Blocker\": false\n            }\n          ]\n        },\n        {\n          \"MetricID\": \"*average#~*req.Cost\",\n          \"FilterIDs\": [],\n          \"Blockers\": [\n            {\n              \"FilterIDs\": [],\n              \"Blocker\": false\n            }\n          ]\n        }\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0b. StatSv1.ProcessEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.ProcessEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_1\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Cost\": 10\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1. AdminSv1.SetTrendProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetTrendProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"TR_TEST\",\n    \"Schedule\": \"* * * * *\",\n    \"StatID\": \"SQ_TREND\",\n    \"Metrics\": [\"*sum#~*req.Cost\", \"*average#~*req.Cost\"],\n    \"TTL\": 3600000000000,\n    \"QueueLength\": 10,\n    \"MinItems\": 0,\n    \"CorrelationType\": \"*last\",\n    \"Tolerance\": 0.05,\n    \"Stored\": false,\n    \"ThresholdIDs\": [],\n    \"APIOpts\": {}\n  }],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. AdminSv1.GetTrendProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetTrendProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"TR_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. AdminSv1.GetTrendProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetTrendProfileIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. AdminSv1.GetTrendProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetTrendProfiles\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. AdminSv1.GetTrendProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetTrendProfilesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. TrendSv1.ScheduleQueries",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"TrendSv1.ScheduleQueries\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"TrendIDs\": [\n        \"TR_TEST\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7. TrendSv1.GetScheduledTrends",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"TrendSv1.GetScheduledTrends\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"TrendIDPrefixes\": [\n        \"TR_\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8. TrendSv1.GetTrend",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"TrendSv1.GetTrend\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"TR_TEST\",\n      \"RunIndexStart\": 0,\n      \"RunIndexEnd\": 0,\n      \"RunTimeStart\": \"\",\n      \"RunTimeEnd\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9. TrendSv1.GetTrendSummary",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"TrendSv1.GetTrendSummary\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"TR_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 11\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10. AdminSv1.RemoveTrendProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveTrendProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"TR_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 12\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11. AdminSv1.RemoveStatQueueProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveStatQueueProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_TREND\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 13\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "RankingS",
+			"item": [
+				{
+					"name": "0a. AdminSv1.SetStatQueueProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetStatQueueProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"SQ_RANK_1\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n    \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}],\n    \"QueueLength\": 100,\n    \"TTL\": 0,\n    \"MinItems\": 0,\n    \"Stored\": false,\n    \"ThresholdIDs\": [],\n    \"Metrics\": [\n      {\"MetricID\": \"*sum#~*req.Cost\", \"FilterIDs\": [], \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}]}\n    ],\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0b. AdminSv1.SetStatQueueProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetStatQueueProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"SQ_RANK_2\",\n    \"FilterIDs\": [\"*string:~*req.Account:1002\"],\n    \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n    \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}],\n    \"QueueLength\": 100,\n    \"TTL\": 0,\n    \"MinItems\": 0,\n    \"Stored\": false,\n    \"ThresholdIDs\": [],\n    \"Metrics\": [\n      {\"MetricID\": \"*sum#~*req.Cost\", \"FilterIDs\": [], \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}]}\n    ],\n    \"APIOpts\": {}\n  }],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0c. StatSv1.ProcessEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.ProcessEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_R1\",\n      \"Event\": {\n        \"Account\": \"1001\",\n        \"Cost\": 10\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "0d. StatSv1.ProcessEvent(SQ_RANK_2)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"StatSv1.ProcessEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_R2\",\n      \"Event\": {\n        \"Account\": \"1002\",\n        \"Cost\": 50\n      },\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1. AdminSv1.SetRankingProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetRankingProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"RK_TEST\",\n    \"Schedule\": \"* * * * *\",\n    \"StatIDs\": [\"SQ_RANK_1\", \"SQ_RANK_2\"],\n    \"MetricIDs\": [\"*sum#~*req.Cost\"],\n    \"Sorting\": \"*desc\",\n    \"SortingParameters\": [\"*sum#~*req.Cost\"],\n    \"Stored\": false,\n    \"ThresholdIDs\": [\"*none\"],\n    \"APIOpts\": {}\n  }],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. AdminSv1.GetRankingProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRankingProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RK_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. AdminSv1.GetRankingProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRankingProfileIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. AdminSv1.GetRankingProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRankingProfiles\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. AdminSv1.GetRankingProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetRankingProfilesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. RankingSv1.ScheduleQueries",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RankingSv1.ScheduleQueries\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"RankingIDs\": [\n        \"RK_TEST\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7. RankingSv1.GetSchedule",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RankingSv1.GetSchedule\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"RankingIDPrefixes\": [\n        \"RK_\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 11\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8. RankingSv1.GetRanking",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RankingSv1.GetRanking\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RK_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 12\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9. RankingSv1.GetRankingSummary",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"RankingSv1.GetRankingSummary\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RK_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 13\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10. AdminSv1.RemoveRankingProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveRankingProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"RK_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 14\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11.AdminSv1.RemoveStatQueueProfile(SQ_RANK_1)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveStatQueueProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_RANK_1\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 15\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12.AdminSv1.RemoveStatQueueProfile(SQ_RANK_2)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveStatQueueProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"SQ_RANK_2\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 16\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "IPs",
+			"item": [
+				{
+					"name": "1. AdminSv1.SetIPProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.SetIPProfile\",\n  \"params\": [{\n    \"Tenant\": \"cgrates.org\",\n    \"ID\": \"IPP_TEST\",\n    \"FilterIDs\": [\"*string:~*req.Account:1001\"],\n    \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n    \"TTL\": 3600000000000,\n    \"Stored\": false,\n    \"Pools\": [\n      {\n        \"ID\": \"POOL_1\",\n        \"FilterIDs\": [],\n        \"Type\": \"*ipv4\",\n        \"Range\": \"10.0.0.1/32\",\n        \"Strategy\": \"*ascending\",\n        \"Message\": \"POOL_1_OK\",\n        \"Weights\": [{\"FilterIDs\": [], \"Weight\": 15}],\n        \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}]\n      },\n      {\n        \"ID\": \"POOL_2\",\n        \"FilterIDs\": [],\n        \"Type\": \"*ipv4\",\n        \"Range\": \"10.0.0.2/32\",\n        \"Strategy\": \"*ascending\",\n        \"Message\": \"POOL_2_OK\",\n        \"Weights\": [{\"FilterIDs\": [], \"Weight\": 10}],\n        \"Blockers\": [{\"FilterIDs\": [], \"Blocker\": false}]\n      }\n    ],\n    \"APIOpts\": {}\n  }],\n  \"id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. AdminSv1.GetIPProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetIPProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"IPP_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 2\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. AdminSv1.GetIPProfileIDs",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetIPProfileIDs\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 3\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. AdminSv1.GetIPProfiles",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetIPProfiles\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 4\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. AdminSv1.GetIPProfilesCount",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.GetIPProfilesCount\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ItemsSearch\": \"\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 5\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6. IPsV1.GetIPAllocationForEvent",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"IPsV1.GetIPAllocationForEvent\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_GET\",\n      \"Event\": {\n        \"Account\": \"1001\"\n      },\n      \"APIOpts\": {\n        \"*ipsAllocationID\": \"ALLOC_1\"\n      }\n    }\n  ],\n  \"id\": 6\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7. IPsV1.AuthorizeIP",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"IPsV1.AuthorizeIP\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_AUTH\",\n      \"Event\": {\n        \"Account\": \"1001\"\n      },\n      \"APIOpts\": {\n        \"*ipsAllocationID\": \"ALLOC_1\"\n      }\n    }\n  ],\n  \"id\": 7\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8. IPsV1.AllocateIP",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"IPsV1.AllocateIP\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_ALLOC\",\n      \"Event\": {\n        \"Account\": \"1001\"\n      },\n      \"APIOpts\": {\n        \"*ipsAllocationID\": \"ALLOC_1\"\n      }\n    }\n  ],\n  \"id\": 8\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9. IPsV1.GetIPAllocations",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"IPsV1.GetIPAllocations\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"IPP_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 9\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10. IPsV1.ReleaseIP",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"IPsV1.ReleaseIP\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_REL\",\n      \"Event\": {\n        \"Account\": \"1001\"\n      },\n      \"APIOpts\": {\n        \"*ipsAllocationID\": \"ALLOC_1\"\n      }\n    }\n  ],\n  \"id\": 10\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11. IPsV1.AllocateIP",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"IPsV1.AllocateIP\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"EV_ALLOC2\",\n      \"Event\": {\n        \"Account\": \"1001\"\n      },\n      \"APIOpts\": {\n        \"*ipsAllocationID\": \"ALLOC_2\"\n      }\n    }\n  ],\n  \"id\": 11\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12. IPsV1.ClearIPAllocations",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"IPsV1.ClearIPAllocations\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"IPP_TEST\",\n      \"AllocationIDs\": [\n        \"ALLOC_2\"\n      ],\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 12\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13. AdminSv1.RemoveIPProfile",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"method\": \"AdminSv1.RemoveIPProfile\",\n  \"params\": [\n    {\n      \"Tenant\": \"cgrates.org\",\n      \"ID\": \"IPP_TEST\",\n      \"APIOpts\": {}\n    }\n  ],\n  \"id\": 13\n}"
+						},
+						"url": {
+							"raw": "{{jsonrpc_url}}",
+							"host": [
+								"{{jsonrpc_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
