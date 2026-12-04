@@ -1454,6 +1454,7 @@ func TestResourcesProcessThresholdsOK(t *testing.T) {
 					APIOpts: map[string]any{
 						utils.MetaEventType:           utils.ResourceUpdate,
 						utils.OptsThresholdProfileIDs: []string{"THD_1"},
+						utils.MetaEventSource:         utils.MetaResources,
 					},
 				}
 				if !reflect.DeepEqual(exp, args) {
@@ -1520,6 +1521,7 @@ func TestResourcesProcessThresholdsCallErr(t *testing.T) {
 					APIOpts: map[string]any{
 						utils.MetaEventType:           utils.ResourceUpdate,
 						utils.OptsThresholdProfileIDs: []string{"THD_1"},
+						utils.MetaEventSource:         utils.MetaResources,
 					},
 				}
 				if !reflect.DeepEqual(exp, args) {

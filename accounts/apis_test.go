@@ -162,6 +162,9 @@ func TestAccountsDebitConcretes(t *testing.T) {
 					},
 				},
 			},
+			Opts: map[string]any{
+				utils.MetaEventSource: utils.MetaAccounts,
+			},
 		}, true); err != nil {
 		t.Error(err)
 	}
@@ -172,6 +175,9 @@ func TestAccountsDebitConcretes(t *testing.T) {
 		Event: map[string]any{
 			utils.AccountField: "1004",
 			utils.Usage:        "3m",
+		},
+		APIOpts: map[string]any{
+			utils.MetaEventSource: utils.MetaAccounts,
 		},
 	}
 	reply := utils.EventCharges{}

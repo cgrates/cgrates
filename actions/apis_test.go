@@ -98,6 +98,7 @@ func TestActionsExecuteActionsResetTH(t *testing.T) {
 		},
 		APIOpts: map[string]any{
 			utils.OptsActionsProfileIDs: []string{"actPrfID"},
+			utils.MetaEventSource:       utils.MetaActions,
 		},
 	}
 	var executed bool
@@ -188,6 +189,7 @@ func TestActionsExecuteActionsResetSQ(t *testing.T) {
 		},
 		APIOpts: map[string]any{
 			utils.OptsActionsProfileIDs: []string{"actPrfID"},
+			utils.MetaEventSource:       utils.MetaActions,
 		},
 	}
 	var executed bool
@@ -240,6 +242,7 @@ func TestActionsExecuteActionsResetSQ(t *testing.T) {
 		},
 		APIOpts: map[string]any{
 			utils.OptsActionsProfileIDs: []string{"actPrfID"},
+			utils.MetaEventSource:       utils.MetaActions,
 		},
 	}
 
@@ -276,6 +279,9 @@ func TestActionsExecuteActionsSetBalance(t *testing.T) {
 		AccountID: "ACC_ID",
 		Diktats:   []*utils.BalDiktat{},
 		Reset:     true,
+		APIOpts: map[string]any{
+			utils.MetaEventSource: utils.MetaActions,
+		},
 	}
 	var executed bool
 	cc := &mockClientConn{
@@ -329,6 +335,7 @@ func TestActionsExecuteActionsSetBalance(t *testing.T) {
 		},
 		APIOpts: map[string]any{
 			utils.OptsActionsProfileIDs: []string{"actPrfID"},
+			utils.MetaEventSource:       utils.MetaActions,
 		},
 	}
 
@@ -363,6 +370,9 @@ func TestActionsExecuteActionsAddBalance(t *testing.T) {
 		AccountID: "ACC_ID",
 		Diktats:   []*utils.BalDiktat{},
 		Reset:     false,
+		APIOpts: map[string]any{
+			utils.MetaEventSource: utils.MetaActions,
+		},
 	}
 	var executed bool
 	cc := &mockClientConn{
@@ -416,6 +426,7 @@ func TestActionsExecuteActionsAddBalance(t *testing.T) {
 		},
 		APIOpts: map[string]any{
 			utils.OptsActionsProfileIDs: []string{"actPrfID"},
+			utils.MetaEventSource:       utils.MetaThresholds,
 		},
 	}
 	var reply string
@@ -602,6 +613,9 @@ func TestActionsExecuteActionsRemBalance(t *testing.T) {
 		Tenant:     "cgrates.org",
 		AccountID:  "ACC_ID",
 		BalanceIDs: []string{},
+		APIOpts: map[string]any{
+			utils.MetaEventSource: utils.MetaActions,
+		},
 	}
 	var executed bool
 	cc := &mockClientConn{

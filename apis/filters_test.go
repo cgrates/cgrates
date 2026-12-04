@@ -1088,7 +1088,8 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 	dm.SetCache(cacheS)
 	expArgs := &utils.AttrReloadCacheWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaReload,
+			utils.MetaCache:       utils.MetaReload,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 		Tenant:    "cgrates.org",
 		FilterIDs: []string{"cgrates.org:FLTR_ID"},
@@ -1127,7 +1128,8 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 			},
 		},
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaReload,
+			utils.MetaCache:       utils.MetaReload,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 	}
 	var reply string
@@ -1154,7 +1156,8 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 			},
 		},
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaNone,
+			utils.MetaCache:       utils.MetaNone,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 	}
 
@@ -1174,7 +1177,8 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 			},
 		},
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaNone,
+			utils.MetaCache:       utils.MetaNone,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 	}
 
@@ -1192,7 +1196,8 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 				}},
 		},
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaNone,
+			utils.MetaCache:       utils.MetaNone,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 	}
 
@@ -1211,7 +1216,8 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 			},
 		},
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaNone,
+			utils.MetaCache:       utils.MetaNone,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 	}
 
@@ -1235,7 +1241,10 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 		Type:    utils.MetaString,
 		Element: "~*req.Account",
 		Values:  []string{"1000"},
-		APIOpts: map[string]any{utils.MetaCache: utils.MetaNone},
+		APIOpts: map[string]any{
+			utils.MetaCache:       utils.MetaNone,
+			utils.MetaEventSource: utils.MetaAdminS,
+		},
 	}
 	if err := adms.SetFilterRule(ctx, args, &reply); err != nil {
 		t.Fatal(err)
@@ -1253,6 +1262,9 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 		StatFilterIndexIDs:      indexIDs,
 		ThresholdFilterIndexIDs: indexIDs,
 		AccountsFilterIndexIDs:  indexIDs,
+		APIOpts: map[string]any{
+			utils.MetaEventSource: utils.MetaAdminS,
+		},
 	}
 	reloadCalled = false
 	if err := adms.SetFilter(ctx, &engine.FilterWithAPIOpts{
@@ -1262,6 +1274,9 @@ func TestFiltersSetFilterReloadCache(t *testing.T) {
 			Rules: []*engine.FilterRule{
 				{Type: args.Type, Element: args.Element, Values: []string{"1002"}},
 			},
+		},
+		APIOpts: map[string]any{
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 	}, &reply); err != nil {
 		t.Fatal(err)
@@ -1297,7 +1312,8 @@ func TestFiltersSetFilterClearCache(t *testing.T) {
 	dm.SetCache(cacheS)
 	expArgs := &utils.AttrCacheIDsWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaClear,
+			utils.MetaCache:       utils.MetaClear,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 		Tenant:   "cgrates.org",
 		CacheIDs: []string{utils.CacheFilters},
@@ -1335,7 +1351,8 @@ func TestFiltersSetFilterClearCache(t *testing.T) {
 			},
 		},
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaClear,
+			utils.MetaCache:       utils.MetaClear,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 	}
 	var reply string
@@ -1444,7 +1461,8 @@ func TestFiltersSetFilterClearCache(t *testing.T) {
 	}
 	expArgs = &utils.AttrCacheIDsWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaCache: utils.MetaClear,
+			utils.MetaCache:       utils.MetaClear,
+			utils.MetaEventSource: utils.MetaAdminS,
 		},
 		Tenant: "cgrates.org",
 		CacheIDs: []string{utils.CacheAttributeFilterIndexes, utils.CacheThresholdFilterIndexes,
