@@ -80,6 +80,7 @@ func TestCgrUrEventExporter(t *testing.T) {
 "admins": {
 	"enabled": true,
 	"conns": {
+		"*ees": [{"connIDs": ["*localhost"]}],
 		"*ers": [{"connIDs": ["*localhost"]}],
 	}
 }
@@ -94,38 +95,42 @@ func TestCgrUrEventExporter(t *testing.T) {
 	client, _ := ng.Run(t)
 	time.Sleep(100 * time.Millisecond)
 
-	t.Run("URExportEvent", func(t *testing.T) {
-		cgrEvID := &utils.CGREventWithEeIDs{
-			EeIDs: []string{"ur_exporter"},
-			CGREvent: &utils.CGREvent{
-				Tenant: "cgrates.org",
-				ID:     "voiceEvent",
-				Event: map[string]any{
-
-					utils.ToR:          utils.MetaVoice,
-					utils.OriginID:     "origin1",
-					utils.OriginHost:   "192.168.1.1",
-					utils.RequestType:  utils.MetaRated,
-					utils.Tenant:       "cgrates.org",
-					utils.Category:     "call",
-					utils.AccountField: "1001",
-					utils.Subject:      "1001",
-					utils.Destination:  "1002",
-					utils.SetupTime:    time.Unix(1383813745, 0).UTC(),
-					utils.AnswerTime:   time.Unix(1383813746, 0).UTC(),
-					utils.Usage:        10 * time.Second,
-					utils.Cost:         1.01,
-				},
-				APIOpts: map[string]any{
-					utils.MetaOriginID: utils.Sha1("origin1", time.Unix(1383813745, 0).UTC().String()),
-					utils.RunID:        utils.MetaDefault,
+	t.Run("SetUR", func(t *testing.T) {
+		cgrEvID := &utils.CGREventsWithEeIDs{
+			{
+				EeIDs: []string{"ur_exporter"},
+				CGREvent: &utils.CGREvent{
+					Tenant: "cgrates.org",
+					ID:     "voiceEvent",
+					Event: map[string]any{
+						utils.ToR:          utils.MetaVoice,
+						utils.OriginID:     "origin1",
+						utils.OriginHost:   "192.168.1.1",
+						utils.RequestType:  utils.MetaRated,
+						utils.Tenant:       "cgrates.org",
+						utils.Category:     "call",
+						utils.AccountField: "1001",
+						utils.Subject:      "1001",
+						utils.Destination:  "1002",
+						utils.SetupTime:    time.Unix(1383813745, 0).UTC(),
+						utils.AnswerTime:   time.Unix(1383813746, 0).UTC(),
+						utils.Usage:        10 * time.Second,
+						utils.Cost:         1.01,
+					},
+					APIOpts: map[string]any{
+						utils.MetaOriginID: utils.Sha1("origin1", time.Unix(1383813745, 0).UTC().String()),
+						utils.RunID:        utils.MetaDefault,
+					},
 				},
 			},
 		}
-		var reply map[string]map[string]any
-		if err := client.Call(context.Background(), utils.EeSv1ProcessEvent,
+		var reply []map[string]map[string]any
+		if err := client.Call(context.Background(), utils.AdminSv1SetURs,
 			cgrEvID, &reply); err != nil {
 			t.Error(err)
+		}
+		if !reflect.DeepEqual(reply, []map[string]map[string]any{{"ur_exporter": {}}}) {
+			t.Fatalf("expected <%v>, \nreceived <%v>", []map[string]map[string]any{{"ur_exporter": {}}}, reply)
 		}
 	})
 
