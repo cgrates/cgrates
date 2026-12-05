@@ -100,7 +100,7 @@ func TestActionsExecuteActionsResetTH(t *testing.T) {
 			utils.OptsActionsProfileIDs: []string{"actPrfID"},
 		},
 	}
-	var executed bool
+	var resets int
 
 	cc := &mockClientConn{
 		calls: map[string]func(ctx context.Context, args any, reply any) error{
@@ -109,7 +109,7 @@ func TestActionsExecuteActionsResetTH(t *testing.T) {
 					return fmt.Errorf("expected: <%+v>,\nreceived: <%+v>",
 						utils.ToJSON(expArgs), utils.ToJSON(args))
 				}
-				executed = true
+				resets++
 				return nil
 			},
 		},
@@ -130,6 +130,7 @@ func TestActionsExecuteActionsResetTH(t *testing.T) {
 			{
 				ID:   "actID",
 				Type: utils.MetaResetThreshold,
+				Opts: map[string]any{utils.OptsKeepTargets: true},
 			},
 		},
 		Targets: map[string]utils.StringSet{
@@ -139,7 +140,7 @@ func TestActionsExecuteActionsResetTH(t *testing.T) {
 		},
 	}
 	if err := dm.SetActionProfile(context.Background(), actPrf, true); err != nil {
-		t.Error(err)
+		t.Fatal(err)
 	}
 
 	// ExecuteActions with ResetThreshold
@@ -155,15 +156,36 @@ func TestActionsExecuteActionsResetTH(t *testing.T) {
 	}
 
 	var reply string
-	if err := aS.V1ExecuteActions(context.Background(), ev,
-		&reply); err != nil {
-		t.Error(err)
-	} else if reply != utils.OK {
-		t.Error("Unexpected reply returned:", reply)
+	for range 2 {
+		if err := aS.V1ExecuteActions(context.Background(), ev, &reply); err != nil {
+			t.Fatal(err)
+		} else if reply != utils.OK {
+			t.Fatalf("expected OK, received %q", reply)
+		}
+	}
+	if resets != 2 {
+		t.Fatalf("expected 2 resets, received %d", resets)
 	}
 
-	if !executed {
-		t.Errorf("ResetThreshold hasn't been executed")
+	actPrf.Actions[0].Opts = nil
+	if err := dm.SetActionProfile(context.Background(), actPrf, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := aS.V1ExecuteActions(context.Background(), ev, &reply); err != nil {
+		t.Fatal(err)
+	} else if reply != utils.OK {
+		t.Fatalf("expected OK, received %q", reply)
+	}
+	if resets != 3 {
+		t.Fatalf("expected 3 resets, received %d", resets)
+	}
+	profile, err := dm.GetActionProfile(context.Background(), actPrf.Tenant, actPrf.ID,
+		false, false, utils.NonTransactional)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, has := profile.Targets[utils.MetaThresholds]["THD_ID"]; has {
+		t.Error("threshold target was not removed")
 	}
 
 	dm.DB()[utils.MetaDefault].Flush(utils.EmptyString)

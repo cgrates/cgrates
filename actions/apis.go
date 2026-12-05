@@ -112,7 +112,9 @@ func (aS *ActionS) V1GetScheduledActions(_ context.Context, args *utils.GetSched
 	return nil
 }
 
-// V1ExecuteActions will be called to execute ASAP action profiles, ignoring their Schedule field
+// V1ExecuteActions runs matching profiles immediately, regardless of Schedule.
+// It removes each target after its actions succeed unless one of them sets
+// *keepTargets to true in Opts.
 func (aS *ActionS) V1ExecuteActions(ctx context.Context, args *utils.CGREvent, rpl *string) (err error) {
 	if args.Tenant == utils.EmptyString {
 		args.Tenant = aS.cfg.GeneralCfg().DefaultTenant
@@ -135,7 +137,11 @@ func (aS *ActionS) V1ExecuteActions(ctx context.Context, args *utils.CGREvent, r
 	var partExec bool
 	// execute the actions
 	for _, sActs := range schedActSet {
-		if err = aS.asapExecuteActions(ctx, sActs); err != nil {
+		// The actions in this batch share the target.
+		keepTargets := slices.ContainsFunc(sActs.acts, func(act actioner) bool {
+			return utils.OptAsBool(act.cfg().Opts, utils.OptsKeepTargets)
+		})
+		if err = aS.asapExecuteActions(ctx, sActs, keepTargets); err != nil {
 			partExec = true
 		}
 	}

@@ -426,7 +426,7 @@ func TestAsapExecuteActions(t *testing.T) {
 	expSchedActs := newScheduledActs(context.Background(), cgrEv[0].Tenant, cgrEv[0].ID, utils.MetaNone, "",
 		false, evNM, nil)
 
-	if err := acts.asapExecuteActions(context.Background(), expSchedActs); err == nil || err != utils.ErrNoDatabaseConn {
+	if err := acts.asapExecuteActions(context.Background(), expSchedActs, false); err == nil || err != utils.ErrNoDatabaseConn {
 		t.Errorf("Expected %+v, received %+v", utils.ErrNoDatabaseConn, err)
 	}
 
@@ -436,7 +436,7 @@ func TestAsapExecuteActions(t *testing.T) {
 	acts.dm.SetCache(cacheS)
 	expSchedActs = newScheduledActs(context.Background(), cgrEv[0].Tenant, "another_id", utils.MetaNone, "",
 		false, evNM, nil)
-	if err := acts.asapExecuteActions(context.Background(), expSchedActs); err == nil || err != utils.ErrNotFound {
+	if err := acts.asapExecuteActions(context.Background(), expSchedActs, false); err == nil || err != utils.ErrNotFound {
 		t.Errorf("Expected %+v, received %+v", utils.ErrNotFound, err)
 	}
 }
@@ -1231,7 +1231,7 @@ func TestACScheduledActions(t *testing.T) {
 	}
 	//execute asap the actions
 	schedActs[0].trgID = "invalid_type"
-	if err := acts.asapExecuteActions(context.Background(), schedActs[0]); err == nil || err != utils.ErrPartiallyExecuted {
+	if err := acts.asapExecuteActions(context.Background(), schedActs[0], false); err == nil || err != utils.ErrPartiallyExecuted {
 		t.Errorf("Expected %+v, received %+v", utils.ErrPartiallyExecuted, err)
 	}
 
