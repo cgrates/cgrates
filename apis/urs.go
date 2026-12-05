@@ -5,6 +5,7 @@ package apis
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/cgrates/cgrates/engine"
 	"github.com/cgrates/cgrates/ers"
@@ -20,14 +21,8 @@ type URFiltersFromReader struct {
 	APIOpts   map[string]any // options for pagination
 }
 
-// // URFiltersFromExporter used on URs Set or Remove
-// type URFiltersFromExporter struct {
-// 	URFilters   *utils.URFilters // URs which will overwrite an existing UR or set a new one using EEs
-// 	ExporterIDs []string         // ExporterIDs where the URs will be exported to (EEs ExporterIDs)
-// }
-
 // GetURs retrieves a list of URs matching the specified filters.
-func (admS *AdminSv1) GetURs(ctx context.Context, args *URFiltersFromReader, reply *[]map[string]*utils.CGREvent) error {
+func (admS *AdminSv1) GetURs(ctx context.Context, args URFiltersFromReader, reply *[]map[string]*utils.CGREvent) error {
 	if args.Tenant == utils.EmptyString {
 		args.Tenant = admS.cfg.GeneralCfg().DefaultTenant
 	}
@@ -58,21 +53,39 @@ func (admS *AdminSv1) GetURs(ctx context.Context, args *URFiltersFromReader, rep
 	return nil
 }
 
-// // SetURs sets or overwrites URs matching the specified filters.
-// func (admS *AdminSv1) SetURs(ctx context.Context, args *URFiltersFromExporter, reply *string) (err error) {
-// 	if args.URFilters.Tenant == utils.EmptyString {
-// 		args.URFilters.Tenant = admS.cfg.GeneralCfg().DefaultTenant
-// 	}
-// 	fltrs, err := engine.GetFilters(ctx, args.URFilters.FilterIDs, args.URFilters.Tenant, admS.dm)
-// 	if err != nil {
-// 		return fmt.Errorf("preparing filters failed: %w", err)
-// 	}
-// 	if err := admS.dm.SetURs(ctx, fltrs); err != nil {
-// 		return fmt.Errorf("removing URs failed: %w", err)
-// 	}
-// 	*reply = utils.OK
-// 	return
-// }
+// SetURs sets or overwrites URs
+func (admS *AdminSv1) SetURs(ctx context.Context, args utils.CGREventsWithEeIDs, reply *[]map[string]map[string]any) (err error) {
+	*reply = make([]map[string]map[string]any, 0)
+	for _, arg := range args {
+		if arg.Tenant == utils.EmptyString {
+			arg.Tenant = admS.cfg.GeneralCfg().DefaultTenant
+		}
+		if arg.APIOpts == nil {
+			arg.APIOpts = make(map[string]any)
+		}
+		arg.APIOpts[utils.MetaEventSource] = utils.MetaAdminS
+		var eesConns []string
+		eesConns, err = engine.GetConnIDs(context.TODO(),
+			admS.cfg.AdminSCfg().Conns, utils.MetaEEs, arg.Tenant, nil, nil,
+			admS.fltrS)
+		if err != nil {
+			utils.Logger.Warning(fmt.Sprintf("<AdminS> error <%v> while getting EEs conns before seting UR <%v>", err, arg))
+			continue
+		}
+		var rply map[string]map[string]any
+		if err = admS.connMgr.Call(ctx, eesConns, utils.EeSv1ProcessEvent, arg, &rply); err != nil {
+			utils.Logger.Warning(fmt.Sprintf("<AdminS> error <%v> while seting UR <%v>", err, arg))
+			continue
+		}
+
+		*reply = append(*reply, rply)
+	}
+
+	if err != nil {
+		return utils.ErrPartiallyExecuted
+	}
+	return
+}
 
 // // RemoveURs removes URs matching the specified filters.
 // func (admS *AdminSv1) RemoveURs(ctx context.Context, args *URFiltersFromExporter, reply *string) (err error) {

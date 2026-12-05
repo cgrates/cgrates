@@ -121,6 +121,8 @@ type CGREventWithEeIDs struct {
 	*CGREvent
 }
 
+type CGREventsWithEeIDs []CGREventWithEeIDs
+
 func (CGREventWithEeIDs) RPCClone() {} // disable rpcClonable from CGREvent
 
 // NMAsCGREvent builds a CGREvent considering Time as time.Now()
