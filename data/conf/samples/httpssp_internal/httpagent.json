@@ -58,6 +58,32 @@
 				]
 			},
 			{
+				"id": "ManualDebit",
+				"filters": ["*string:~*req.requestType:ManualDebit"],
+				"tenant": "cgrates.org",
+				"flags": ["*sessions"],
+				"requestFields":[
+					{"tag": "OptSession", "path": "*opts.*session", "type": "*constant",
+						"value": "true"},
+					{"tag": "OptAccounts", "path": "*opts.*accounts", "type": "*constant",
+						"value": "true"},
+					{"tag": "OptDebit", "path": "*opts.*debit", "type": "*constant",
+						"value": "true"},
+					{"tag": "OptInterimUsage", "path": "*opts.*interimUsage", "type": "*variable",
+						"value": "~*req.interimUsage", "mandatory": true},
+					{"tag": "OriginID", "path": "*opts.*originID", "type": "*variable",
+						"value": "~*req.sessionID", "mandatory": true},
+					{"tag": "Account", "path": "*cgreq.IMSI", "type": "*variable",
+						"value": "~*req.imsi", "mandatory": true}
+				],
+				"replyFields":[
+					{"tag": "Error", "filters": ["*notempty:~*cgrep.Error:"], "path": "*rep.Error",
+					"type": "*variable", "value": "~*cgrep.Error", "blocker": true},
+					{"tag": "MaxUsage", "path": "*rep.MaxUsage", "type": "*variable",
+						"value": "~*cgrep.MaxUsage.*primary{*durationSeconds}", "mandatory": true}
+				]
+			},
+			{
 				"id": "SessionTerminate",
 				"filters": ["*string:~*req.requestType:Terminate"],
 				"tenant": "cgrates.org",
@@ -70,13 +96,17 @@
 					{"tag": "OptUsageRecord", "path": "*opts.*ur", "type": "*constant",
 						"value": "true"},
 					{"tag": "OriginID", "path": "*opts.*originID", "type": "*variable",
-						"value": "~*req.sessionID", "mandatory": true}
+						"value": "~*req.sessionID", "mandatory": true},
+					{"tag": "OptTotalUsage", "path": "*opts.*totalUsage", "type": "*variable",
+						"value": "~*req.totalUsage", "mandatory": true},
+					{"tag": "Account", "path": "*cgreq.IMSI", "type": "*variable",
+						"value": "~*req.imsi", "mandatory": true}
 				],
 				"replyFields":[
 					{"tag": "Error", "filters": ["*notempty:~*cgrep.Error:"], "path": "*rep.Error",
-					"type": "*variable", "value": "~*cgrep.Error", "blocker": true},
-					{"tag": "MaxUsage", "path": "*rep.MaxUsage", "type": "*variable",
-						"value": "~*cgrep.AccountsUsage.*primary{*units}", "mandatory": true}
+					"type": "*variable", "value": "~*cgrep.Error", "blocker": true}
+				//	{"tag": "TotalUsage", "path": "*rep.TotalUsage", "type": "*variable",
+				//		"value": "~*cgrep.UsageRecords.*primary.*opts.*accountsCost{*durationSeconds}", "mandatory": true}
 				]
 			},
 		]

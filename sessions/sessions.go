@@ -1005,6 +1005,9 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 	var eEc *utils.EventCharges
 	var err error
 	var origAChrIval *time.Duration // populated if the original changes
+	if autoChargeInterval == time.Duration(0) {
+		return
+	}
 	s.sRuns[sRunID].lk.Lock()
 	s.sRuns[sRunID].AutoChargeInterval = &autoChargeInterval
 	s.sRuns[sRunID].lk.Unlock()
@@ -1036,6 +1039,7 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 		}
 		s.sRuns[sRunID].lk.Lock()
 		s.sRuns[sRunID].Charges.Merge(eEc)
+		s.sRuns[sRunID].TotalUsage = utils.SumDecimal(s.sRuns[sRunID].TotalUsage, eEc.Abstracts)
 		s.sRuns[sRunID].lk.Unlock()
 
 		if eEc.Abstracts.Compare(aCMinGranted) == -1 { // allowed Abstracts are smaller than MinGranted setting
@@ -1074,7 +1078,7 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 // DisableAutoChargeSRun will disable autocharging loop on a SRun
 func (sS *SessionS) DisableAutoChargeSRun(sRun *SRun) {
 	sRun.lk.Lock()
-	if sRun.autoChargeStop != nil {
+	if sRun.AutoChargeInterval != nil {
 		sRun.autoChargeStop <- struct{}{}
 		sRun.AutoChargeInterval = nil
 	}

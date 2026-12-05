@@ -103,6 +103,9 @@ func (s *Session) AsExternalSession(runID, nodeID string) (eS *ExternalSession) 
 		v, _ := sr.TotalUsage.Big.Int64()
 		eS.TotalUsage = new(v)
 	}
+	if sr.AutoChargeInterval != nil {
+		eS.AutoChargeInterval = *sr.AutoChargeInterval
+	}
 	return
 }
 
