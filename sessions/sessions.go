@@ -1464,70 +1464,70 @@ func (sS *SessionS) getRelocateSession(ctx context.Context, sID string, oldSID s
 func (sS *SessionS) syncSessions(ctx context.Context) {
 	/*
 		sS.aSsMux.RLock()
-		asCount := len(sS.aSessions)
+		activeCGRIDs := make([]string, 0, len(sS.aSessions))
+		for cgrID := range sS.aSessions {
+			activeCGRIDs = append(activeCGRIDs, cgrID)
+		}
 		sS.aSsMux.RUnlock()
-		if asCount == 0 { // no need to sync the sessions if none is active
+		if len(activeCGRIDs) == 0 {
 			return
 		}
-		type qReply struct {
-			reply []string
-			err   error
-		}
-		biClnts := sS.biJClients()
-		replys := make(chan *qReply, len(biClnts))
 
+		biClnts := sS.biJClients()
+		if len(biClnts) == 0 {
+			utils.Logger.Notice(fmt.Sprintf(
+				"<%s> no bidirectional clients connected - proceeding to terminate %d active sessions",
+				utils.SessionS, len(activeCGRIDs)))
+		}
+		results := make(chan []*SessionID, len(biClnts))
+		timeout := sS.cfg.GeneralCfg().ReplyTimeout
 		for _, clnt := range biClnts {
-			ctx, cancel := context.WithTimeout(ctx, sS.cfg.GeneralCfg().ReplyTimeout)
-			defer cancel()
 			go func(clnt *biJClient) {
-				var reply qReply
-				reply.err = clnt.conn.Call(ctx, utils.SessionSv1GetActiveSessionIDs,
-					utils.EmptyString, &reply.reply)
-				replys <- &reply
+				ctx, cancel := context.WithTimeout(ctx, timeout)
+				defer cancel()
+				var sessionIDs []*SessionID
+				if err := clnt.conn.Call(ctx, utils.AgentV1GetActiveSessionIDs, "",
+					&sessionIDs); err != nil && err.Error() != utils.ErrNoActiveSession.Error() {
+					utils.Logger.Warning(fmt.Sprintf(
+						"<%s> failed to retrieve active session IDs: %v", utils.SessionS, err))
+					sessionIDs = nil
+				}
+				results <- sessionIDs
 			}(clnt)
 		}
-		queriedOriginIDs := utils.StringSet{}
+		queriedCGRIDs := utils.StringSet{}
 		for range biClnts {
-			reply := <-replys
-			if reply.err != nil {
-				if reply.err.Error() != utils.ErrNoActiveSession.Error() {
-					utils.Logger.Warning(
-						fmt.Sprintf("<%s> error <%s> quering session ids", utils.SessionS, reply.err.Error()))
-				}
-				continue
-			}
-			for _, sessionID := range reply.reply {
-				queriedOriginIDs.Add(sessionID.OptsOriginID())
+			for _, sessionID := range <-results {
+				queriedCGRIDs.Add(sessionID.OptsOriginID())
 			}
 		}
-		var toBeRemoved []string
-		sS.aSsMux.RLock()
-		for optOriginID := range sS.aSessions {
-			if !queriedOriginIDs.Has(optOriginID) {
-				toBeRemoved = append(toBeRemoved, optOriginID)
+
+		var missingCGRIDs []string
+		for _, cgrID := range activeCGRIDs {
+			if !queriedCGRIDs.Has(cgrID) {
+				missingCGRIDs = append(missingCGRIDs, cgrID)
 			}
 		}
-		sS.aSsMux.RUnlock()
-		sS.terminateSyncSessions(ctx, toBeRemoved)
+		sS.terminateSyncSessions(ctx, missingCGRIDs)
 	*/
 }
 
 // Extracted from syncSessions in order to test all cases
-func (sS *SessionS) terminateSyncSessions(ctx context.Context, toBeRemoved []string) {
+func (sS *SessionS) terminateSyncSessions(ctx context.Context, missingCGRIDs []string) {
 	/*
-		for _, optOriginID := range toBeRemoved {
-			ss := sS.getSessions(optOriginID, false)
+		for _, cgrID := range missingCGRIDs {
+			ss := sS.getSessions(cgrID, false)
 			if len(ss) == 0 {
 				continue
 			}
-			ss[0].Lock()
+			ss[0].lk.Lock()
 			if err := sS.forceSTerminate(ctx, ss[0], 0, nil, nil, nil,
 				map[string]any{utils.DisconnectCause: utils.ForcedDisconnect}); err != nil {
 				utils.Logger.Warning(
-					fmt.Sprintf("<%s> failed force-terminating session: <%s>, err: <%v>",
-						utils.SessionS, optOriginID, err))
+					fmt.Sprintf("<%s> failed to force-terminate session <%s>: %v",
+						utils.SessionS, cgrID, err))
 			}
-			ss[0].Unlock()
+			ss[0].lk.Unlock()
 		}
 	*/
 }
