@@ -114,6 +114,7 @@ type SessionSCfg struct {
 	SessionIndexes      utils.StringSet
 	ClientProtocol      float64
 	ChannelSyncInterval time.Duration
+	ChannelSyncTimeout  time.Duration
 	TerminateAttempts   int
 	Conns               map[string][]*DynamicConns
 	STIRCfg             *STIRcfg
@@ -555,6 +556,11 @@ func (scfg *SessionSCfg) loadFromJSONCfg(jsnCfg *SessionSJsonCfg) (err error) {
 			return err
 		}
 	}
+	if jsnCfg.ChannelSyncTimeout != nil {
+		if scfg.ChannelSyncTimeout, err = utils.ParseDurationWithNanosecs(*jsnCfg.ChannelSyncTimeout); err != nil {
+			return err
+		}
+	}
 	if jsnCfg.TerminateAttempts != nil {
 		scfg.TerminateAttempts = *jsnCfg.TerminateAttempts
 	}
@@ -647,11 +653,15 @@ func (scfg SessionSCfg) AsMapInterface() any {
 		utils.TerminateAttemptsCfg:   scfg.TerminateAttempts,
 		utils.STIRCfg:                scfg.STIRCfg.AsMapInterface(),
 		utils.ChannelSyncIntervalCfg: "0",
+		utils.ChannelSyncTimeoutCfg:  "0",
 		utils.OptsCfg:                opts,
 		utils.ConnsCfg:               StripConns(scfg.Conns),
 	}
 	if scfg.ChannelSyncInterval != 0 {
 		mp[utils.ChannelSyncIntervalCfg] = scfg.ChannelSyncInterval.String()
+	}
+	if scfg.ChannelSyncTimeout != 0 {
+		mp[utils.ChannelSyncTimeoutCfg] = scfg.ChannelSyncTimeout.String()
 	}
 	return mp
 }
@@ -729,6 +739,7 @@ func (scfg SessionSCfg) Clone() (cln *SessionSCfg) {
 		ListenBiGob:         scfg.ListenBiGob,
 		ClientProtocol:      scfg.ClientProtocol,
 		ChannelSyncInterval: scfg.ChannelSyncInterval,
+		ChannelSyncTimeout:  scfg.ChannelSyncTimeout,
 		TerminateAttempts:   scfg.TerminateAttempts,
 		Conns:               CloneConnsMap(scfg.Conns),
 		SessionIndexes:      scfg.SessionIndexes.Clone(),
@@ -900,6 +911,7 @@ type SessionSJsonCfg struct {
 	SessionIndexes      *[]string                  `json:"sessionIndexes"`
 	ClientProtocol      *float64                   `json:"clientProtocol"`
 	ChannelSyncInterval *string                    `json:"channelSyncInterval"`
+	ChannelSyncTimeout  *string                    `json:"channelSyncTimeout"`
 	TerminateAttempts   *int                       `json:"terminateAttempts"`
 	Stir                *STIRJsonCfg               `json:"stir"`
 	Conns               map[string][]*DynamicConns `json:"conns,omitempty"`
@@ -1105,6 +1117,9 @@ func diffSessionSJsonCfg(d *SessionSJsonCfg, v1, v2 *SessionSCfg) *SessionSJsonC
 	}
 	if v1.ChannelSyncInterval != v2.ChannelSyncInterval {
 		d.ChannelSyncInterval = utils.StringPointer(v2.ChannelSyncInterval.String())
+	}
+	if v1.ChannelSyncTimeout != v2.ChannelSyncTimeout {
+		d.ChannelSyncTimeout = utils.StringPointer(v2.ChannelSyncTimeout.String())
 	}
 	if v1.TerminateAttempts != v2.TerminateAttempts {
 		d.TerminateAttempts = utils.IntPointer(v2.TerminateAttempts)

@@ -612,6 +612,7 @@
 // 	"sessionIndexes": [],			// index sessions based on these fields for GetActiveSessions API
 // 	"clientProtocol": 1.0,			// version of protocol to use when acting as JSON-PRC client <"0","1.0">
 // 	"channelSyncInterval": "0",		// sync channels to detect stale sessions (0 to disable)
+// 	"channelSyncTimeout": "60s",		// max time to wait for a client's active sessions during sync (0 for unlimited)
 // 	"terminateAttempts": 5,		// attempts to get the session before terminating it
 // 	"stir": {
 // 		"allowedAttest": ["*any"],	// the default attest for stir/shaken authentication <*any|A|B|C>

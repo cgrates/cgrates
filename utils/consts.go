@@ -2035,6 +2035,7 @@ const (
 	SessionIndexesCfg      = "sessionIndexes"
 	ClientProtocolCfg      = "clientProtocol"
 	ChannelSyncIntervalCfg = "channelSyncInterval"
+	ChannelSyncTimeoutCfg  = "channelSyncTimeout"
 	TerminateAttemptsCfg   = "terminateAttempts"
 	STIRCfg                = "stir"
 

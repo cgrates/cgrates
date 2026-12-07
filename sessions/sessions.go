@@ -1480,11 +1480,15 @@ func (sS *SessionS) syncSessions(ctx context.Context) {
 				utils.SessionS, len(activeCGRIDs)))
 		}
 		results := make(chan []*SessionID, len(biClnts))
-		timeout := sS.cfg.GeneralCfg().ReplyTimeout
+		timeout := sS.cfg.SessionSCfg().ChannelSyncTimeout
 		for _, clnt := range biClnts {
 			go func(clnt *biJClient) {
-				ctx, cancel := context.WithTimeout(ctx, timeout)
-				defer cancel()
+				ctx := ctx
+				if timeout > 0 {
+					var cancel context.CancelFunc
+					ctx, cancel = context.WithTimeout(ctx, timeout)
+					defer cancel()
+				}
 				var sessionIDs []*SessionID
 				if err := clnt.conn.Call(ctx, utils.AgentV1GetActiveSessionIDs, "",
 					&sessionIDs); err != nil && err.Error() != utils.ErrNoActiveSession.Error() {

@@ -599,6 +599,7 @@ func TestSmgJsonCfg(t *testing.T) {
 		SessionIndexes:      &[]string{},
 		ClientProtocol:      utils.Float64Pointer(1.0),
 		ChannelSyncInterval: utils.StringPointer("0"),
+		ChannelSyncTimeout:  utils.StringPointer("60s"),
 		TerminateAttempts:   utils.IntPointer(5),
 		Conns:               map[string][]*DynamicConns{},
 		Stir: &STIRJsonCfg{
