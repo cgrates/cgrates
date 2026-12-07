@@ -706,29 +706,7 @@ func (da *DiameterAgent) V1DisconnectPeer(ctx *context.Context, args *utils.DPRA
 		return errors.New("WRONG_DISCONNECT_CAUSE")
 	}
 
-	var conn diam.Conn
-	var key string
-
-	da.peersLck.Lock()
-	if args.RemoteAddr != "" {
-		// Direct lookup by RemoteAddr if provided
-		key = args.RemoteAddr
-		conn = da.peers[key]
-	} else {
-		// Fallback: scan for first connection matching OriginHost+OriginRealm
-		for rAddr, c := range da.peers {
-			meta, ok := smpeer.FromContext(c.Context())
-			if ok &&
-				string(meta.OriginHost) == args.OriginHost &&
-				string(meta.OriginRealm) == args.OriginRealm {
-				key = rAddr
-				conn = c
-				break
-			}
-		}
-	}
-	da.peersLck.Unlock()
-
+	key, conn := da.findPeerConn(args.RemoteAddr, args.OriginHost, args.OriginRealm)
 	if conn == nil {
 		return utils.ErrNotFound
 	}
@@ -827,13 +805,14 @@ func (da *DiameterAgent) V1SpendingStatusNotification(_ *context.Context, cgrEv 
 		return utils.NewErrMandatoryIeMissing(utils.OriginHost)
 	}
 
-	// the first connection matching OriginHost and OriginRealm
-	conn := da.findPeerConn(remoteAddress, remoteHost, remoteRealm)
+	// the first connection matching RemoteAddress, or RemoteHost  RemoteRealm
+	_, conn := da.findPeerConn(remoteAddress, remoteHost, remoteRealm)
 	if conn == nil {
 		utils.Logger.Warning(
 			fmt.Sprintf("<%s> could't retrieve a peer conection from OriginID <%s>, RemoteHost <%v> and RemoteRealm <%v>",
 				utils.DiameterAgent, ssID, remoteHost, remoteRealm))
-		return utils.ErrMandatoryIeMissing
+
+		return utils.ErrNotFound
 	}
 
 	appID, err := cgrEv.FieldAsInt32(utils.AuthApplicationId)
@@ -955,21 +934,20 @@ func (da *DiameterAgent) V1SpendingStatusNotification(_ *context.Context, cgrEv 
 // findPeerConn returns the connection for a peer. It first tries the exact
 // remoteAddress address, then falls back to any live connection whose CER identity
 // (Origin-Host/Origin-Realm) matches, e.g. the same client after a reconnect.
-// Not thread-safe
-func (da *DiameterAgent) findPeerConn(remoteAddress, remoteHost, remoteRealm string) diam.Conn {
+func (da *DiameterAgent) findPeerConn(remoteAddress, remoteHost, remoteRealm string) (string, diam.Conn) {
 	da.peersLck.Lock()
 	defer da.peersLck.Unlock()
 	if remoteAddress != "" {
 		if c, has := da.peers[remoteAddress]; has {
-			return c
+			return remoteAddress, c
 		}
 	}
-	for _, c := range da.peers {
+	for rmtAddr, c := range da.peers {
 		if peer, ok := smpeer.FromContext(c.Context()); ok &&
 			string(peer.OriginHost) == remoteHost &&
 			string(peer.OriginRealm) == remoteRealm {
-			return c
+			return rmtAddr, c
 		}
 	}
-	return nil
+	return utils.EmptyString, nil
 }
