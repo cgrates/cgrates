@@ -26,7 +26,6 @@ func AttributeScProcessEvent(ctx context.Context, fltrS *engine.FilterS,
 	if cgrEv.APIOpts == nil {
 		cgrEv.APIOpts = make(engine.MapEvent)
 	}
-	cgrEv.APIOpts[utils.MetaSubsys] = subsys
 	cgrEv.APIOpts[utils.OptsContext] = utils.FirstNonEmpty(
 		utils.IfaceAsString(cgrEv.APIOpts[utils.OptsContext]),
 		subsys)

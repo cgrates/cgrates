@@ -140,7 +140,7 @@ func testRPCChargerSWithAttr(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 			},
 			CGREvent: &utils.CGREvent{
@@ -151,7 +151,7 @@ func testRPCChargerSWithAttr(t *testing.T) {
 				APIOpts: map[string]any{
 					"*chargeID":              "908bd346b2203977a829c917ba25d1cd784842be",
 					"*attributesProcessRuns": 1.,
-					"*subsys":                "*chargers",
+					"*eventSource":           "*chargers",
 					"*runID":                 "CustomerCharges",
 				},
 			},
@@ -160,7 +160,7 @@ func testRPCChargerSWithAttr(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 				{
 					MatchedProfileID: "*constant:*req.RequestType:*none",
@@ -176,7 +176,7 @@ func testRPCChargerSWithAttr(t *testing.T) {
 				APIOpts: map[string]any{
 					"*chargeID":              "ce15802a8c5e8e9db0ffaf10130ef265296e9ea4",
 					"*attributesProcessRuns": 1.,
-					"*subsys":                "*chargers",
+					"*eventSource":           "*chargers",
 					"*runID":                 "raw",
 					"*attributesProfileIDs":  []any{"*constant:*req.RequestType:*none"},
 					"*context":               "*chargers",
@@ -186,7 +186,7 @@ func testRPCChargerSWithAttr(t *testing.T) {
 			ChargerSProfile: "SupplierCharges", AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 				{
 					MatchedProfileID: "cgrates.org:ATTR_SUPPLIER1",
@@ -203,7 +203,7 @@ func testRPCChargerSWithAttr(t *testing.T) {
 					"*chargeID":              "c0766c230f77b0ee496629be7efa0db24e208cfe",
 					"*context":               "*chargers",
 					"*attributesProcessRuns": 1.,
-					"*subsys":                "*chargers",
+					"*eventSource":           "*chargers",
 					"*runID":                 "SupplierCharges",
 					"*attributesProfileIDs":  []any{"ATTR_SUPPLIER1"},
 				},

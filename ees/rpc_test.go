@@ -194,7 +194,7 @@ func TestRPCPrepareMap(t *testing.T) {
 			utils.Usage: 21,
 		},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: "*attributes",
+			utils.MetaEventSource: "*attributes",
 		},
 	}
 
@@ -205,7 +205,7 @@ func TestRPCPrepareMap(t *testing.T) {
 			utils.Usage: 21,
 		},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: "*attributes",
+			utils.MetaEventSource: "*attributes",
 		},
 	}
 
