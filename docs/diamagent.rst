@@ -236,7 +236,9 @@ filters
 		* **OriginHost**: agent configured *origin_host*
 		* **OriginRealm**: agent configured *origin_realm*
 		* **ProductName**: agent configured *product_name*
-		* **RemoteHost**: the Address of the remote client
+		* **RemoteAddress**: the Address of the remote client
+		* **RemoteHost**: the Origin-Host of the remote client
+		* **RemoteRealm**: the Origin-Realm of the remote client
 		* **\*app**: current request application name (out of diameter dictionary)
 		* **\*appid**: current request application id (out of diameter dictionary)
 		* **\*cmd**: current command short naming (out of diameter dictionary) plus *R" as suffix - ie: *CCR*
@@ -635,6 +637,27 @@ Inside ``request_fields``, populate the fields required to build the CGRateS eve
 .. code-block:: json
  
    {
+     "tag": "RemoteAddress",
+     "path": "*opts.RemoteAddress", 
+     "type": "*variable",
+    "value": "~*vars.RemoteAddress",
+     "mandatory": true
+   },
+   {
+     "tag": "RemoteHost", 
+     "path": "*opts.RemoteHost", 
+     "type": "*variable",
+    "value": "~*vars.RemoteHost",
+     "mandatory": true
+   },
+   {
+     "tag": "RemoteRealm",
+     "path": "*opts.RemoteRealm",
+     "type": "*variable",
+    "value": "~*vars.RemoteRealm",
+     "mandatory": true
+   },
+   {
      "tag": "OriginID",
      "path": "*cgreq.OriginID",
      "type": "*variable",
@@ -694,7 +717,7 @@ Inside ``request_fields``, populate the fields required to build the CGRateS eve
  
    ``RequestType`` must be set to ``*sy``. Otherwise, the event will not be treated as a Sy session.
  
-   ``OriginID``, ``OriginHost`` and ``OriginRealm`` identify the Sy session and the diameter peer the SNR messages will be sent to. ``DestinationRealm``, ``DestinationHost`` and ``AuthApplicationId`` are stored with the session and are used by the ``*snr`` template to build the SNR.
+   ``OriginID`` and ``OriginHost`` identify the Sy session and ``RemoteAddress``, ``RemoteHost`` and ``RemoteRealm`` options identify the Diameter peer connection used to send SNR messages. ``DestinationRealm``, ``DestinationHost`` and ``AuthApplicationId`` are stored with the session and are used by the ``*snr`` template to build the SNR.
  
 Dynamic threshold generation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -884,7 +907,7 @@ Intermediate SLR requests use the same flow as initial requests, with two differ
    ],
    "flags": ["*log", "*update"],
  
-The request fields are the same as for the initial SLR (``OriginID``, ``OriginHost``, ``OriginRealm``, ``Account`` and ``RequestType`` are required), together with the new ``*opts.*syPolicyFilters.<PolicyCounterStatus>`` fields.
+The request fields are the same as for the initial SLR (``RemoteAddress``, ``RemoteHost``, ``RemoteRealm``, ``OriginID``, ``OriginHost``, ``Account`` and ``RequestType`` are required), together with the new ``*opts.*syPolicyFilters.<PolicyCounterStatus>`` fields.
  
 When the update is processed, **all** the thresholds previously created for the session are removed and replaced by the ones generated from the intermediate SLR. Statuses present in the initial SLR but missing from the intermediate one stop being monitored. For example, an initial SLR defining *THD_NORMAL* and *THD_THROTTLE*, followed by an intermediate SLR defining only *NEVER_THROTTLE*, leaves the session with the single *NEVER_THROTTLE* threshold.
  
@@ -972,7 +995,13 @@ Building the STA response
 SNR generation
 ^^^^^^^^^^^^^^
  
-When a threshold of a Sy session is triggered, CGRateS generates an SNR request and sends it to the PCRF over the diameter connection that opened the session. The message is built with the template referenced by ``snr_template`` (``*snr`` by default):
+When a threshold of a Sy session is triggered, CGRateS generates an SNR request and sends it to the PCRF using the peer connection information stored with the Sy session populated by the SLR.
+Connection selection uses the following fields, in order:
+- ``RemoteAddress``: CGRateS first attempts to retrieve the connection identified by this remote host.
+- ``RemoteHost`` and ``RemoteRealm``: when ``RemoteAddress`` is not found, these fields are used to identify the connection from the available Diameter connection list.
+
+The connection selection fields are independent of the ``OriginHost`` and ``OriginRealm`` AVPs included in the SNR message.
+The message is built through request processors or with the template referenced by ``snr_template`` (``*snr`` by default):
  
 .. code-block:: json
  
@@ -988,28 +1017,28 @@ When a threshold of a Sy session is triggered, CGRateS generates an SNR request 
        "tag": "OriginHost",
        "path": "*diamreq.Origin-Host",
        "type": "*variable",
-       "value": "~*req.OriginHost",
+       "value": "~*req.DestinationHost",
        "mandatory": true
      },
      {
        "tag": "OriginRealm",
        "path": "*diamreq.Origin-Realm",
        "type": "*variable",
-       "value": "~*req.OriginRealm",
+       "value": "~*req.DestinationRealm",
        "mandatory": true
      },
      {
        "tag": "DestinationRealm",
        "path": "*diamreq.Destination-Realm",
        "type": "*variable",
-       "value": "~*req.DestinationRealm",
+       "value": "~*req.OriginRealm",
        "mandatory": true
      },
      {
        "tag": "DestinationHost",
        "path": "*diamreq.Destination-Host",
        "type": "*variable",
-       "value": "~*req.DestinationHost",
+       "value": "~*req.OriginHost",
        "mandatory": true
      },
      {
@@ -1037,7 +1066,7 @@ When a threshold of a Sy session is triggered, CGRateS generates an SNR request 
 In this template:
  
 - ``~*req`` refers to the CGRateS event stored with the Sy session, i.e. the fields defined by the ``request_fields`` (or by the ``*slr`` template) of the SLR. This is why ``OriginID``, ``OriginHost``, ``OriginRealm``, ``DestinationRealm``, ``DestinationHost`` and ``AuthApplicationId`` must be populated when the session is initiated.
-- ``~*opts.*syPolicyStatus`` is the name of the policy counter status of the threshold that triggered (the ``<PolicyCounterStatus>`` part of the ``*opts.*syPolicyFilters`` path, e.g. ``THD_THROTTLE``).
+- ``~*opts.*syPolicyStatus`` is the name of the policy counter status of the threshold that triggered (the ``<PolicyCounterStatus>`` part of the ``*opts.*syPolicyFilters`` path, e.g. ``THD_THROTTLE``). The peer connection information is stored separately in ``~*opts.RemoteAddress``, ``~*opts.RemoteHost`` and ``~*opts.RemoteRealm``. These fields determine which Diameter connection is used to send the SNR and are populater internaly through ``~*vars``.
 - ``*diamreq`` is the diameter request being built.
  
 The template can be customized to control exactly which fields are sent to the PCRF (for example the ``Policy-Counter-Identifier``).
