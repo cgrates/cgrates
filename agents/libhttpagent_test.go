@@ -6,9 +6,14 @@ package agents
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/cgrates/cgrates/config"
+	"github.com/cgrates/cgrates/engine"
+	"github.com/cgrates/cgrates/utils"
 )
 
 func TestHttpUrlDPFieldAsInterface(t *testing.T) {
@@ -173,5 +178,42 @@ func TestHttpXmlDPFieldAsInterface2(t *testing.T) {
 		t.Error(err)
 	} else if data != "0.0225" {
 		t.Errorf("expecting: 0.0225, received: <%s>", data)
+	}
+}
+
+func TestProcessRequestEmptyEvent(t *testing.T) {
+	cfg := config.NewDefaultCGRConfig()
+	locker := engine.NewLocker(cfg)
+	data, _ := engine.NewInternalDB(nil, cfg.DbCfg().Items)
+	dbCM := engine.NewDBConnManager(map[string]engine.DataDB{utils.MetaDefault: data}, cfg.DbCfg())
+	dm := engine.NewDataManager(dbCM, cfg, nil, locker)
+	cacheS := engine.NewCacheS(cfg, nil, nil, nil, locker)
+	dm.SetCache(cacheS)
+	filters := engine.NewFilterS(cfg, nil, dm)
+
+	cgrRplyNM := &utils.DataNode{Type: utils.NMMapType, Map: map[string]*utils.DataNode{}}
+	rply := utils.NewOrderedNavigableMap()
+	reqVars := &utils.DataNode{Type: utils.NMMapType, Map: map[string]*utils.DataNode{}}
+	reqProcessor := &config.RequestProcessor{
+		ID:      "EmptyEvent",
+		Tenant:  utils.NewRSRParsersMustCompile("cgrates.org", utils.InfieldSep),
+		Filters: []string{},
+		Flags:   utils.FlagsWithParamsFromSlice([]string{utils.MetaSessionS}),
+	}
+	agReq := NewAgentRequest(utils.MapStorage{}, reqVars, cgrRplyNM, rply, nil,
+		reqProcessor.Tenant, cfg.GeneralCfg().DefaultTenant,
+		cfg.GeneralCfg().DefaultTimezone, cfg, cacheS, filters, nil)
+
+	connMgr := engine.NewConnManager(cfg)
+	connMgr.SetCache(cacheS)
+
+	pr, err := processRequest(context.Background(), reqProcessor, agReq,
+		utils.HTTPAgent, connMgr, []string{"*internal"}, nil, nil, filters)
+	if pr {
+		t.Error("expected processed to be false")
+	}
+	expErr := utils.NewErrMandatoryIeMissing(utils.Event)
+	if err == nil || err.Error() != expErr.Error() {
+		t.Errorf("expected error <%v>, received <%v>", expErr, err)
 	}
 }
