@@ -822,11 +822,12 @@ func testCGRConfigReloadConfigFromJSONSessionS(t *testing.T) {
 		t.Errorf("Expected OK received: %s", reply)
 	}
 	expAttr := &SessionSCfg{
-		Enabled:           true,
-		ListenBiJSON:      "127.0.0.1:2014",
-		SessionIndexes:    utils.StringSet{},
-		ClientProtocol:    1,
-		TerminateAttempts: 5,
+		Enabled:            true,
+		ListenBiJSON:       "127.0.0.1:2014",
+		SessionIndexes:     utils.StringSet{},
+		ClientProtocol:     1,
+		ChannelSyncTimeout: time.Minute,
+		TerminateAttempts:  5,
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.NewStringSet([]string{utils.MetaAny}),
 			PayloadMaxduration: -1,
@@ -928,11 +929,12 @@ func testCGRConfigReloadConfigFromStringSessionS(t *testing.T) {
 		t.Errorf("Expected OK received: %s", reply)
 	}
 	expAttr := &SessionSCfg{
-		Enabled:           true,
-		ListenBiJSON:      "127.0.0.1:2014",
-		SessionIndexes:    utils.StringSet{},
-		ClientProtocol:    1,
-		TerminateAttempts: 5,
+		Enabled:            true,
+		ListenBiJSON:       "127.0.0.1:2014",
+		SessionIndexes:     utils.StringSet{},
+		ClientProtocol:     1,
+		ChannelSyncTimeout: time.Minute,
+		TerminateAttempts:  5,
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.NewStringSet([]string{utils.MetaAny}),
 			PayloadMaxduration: -1,
@@ -1033,11 +1035,12 @@ func testCGRConfigReloadAll(t *testing.T) {
 		t.Errorf("Expected OK received: %s", reply)
 	}
 	expAttr := &SessionSCfg{
-		Enabled:           true,
-		ListenBiJSON:      "127.0.0.1:2014",
-		SessionIndexes:    utils.StringSet{},
-		ClientProtocol:    1,
-		TerminateAttempts: 5,
+		Enabled:            true,
+		ListenBiJSON:       "127.0.0.1:2014",
+		SessionIndexes:     utils.StringSet{},
+		ClientProtocol:     1,
+		ChannelSyncTimeout: time.Minute,
+		TerminateAttempts:  5,
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.NewStringSet([]string{utils.MetaAny}),
 			PayloadMaxduration: -1,

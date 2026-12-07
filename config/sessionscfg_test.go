@@ -329,6 +329,7 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 		SessionIndexes:      utils.StringSet{},
 		ClientProtocol:      2.5,
 		ChannelSyncInterval: 10,
+		ChannelSyncTimeout:  60 * time.Second,
 		TerminateAttempts:   6,
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.StringSet{utils.MetaAny: {}},
@@ -1231,6 +1232,7 @@ func TestSessionSCfgloadFromJsonCfgCase10(t *testing.T) {
 		SessionIndexes:      utils.StringSet{},
 		ClientProtocol:      1.0,
 		ChannelSyncInterval: 0,
+		ChannelSyncTimeout:  60 * time.Second,
 		TerminateAttempts:   5,
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.StringSet{utils.MetaAny: {}},
@@ -1359,6 +1361,7 @@ func TestSessionSCfgAsMapInterfaceCase1(t *testing.T) {
 		utils.SessionIndexesCfg:      []string{},
 		utils.ClientProtocolCfg:      1.0,
 		utils.ChannelSyncIntervalCfg: "1s",
+		utils.ChannelSyncTimeoutCfg:  "1m0s",
 		utils.TerminateAttemptsCfg:   5,
 		utils.STIRCfg: map[string]any{
 			utils.AllowedAtestCfg:       []string{"*any"},
@@ -1495,6 +1498,7 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 		utils.SessionIndexesCfg:      []string{},
 		utils.ClientProtocolCfg:      2.0,
 		utils.ChannelSyncIntervalCfg: "0",
+		utils.ChannelSyncTimeoutCfg:  "1m0s",
 		utils.TerminateAttemptsCfg:   10,
 		utils.STIRCfg: map[string]any{
 			utils.AllowedAtestCfg:       []string{"any1", "any2"},
