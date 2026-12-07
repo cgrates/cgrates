@@ -32,10 +32,10 @@ func NewSessionS(cgrCfg *config.CGRConfig, dm *engine.DataManager, cache *engine
 		connMgr:       connMgr,
 		biJClnts:      make(map[birpc.ClientConnector]string),
 		biJIDs:        make(map[string]*biJClient),
-		aSessions:     make(map[string]*Session),
+		aSessions:     make(map[string]*session),
 		aSessionsIdx:  make(map[string]map[string]map[string]utils.StringSet),
 		aSessionsRIdx: make(map[string][]*riFieldNameVal),
-		pSessions:     make(map[string]*Session),
+		pSessions:     make(map[string]*session),
 		pSessionsIdx:  make(map[string]map[string]map[string]utils.StringSet),
 		pSessionsRIdx: make(map[string][]*riFieldNameVal),
 	}
@@ -60,14 +60,14 @@ type SessionS struct {
 	biJIDs   map[string]*biJClient            // identifiers of bidirectional JSON conns, used to call RPC based on connIDs
 
 	aSsMux    sync.RWMutex        // protects aSessions
-	aSessions map[string]*Session // group sessions per sessionId
+	aSessions map[string]*session // group sessions per sessionId
 
 	aSIMux        sync.RWMutex                                     // protects aSessionsIdx
 	aSessionsIdx  map[string]map[string]map[string]utils.StringSet // map[fieldName]map[fieldValue][originID]utils.StringSet[runID]sID
 	aSessionsRIdx map[string][]*riFieldNameVal                     // reverse indexes for active sessions, used on remove
 
 	pSsMux    sync.RWMutex        // protects pSessions
-	pSessions map[string]*Session // group passive sessions based on originID
+	pSessions map[string]*session // group passive sessions based on originID
 
 	pSIMux        sync.RWMutex                                     // protects pSessionsIdx
 	pSessionsIdx  map[string]map[string]map[string]utils.StringSet // map[fieldName]map[fieldValue][originID]utils.StringSet[runID]sID
@@ -194,7 +194,7 @@ type sTerminator struct {
 
 // setSTerminator installs a new terminator for a session
 // setSTerminator is not thread safe, only the goroutine forked from within
-func (sS *SessionS) setSTerminator(ctx context.Context, s *Session, opts engine.MapEvent) {
+func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.MapEvent) {
 	var err error
 
 	// TTL
@@ -297,7 +297,7 @@ func (sS *SessionS) setSTerminator(ctx context.Context, s *Session, opts engine.
 
 // forceSTerminate is called when a session times-out or it is forced from CGRateS side
 // not thread safe
-func (sS *SessionS) forceSTerminate(ctx context.Context, s *Session, extraUsage time.Duration, tUsage, lastUsed *time.Duration,
+func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage time.Duration, tUsage, lastUsed *time.Duration,
 	apiOpts, event map[string]any) (err error) {
 	if extraUsage != 0 {
 		// for i := range s.SRuns {
@@ -412,7 +412,7 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *Session, extraUsage 
 }
 
 // debitSession performs debit for a session run
-func (sS *SessionS) debitSession(ctx context.Context, s *Session, sRunIdx int, dur time.Duration,
+func (sS *SessionS) debitSession(ctx context.Context, s *session, sRunIdx int, dur time.Duration,
 	lastUsed *time.Duration) (maxDur time.Duration, err error) {
 
 	return
@@ -420,7 +420,7 @@ func (sS *SessionS) debitSession(ctx context.Context, s *Session, sRunIdx int, d
 
 // debitLoopSession will periodically debit sessions, ie: automatic prepaid
 // threadSafe since it will run into it's own goroutine
-func (sS *SessionS) debitLoopSession(s *Session, sRunIdx int,
+func (sS *SessionS) debitLoopSession(s *session, sRunIdx int,
 	dbtIvl time.Duration) (maxDur time.Duration, err error) {
 	/*
 		// NextAutoDebit works in tandem with session replication
@@ -522,7 +522,7 @@ func (sS *SessionS) debitLoopSession(s *Session, sRunIdx int,
 
 // disconnectSession will send disconnect from SessionS to clients
 // not thread safe, it considers that the session is already stopped by this time
-func (sS *SessionS) disconnectSession(s *Session, rsn string) (err error) {
+func (sS *SessionS) disconnectSession(s *session, rsn string) (err error) {
 	/*
 		clnt := sS.biJClnt(s.ClientConnID)
 		if clnt == nil {
@@ -556,7 +556,7 @@ func (sS *SessionS) replicateSessions(ctx context.Context, sID string, psv bool)
 	ss := sS.getSessions(sID, psv)
 	if len(ss) == 0 {
 		// emulate the Session, so it can be also removed from remote
-		ss = []*Session{{ID: sID}}
+		ss = []*session{{Session: &utils.Session{ID: sID}}}
 	}
 	for _, s := range ss {
 		sCln := s.Clone()
@@ -591,7 +591,7 @@ func (sS *SessionS) replicateSessions(ctx context.Context, sID string, psv bool)
 // registerSession will register an active or passive Session
 // called on init or relocate
 // not thread safe for the Session
-func (sS *SessionS) registerSession(s *Session, passive bool) {
+func (sS *SessionS) registerSession(s *session, passive bool) {
 	sMux := &sS.aSsMux
 	sMp := sS.aSessions
 	if passive {
@@ -639,16 +639,16 @@ func (sS *SessionS) unregisterSession(sID string, passive bool) bool {
 }
 
 // indexSession will index an active or passive Session based on configuration
-func (sS *SessionS) indexSession(s *Session, pSessions bool) {
-	srs := make([]*SRun, 0, len(s.sRuns))
-	for _, sr := range s.sRuns {
+func (sS *SessionS) indexSession(s *session, pSessions bool) {
+	srs := make([]*utils.SRun, 0, len(s.SRuns))
+	for _, sr := range s.SRuns {
 		srs = append(srs, sr)
 	}
 	sS.indexSRuns(s.ID, pSessions, srs...)
 }
 
 // indexSRuns will index the SRuns
-func (sS *SessionS) indexSRuns(sID string, pSessions bool, srs ...*SRun) {
+func (sS *SessionS) indexSRuns(sID string, pSessions bool, srs ...*utils.SRun) {
 	idxMux := &sS.aSIMux // pointer to original mux since will have no effect if we copy it
 	ssIndx := sS.aSessionsIdx
 	ssRIdx := sS.aSessionsRIdx
@@ -847,7 +847,7 @@ func (sS *SessionS) filterSessions(ctx context.Context, sf *utils.SessionFilter,
 	for _, s := range ss {
 		s.lk.RLock()
 		runIDs := matchingSRuns[s.ID]
-		for runID, sr := range s.sRuns {
+		for runID, sr := range s.SRuns {
 			if len(originIDs) != 0 && !runIDs.Has(runID) {
 				continue
 			}
@@ -872,7 +872,7 @@ func (sS *SessionS) filterSessionsCount(ctx context.Context, sf *utils.SessionFi
 		ss := sS.getSessions(utils.EmptyString, psv)
 		for _, s := range ss {
 			s.lk.RLock()
-			count += len(s.sRuns)
+			count += len(s.SRuns)
 			s.lk.RUnlock()
 		}
 		return
@@ -903,7 +903,7 @@ func (sS *SessionS) filterSessionsCount(ctx context.Context, sf *utils.SessionFi
 	for _, s := range ss {
 		s.lk.RLock()
 		runIDs := matchingSRuns[s.ID]
-		for runID, sr := range s.sRuns {
+		for runID, sr := range s.SRuns {
 			if len(originIDs) != 0 && !runIDs.Has(runID) {
 				continue
 			}
@@ -919,21 +919,20 @@ func (sS *SessionS) filterSessionsCount(ctx context.Context, sf *utils.SessionFi
 // newSessionOutEvent is the new approach to creating session
 // FixMe: rename as soon as we will remove the old newSession
 func (sS *SessionS) newSessionOutEvent(ctx context.Context, sID string, cgrEv *utils.CGREvent,
-	clntConnID string) (s *Session, err error) {
-	s = &Session{
+	clntConnID string) (s *session, err error) {
+	s = &session{Session: &utils.Session{
 		ID:             sID,
 		OriginCGREvent: cgrEv,
 		ClientConnID:   clntConnID,
-
-		sRuns: make(map[string]*SRun),
-	}
+		SRuns:          make(map[string]*utils.SRun),
+	}}
 	return
 }
 
 // setSession is called on each processEvent with *session flag to either create or update a session
 // cch contain the preprocessed opts
 func (sS *SessionS) setSession(ctx context.Context, cgrEv *utils.CGREvent,
-	cch map[string]any, clientConnID string) (s *Session, err error) {
+	cch map[string]any, clientConnID string) (s *session, err error) {
 	if cgrIDVal, has := cch[utils.MetaCGRid]; !has ||
 		cgrIDVal.(string) == utils.EmptyString {
 		return nil, utils.NewErrMandatoryIeMissing(utils.MetaCGRid)
@@ -949,14 +948,14 @@ func (sS *SessionS) setSession(ctx context.Context, cgrEv *utils.CGREvent,
 }
 
 // terminateSessionNew is the new way to terminate a session
-func (sS *SessionS) terminateSessionNew(ctx context.Context, s *Session) (err error) {
+func (sS *SessionS) terminateSessionNew(ctx context.Context, s *session) (err error) {
 	s.lk.Lock()
 	defer s.lk.Unlock()
 	s.stopSTerminator()
-	for _, sRun := range s.sRuns {
+	for _, sRun := range s.runStates {
 		sS.DisableAutoChargeSRun(sRun)
 	}
-	for _, sRun := range s.sRuns {
+	for _, sRun := range s.SRuns {
 		if sRun.Charges == nil {
 			continue
 		}
@@ -993,7 +992,7 @@ func (sS *SessionS) terminateSessionNew(ctx context.Context, s *Session) (err er
 }
 
 // ensureDisconnect makes sure the session will be disconnected, attempting normal than forceDisconnect
-func (sS *SessionS) ensureDisconnect(s *Session, funcTag string, errIn error) (err error) {
+func (sS *SessionS) ensureDisconnect(s *session, funcTag string, errIn error) (err error) {
 	utils.Logger.Warning(
 		fmt.Sprintf("<%s> funcTag: <%s> error: %s, session: %s, disconnecting session ...",
 			utils.SessionS, funcTag, errIn.Error(), utils.ToJSON(s)))
@@ -1012,7 +1011,7 @@ func (sS *SessionS) ensureDisconnect(s *Session, funcTag string, errIn error) (e
 }
 
 // EnableAutoChargeSRun will enable autocharging loop on a SRun
-func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeInterval time.Duration) {
+func (sS *SessionS) EnableAutoChargeSRun(s *session, sRunID string, autoChargeInterval time.Duration) {
 	var autoChargeUsage, aCMinGranted *utils.Decimal
 	var eEc *utils.EventCharges
 	var err error
@@ -1020,13 +1019,13 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 	if autoChargeInterval == time.Duration(0) {
 		return
 	}
-	s.sRuns[sRunID].lk.Lock()
-	s.sRuns[sRunID].AutoChargeInterval = &autoChargeInterval
-	s.sRuns[sRunID].lk.Unlock()
+	s.runStates[sRunID].lk.Lock()
+	s.runStates[sRunID].AutoChargeInterval = &autoChargeInterval
+	s.runStates[sRunID].lk.Unlock()
 	for {
-		s.sRuns[sRunID].lk.RLock()
-		cgrEv := s.sRuns[sRunID].CGREvent.Clone()
-		s.sRuns[sRunID].lk.RUnlock()
+		s.runStates[sRunID].lk.RLock()
+		cgrEv := s.runStates[sRunID].CGREvent.Clone()
+		s.runStates[sRunID].lk.RUnlock()
 
 		if aCMinGranted, err = engine.GetDecimalOpts(context.TODO(), cgrEv.Tenant, cgrEv.AsDataProvider(), nil,
 			sS.fltrS, sS.cfg.SessionSCfg().Opts.AutoChargeMinGranted,
@@ -1049,10 +1048,10 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 			sS.ensureDisconnect(s, utils.AutoCharge, err)
 			return
 		}
-		s.sRuns[sRunID].lk.Lock()
-		s.sRuns[sRunID].Charges.Merge(eEc)
-		s.sRuns[sRunID].TotalUsage = utils.SumDecimal(s.sRuns[sRunID].TotalUsage, eEc.Abstracts)
-		s.sRuns[sRunID].lk.Unlock()
+		s.runStates[sRunID].lk.Lock()
+		s.runStates[sRunID].Charges.Merge(eEc)
+		s.runStates[sRunID].TotalUsage = utils.SumDecimal(s.runStates[sRunID].TotalUsage, eEc.Abstracts)
+		s.runStates[sRunID].lk.Unlock()
 
 		if eEc.Abstracts.Compare(aCMinGranted) == -1 { // allowed Abstracts are smaller than MinGranted setting
 			sS.ensureDisconnect(s, utils.AutoCharge, utils.ErrInsufficientCredit)
@@ -1074,12 +1073,12 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 			}
 		}
 
-		s.sRuns[sRunID].lk.Lock()
-		s.sRuns[sRunID].NextAutoCharge = utils.TimePointer(time.Now().Add(autoChargeInterval))
-		s.sRuns[sRunID].lk.Unlock()
+		s.runStates[sRunID].lk.Lock()
+		s.runStates[sRunID].NextAutoCharge = utils.TimePointer(time.Now().Add(autoChargeInterval))
+		s.runStates[sRunID].lk.Unlock()
 
 		select {
-		case <-s.sRuns[sRunID].autoChargeStop:
+		case <-s.runStates[sRunID].autoChargeStop:
 			return
 		case <-time.After(autoChargeInterval):
 			continue
@@ -1088,7 +1087,7 @@ func (sS *SessionS) EnableAutoChargeSRun(s *Session, sRunID string, autoChargeIn
 }
 
 // DisableAutoChargeSRun will disable autocharging loop on a SRun
-func (sS *SessionS) DisableAutoChargeSRun(sRun *SRun) {
+func (sS *SessionS) DisableAutoChargeSRun(sRun *sRun) {
 	sRun.lk.Lock()
 	if sRun.AutoChargeInterval != nil {
 		sRun.autoChargeStop <- struct{}{}
@@ -1349,7 +1348,7 @@ func (sS *SessionS) accountSRefundCharges(ctx context.Context, rfndEc *utils.Eve
 }
 
 // getSessions is used to return in a thread-safe manner active or passive sessions
-func (sS *SessionS) getSessions(originID string, pSessions bool) (ss []*Session) {
+func (sS *SessionS) getSessions(originID string, pSessions bool) (ss []*session) {
 	ssMux := &sS.aSsMux  // get the pointer so we don't copy, otherwise locks will not work
 	ssMp := sS.aSessions // reference it so we don't overwrite the new map without protection
 	if pSessions {
@@ -1359,7 +1358,7 @@ func (sS *SessionS) getSessions(originID string, pSessions bool) (ss []*Session)
 	ssMux.RLock()
 	defer ssMux.RUnlock()
 	if len(originID) == 0 {
-		ss = make([]*Session, len(ssMp))
+		ss = make([]*session, len(ssMp))
 		var i int
 		for _, s := range ssMp {
 			ss[i] = s
@@ -1368,13 +1367,13 @@ func (sS *SessionS) getSessions(originID string, pSessions bool) (ss []*Session)
 		return
 	}
 	if s, hasOptOriginID := ssMp[originID]; hasOptOriginID {
-		ss = []*Session{s}
+		ss = []*session{s}
 	}
 	return
 }
 
 // getSessions is used to return in a thread-safe manner active or passive sessions
-func (sS *SessionS) getSessionsFromOriginIDs(pSessions bool, originIDs ...string) (ss []*Session) {
+func (sS *SessionS) getSessionsFromOriginIDs(pSessions bool, originIDs ...string) (ss []*session) {
 	ssMux := &sS.aSsMux  // get the pointer so we don't copy, otherwise locks will not work
 	ssMp := sS.aSessions // reference it so we don't overwrite the new map without protection
 	if pSessions {
@@ -1384,7 +1383,7 @@ func (sS *SessionS) getSessionsFromOriginIDs(pSessions bool, originIDs ...string
 	ssMux.RLock()
 	defer ssMux.RUnlock()
 	if len(originIDs) == 0 {
-		ss = make([]*Session, len(ssMp))
+		ss = make([]*session, len(ssMp))
 		var i int
 		for _, s := range ssMp {
 			ss[i] = s
@@ -1392,7 +1391,7 @@ func (sS *SessionS) getSessionsFromOriginIDs(pSessions bool, originIDs ...string
 		}
 		return
 	}
-	ss = make([]*Session, len(originIDs))
+	ss = make([]*session, len(originIDs))
 	for i, originID := range originIDs {
 		if s, hasoriginID := ssMp[originID]; hasoriginID {
 			ss[i] = s
@@ -1402,7 +1401,7 @@ func (sS *SessionS) getSessionsFromOriginIDs(pSessions bool, originIDs ...string
 }
 
 // transitSState will transit the sessions from one state (active/passive) to another (passive/active)
-func (sS *SessionS) transitSState(sID string, psv bool) (s *Session) {
+func (sS *SessionS) transitSState(sID string, psv bool) (s *session) {
 	ss := sS.getSessions(sID, !psv)
 	if len(ss) == 0 {
 		return
@@ -1422,7 +1421,7 @@ func (sS *SessionS) transitSState(sID string, psv bool) (s *Session) {
 }
 
 // relocateSession will change the SessionID of an active session
-func (sS *SessionS) relocateSession(ctx context.Context, oldSID, newSID string) (s *Session) {
+func (sS *SessionS) relocateSession(ctx context.Context, oldSID, newSID string) (s *session) {
 	ss := sS.getSessions(oldSID, false)
 	if len(ss) == 0 {
 		return
@@ -1431,7 +1430,7 @@ func (sS *SessionS) relocateSession(ctx context.Context, oldSID, newSID string) 
 	s.lk.Lock()
 	sS.unregisterSession(oldSID, false)
 	s.ID = newSID
-	for _, sRun := range s.sRuns {
+	for _, sRun := range s.SRuns {
 		sRun.CGREvent.APIOpts[utils.MetaCGRid] = newSID
 	}
 	sS.registerSession(s, false)
@@ -1442,7 +1441,7 @@ func (sS *SessionS) relocateSession(ctx context.Context, oldSID, newSID string) 
 }
 
 // getActivateSession returns the session from active list or moves from passive
-func (sS *SessionS) getActivateSession(sID string) (s *Session) {
+func (sS *SessionS) getActivateSession(sID string) (s *session) {
 	ss := sS.getSessions(sID, false)
 	if len(ss) != 0 {
 		return ss[0]
@@ -1451,7 +1450,7 @@ func (sS *SessionS) getActivateSession(sID string) (s *Session) {
 }
 
 // getRelocateSession will relocate a session if it cannot find originID and initialOriginID is present
-func (sS *SessionS) getRelocateSession(ctx context.Context, sID string, oldSID string) (s *Session) {
+func (sS *SessionS) getRelocateSession(ctx context.Context, sID string, oldSID string) (s *session) {
 	if s = sS.getActivateSession(sID); s != nil ||
 		oldSID == utils.EmptyString {
 		return
@@ -1538,7 +1537,7 @@ func (sS *SessionS) terminateSyncSessions(ctx context.Context, missingCGRIDs []s
 
 // endSession will end a session from outside
 // this function is not thread safe
-func (sS *SessionS) endSession(ctx context.Context, s *Session, tUsage, lastUsage *time.Duration,
+func (sS *SessionS) endSession(ctx context.Context, s *session, tUsage, lastUsage *time.Duration,
 	aTime *time.Time, isInstantEvent bool) (err error) {
 	if !isInstantEvent {
 		//check if we have replicate connection and close the session there
@@ -1614,7 +1613,7 @@ func (sS *SessionS) endSession(ctx context.Context, s *Session, tUsage, lastUsag
 	// 		sr.CGREvent.Event[utils.AnswerTime] = *aTime
 	// 	}
 	// }
-	if errCh := sS.cache.Set(ctx, utils.CacheClosedSessions, utils.IfaceAsString(s.OriginCGREvent.APIOpts[utils.MetaOriginID]), s,
+	if errCh := sS.cache.Set(ctx, utils.CacheClosedSessions, utils.IfaceAsString(s.OriginCGREvent.APIOpts[utils.MetaOriginID]), s.Session,
 		nil, true, utils.NonTransactional); errCh != nil {
 		return errCh
 	}
@@ -1702,7 +1701,7 @@ func (sS *SessionS) BiRPCv1GetPassiveSessionsCount(ctx context.Context,
 
 // BiRPCv1SetPassiveSession used for replicating Sessions
 func (sS *SessionS) BiRPCv1SetPassiveSession(ctx context.Context,
-	s *Session, reply *string) (err error) {
+	s *utils.Session, reply *string) (err error) {
 	/*
 		if _, has := s.OptsStart[utils.MetaOriginID]; has {
 			return utils.NewErrMandatoryIeMissing(utils.MetaOriginID)
