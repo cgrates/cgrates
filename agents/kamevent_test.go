@@ -77,3 +77,49 @@ func TestKamEventSetCGRRequest(t *testing.T) {
 		t.Errorf("expected %s, received %s", utils.ToJSON(eopts), utils.ToJSON(opts))
 	}
 }
+
+func TestKamDlgInfoSessionID(t *testing.T) {
+	const defaultHost = "10.0.0.1:5060"
+	tests := []struct {
+		name     string
+		info     kamDlgInfo
+		wantHost string
+		wantID   string
+	}{
+		{
+			name:     "dlg.list nested caller",
+			info:     kamDlgInfo{CallID: "call-1", Caller: &kamCallerDlg{Tag: "ftag"}},
+			wantHost: defaultHost,
+			wantID:   "call-1;ftag",
+		},
+		{
+			name:     "variables override id and host",
+			info:     kamDlgInfo{CallID: "call-1", Caller: &kamCallerDlg{Tag: "ftag"}, Variables: []kamDlgVar{{CgrOriginID: "custom-id", CgrOriginHost: "host-2"}}},
+			wantHost: "host-2",
+			wantID:   "custom-id",
+		},
+		{
+			name:     "briefing flat from_tag",
+			info:     kamDlgInfo{CallID: "call-2", FromTag: "ftag2"},
+			wantHost: defaultHost,
+			wantID:   "call-2;ftag2",
+		},
+		{
+			name:     "briefing no tag",
+			info:     kamDlgInfo{CallID: "call-3"},
+			wantHost: defaultHost,
+			wantID:   "call-3",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := tt.info.sessionID(defaultHost)
+			if got.OriginHost != tt.wantHost {
+				t.Errorf("OriginHost = %q, want %q", got.OriginHost, tt.wantHost)
+			}
+			if got.OriginID != tt.wantID {
+				t.Errorf("OriginID = %q, want %q", got.OriginID, tt.wantID)
+			}
+		})
+	}
+}
