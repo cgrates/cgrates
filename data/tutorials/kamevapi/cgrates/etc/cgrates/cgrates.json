@@ -176,7 +176,7 @@
 				{"tag": "ResourceAllocation", "path": "*rep.ResourceAllocation", "type": "*variable",
 					"value": "~*cgrep.ResourceAllocation[*primary]"},
 				{"tag": "MaxUsage", "path": "*rep.MaxUsage", "type": "*variable",
-					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds}"},
+					"value": "~*cgrep.AccountsUsage.*primary{*durationSeconds}"},
 				{"tag": "RouteID", "path": "*rep.Routes", "type": "*variable",
 					"value": "~*cgrep.RouteProfiles[*primary][0].Routes[0].RouteID"},
 				{"tag": "RouteParameters", "path": "*rep.Routes", "type": "*composed",

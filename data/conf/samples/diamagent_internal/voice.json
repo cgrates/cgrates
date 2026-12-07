@@ -122,7 +122,7 @@
 					"tag": "GrantedUnits",
 					"path": "*rep.Granted-Service-Unit.CC-Time",
 					"type": "*variable",
-					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds}",
+					"value": "~*cgrep.AccountsUsage.*primary{*durationSeconds}",
 					"mandatory": true
 				},
 			],
@@ -246,7 +246,7 @@
 					"tag": "GrantedUnits",
 					"path": "*rep.Granted-Service-Unit.CC-Time",
 					"type": "*variable", 
-					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds}",
+					"value": "~*cgrep.AccountsUsage.*primary{*durationSeconds}",
 					"mandatory": true
 				},
 			],
@@ -254,7 +254,7 @@
 		{
 			"id": "VoiceTerminateEmulate",
 			"filters": ["*string:~*vars.*cmd:CCR", "*string:~*req.CC-Request-Type:1",
-				"*prefix:~*req.Service-Context-Id:voice","*eq:~*cgrep.AccountsUsage[*primary]:0"],
+				"*prefix:~*req.Service-Context-Id:voice","*eq:~*cgrep.AccountsUsage.*primary:0"],
 			"flags": ["*sessions"],
 			"requestFields":[
 				{"tag": "OptSession", "path": "*opts.*session", "type": "*constant", "value": "true"},
@@ -410,7 +410,7 @@
 					"tag": "GrantedUnits",
 					"path": "*rep.Granted-Service-Unit.CC-Time",
 					"type": "*variable", 
-					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds}",
+					"value": "~*cgrep.AccountsUsage.*primary{*durationSeconds}",
 					"mandatory": true
 				},
 			],
