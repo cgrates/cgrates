@@ -99,6 +99,7 @@ func (el *ExportLogger) call(m string, level int) (err error) {
 				Module:    utils.Kafka,
 				APIOpts:   el.GetMeta(),
 			}
+			args.APIOpts[utils.MetaEventSource] = utils.MetaExportLogger
 			var reply string
 			if err = el.connMgr.Call(el.ctx, el.efsConns, utils.EfSv1ProcessEvent,
 				args, &reply); err != nil {

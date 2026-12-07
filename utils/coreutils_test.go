@@ -1420,10 +1420,11 @@ func TestCoreUtilsGenerateDBItemOpts(t *testing.T) {
 	rmtHost := "testKey4"
 
 	expected := map[string]any{
-		OptsAPIKey:    apiKey,
-		OptsRouteID:   routeID,
-		MetaCache:     cache,
-		RemoteHostOpt: rmtHost,
+		OptsAPIKey:      apiKey,
+		OptsRouteID:     routeID,
+		MetaCache:       cache,
+		RemoteHostOpt:   rmtHost,
+		MetaEventSource: DataManager,
 	}
 	received := GenerateDBItemOpts(apiKey, routeID, cache, rmtHost)
 

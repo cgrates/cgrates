@@ -930,6 +930,7 @@ func GenerateDBItemOpts(apiKey, routeID, cache, rmtHost string) (mp map[string]a
 	if rmtHost != EmptyString {
 		mp[RemoteHostOpt] = rmtHost
 	}
+	mp[MetaEventSource] = DataManager
 	return
 }
 
