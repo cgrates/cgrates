@@ -17,9 +17,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cgrates/cgrates/apis"
 	"github.com/cgrates/cgrates/engine"
 	"github.com/cgrates/cgrates/ers"
+	"github.com/cgrates/cgrates/sessions"
 	"github.com/cgrates/cgrates/utils"
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
@@ -710,10 +710,9 @@ func TestUsageRecordsRerating(t *testing.T) {
 	}
 	getURs := func() map[string]usageRecord {
 		t.Helper()
-		time.Sleep(10 * time.Second)
-		var rows []map[string]*utils.CGREvent
-		if err := client.Call(context.Background(), utils.AdminSv1GetURs,
-			&apis.URFiltersFromReader{
+		var rows []*sessions.V1ProcessEventReply
+		if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+			&ers.V1RunReaderParams{
 				ReaderID: "GetURs", // call reader that  only gets urs without refunding/rerating
 			}, &rows); err != nil {
 			t.Fatal(err)
@@ -723,14 +722,14 @@ func TestUsageRecordsRerating(t *testing.T) {
 		}
 		urs := make(map[string]usageRecord, len(rows))
 		for _, ur := range rows {
-			urID := utils.IfaceAsString(ur[utils.MetaPrimary].APIOpts[utils.MetaURID])
+			urID := utils.IfaceAsString(ur.UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaURID])
 			if urID == "" {
 				t.Fatal("UR has no *urID")
 			}
 			if _, has := urs[urID]; has {
 				t.Fatalf("duplicate *urID %q", urID)
 			}
-			value, has := ur[utils.MetaPrimary].APIOpts[utils.MetaAccountsCost]
+			value, has := ur.UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaAccountsCost]
 			if !has {
 				t.Fatalf("UR %q has no *accountsCost", urID)
 			}
@@ -743,7 +742,7 @@ func TestUsageRecordsRerating(t *testing.T) {
 				t.Fatal(err)
 			}
 			urs[urID] = usageRecord{
-				account: utils.IfaceAsString(ur[utils.MetaPrimary].Event[utils.AccountField]),
+				account: utils.IfaceAsString(ur.UsageRecords[utils.MetaPrimary].Event[utils.AccountField]),
 				cost:    accountsCost.Concretes,
 			}
 		}
@@ -1041,9 +1040,9 @@ func TestUsageRecordsGetURsRerating(t *testing.T) {
 	}
 	getURs := func() map[string]usageRecord {
 		t.Helper()
-		var rows []map[string]*utils.CGREvent
-		if err := client.Call(context.Background(), utils.AdminSv1GetURs,
-			&apis.URFiltersFromReader{
+		var rows []*sessions.V1ProcessEventReply
+		if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+			&ers.V1RunReaderParams{
 				ReaderID: "GetURs", // call reader that only gets urs without refunding/rerating
 			}, &rows); err != nil {
 			t.Fatal(err)
@@ -1053,14 +1052,14 @@ func TestUsageRecordsGetURsRerating(t *testing.T) {
 		}
 		urs := make(map[string]usageRecord, len(rows))
 		for _, ur := range rows {
-			urID := utils.IfaceAsString(ur[utils.MetaPrimary].APIOpts[utils.MetaURID])
+			urID := utils.IfaceAsString(ur.UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaURID])
 			if urID == "" {
 				t.Fatal("UR has no *urID")
 			}
 			if _, has := urs[urID]; has {
 				t.Fatalf("duplicate *urID %q", urID)
 			}
-			value, has := ur[utils.MetaPrimary].APIOpts[utils.MetaAccountsCost]
+			value, has := ur.UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaAccountsCost]
 			if !has {
 				t.Fatalf("UR %q has no *accountsCost", urID)
 			}
@@ -1073,7 +1072,7 @@ func TestUsageRecordsGetURsRerating(t *testing.T) {
 				t.Fatal(err)
 			}
 			urs[urID] = usageRecord{
-				account: utils.IfaceAsString(ur[utils.MetaPrimary].Event[utils.AccountField]),
+				account: utils.IfaceAsString(ur.UsageRecords[utils.MetaPrimary].Event[utils.AccountField]),
 				cost:    accountsCost.Concretes,
 			}
 		}
@@ -1117,11 +1116,11 @@ func TestUsageRecordsGetURsRerating(t *testing.T) {
 	checkBalance("1002", 8)
 
 	setRate(2)
-	if err := client.Call(context.Background(), utils.AdminSv1GetURs,
-		&apis.URFiltersFromReader{
-			ReaderID:  "cgrur", // reader that gets and refunds/rerates URs
-			FilterIDs: []string{"*string:~*req.event.Account:1001"},
-		}, new([]map[string]*utils.CGREvent)); err != nil {
+	if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+		&ers.V1RunReaderParams{
+			ReaderID: "cgrur", // reader that gets and refunds/rerates URs
+			Filters:  []string{"*string:~*req.event.Account:1001"},
+		}, new([]*sessions.V1ProcessEventReply)); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, func() bool {

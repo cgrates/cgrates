@@ -71,7 +71,6 @@ func TestRegisteredAPIMethodConstants(t *testing.T) {
 				"GetAttributeProfiles":         utils.AdminSv1GetAttributeProfiles,
 				"GetAttributeProfilesCount":    utils.AdminSv1GetAttributeProfilesCount,
 				"GetAttributesIndexesHealth":   utils.AdminSv1GetAttributesIndexesHealth,
-				"GetURs":                       utils.AdminSv1GetURs,
 				"GetChargerProfile":            utils.AdminSv1GetChargerProfile,
 				"GetChargerProfileIDs":         utils.AdminSv1GetChargerProfileIDs,
 				"GetChargerProfiles":           utils.AdminSv1GetChargerProfiles,

@@ -16,7 +16,9 @@ import (
 	"time"
 
 	"github.com/cgrates/cgrates/engine"
+	"github.com/cgrates/cgrates/ers"
 	"github.com/cgrates/cgrates/general_tests/calltest"
+	"github.com/cgrates/cgrates/sessions"
 	"github.com/cgrates/cgrates/utils"
 )
 
@@ -67,28 +69,28 @@ func TestOpenSIPSCDR(t *testing.T) {
 		uac.Call(t, calltest.CallParams{From: "1001", To: c.dst, HoldTime: 2 * time.Second})
 	}
 
-	filter := &utils.URFilters{
-		Tenant:    "cgrates.org",
-		FilterIDs: []string{"*string:~*req.Account:1001"},
+	filter := &ers.V1RunReaderParams{
+		Tenant:  "cgrates.org",
+		Filters: []string{"*string:~*req.Account:1001"},
 	}
-	var cdrs []*utils.UR
+	var ersRply []*sessions.V1ProcessEventReply
 	waitForCondition(t,
 		func() bool {
-			cdrs = nil
-			return client.Call(context.Background(), utils.AdminSv1GetURs, filter, &cdrs) == nil && len(cdrs) >= len(calls)
+			ersRply = nil
+			return client.Call(context.Background(), utils.ErSv1ProcessReaderEvents, filter, &ersRply) == nil && len(ersRply) >= len(calls)
 		},
 		"opensips CDRs", 10*time.Second,
 	)
-	if len(cdrs) != len(calls) {
-		t.Fatalf("got %d CDRs, want %d: %s", len(cdrs), len(calls), utils.ToJSON(cdrs))
+	if len(ersRply) != len(calls) {
+		t.Fatalf("got %d CDRs, want %d: %s", len(ersRply), len(calls), utils.ToJSON(ersRply))
 	}
 
 	costByDst := make(map[string]float64)
-	for _, cdr := range cdrs {
-		dst, _ := cdr.Event[utils.Destination].(string)
-		cost := cdrCostFloat(t, cdr, utils.MetaRatesCost, "Cost")
+	for _, rdRply := range ersRply {
+		dst, _ := rdRply.UsageRecords[utils.MetaPrimary].Event[utils.Destination].(string)
+		cost := cdrCostFloat(t, rdRply.UsageRecords, utils.MetaRatesCost, "Cost")
 		if cost <= 0 {
-			t.Errorf("cdr %s: non-positive rates cost %v: %s", dst, cost, utils.ToJSON(cdr))
+			t.Errorf("cdr %s: non-positive rates cost %v: %s", dst, cost, utils.ToJSON(rdRply))
 		}
 		costByDst[dst] = cost
 	}
@@ -113,16 +115,16 @@ func TestOpenSIPSCDR(t *testing.T) {
 	}
 }
 
-func cdrCostFloat(t testing.TB, cdr *utils.UR, optKey, field string) float64 {
+func cdrCostFloat(t testing.TB, ur map[string]*utils.CGREvent, optKey, field string) float64 {
 	t.Helper()
-	costMap, ok := cdr.Opts[optKey].(map[string]any)
+	costMap, ok := ur[utils.MetaPrimary].APIOpts[optKey].(map[string]any)
 	if !ok {
-		t.Errorf("cdr opts %s missing or not a map: %T", optKey, cdr.Opts[optKey])
+		t.Errorf("ur opts %s missing or not a map: %T", optKey, ur[utils.MetaPrimary].APIOpts[optKey])
 		return 0
 	}
 	v, ok := costMap[field].(float64)
 	if !ok {
-		t.Errorf("cdr opts %s.%s not a float64: %T", optKey, field, costMap[field])
+		t.Errorf("ur opts %s.%s not a float64: %T", optKey, field, costMap[field])
 		return 0
 	}
 	return v

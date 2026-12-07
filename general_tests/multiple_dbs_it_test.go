@@ -19,7 +19,9 @@ import (
 
 	"github.com/cgrates/cgrates/apis"
 	"github.com/cgrates/cgrates/engine"
+	"github.com/cgrates/cgrates/ers"
 	"github.com/cgrates/cgrates/loaders"
+	"github.com/cgrates/cgrates/sessions"
 	"github.com/cgrates/cgrates/utils"
 )
 
@@ -256,7 +258,7 @@ func TestMultipleDBs(t *testing.T) {
 		}
 	})
 
-	// unfinished , redo test after fully transfering from CDRs to URs
+	// unfinished , redo test after we are able to store URs in dbs other than SQL
 	// t.Run("CheckCdrs", func(t *testing.T) { // stored in mysql
 	// 	var cdrs []*utils.UR
 	// 	if err := client.Call(context.Background(), utils.AdminSv1GetURs, &utils.URFilters{Tenant: "cgrates.org"}, &cdrs); err == nil || err.Error() != "retrieving CDRs failed: NOT_FOUND" {
@@ -290,7 +292,7 @@ func TestMultipleDBs(t *testing.T) {
 	// 	exp := &utils.UR{
 	// 		Tenant: utils.CGRateSorg,
 	// 		Opts: map[string]any{
-	// 			utils.MetaURID:     cdrs[0].Opts[utils.MetaURID],
+	// 			utils.MetaURID:     cdrs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaURID],
 	// 			utils.MetaRates:    true,
 	// 			utils.MetaAccounts: false,
 	// 			utils.MetaCost:     0.4,
@@ -303,7 +305,7 @@ func TestMultipleDBs(t *testing.T) {
 	// 						"Increments": []any{
 	// 							map[string]any{
 	// 								"CompressFactor":    2,
-	// 								"RateID":            cdrs[0].Opts[utils.MetaRatesCost].(map[string]any)["CostIntervals"].([]any)[0].(map[string]any)["Increments"].([]any)[0].(map[string]any)["RateID"],
+	// 								"RateID":            cdrs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaRatesCost].(map[string]any)["CostIntervals"].([]any)[0].(map[string]any)["Increments"].([]any)[0].(map[string]any)["RateID"],
 	// 								"RateIntervalIndex": 0,
 	// 								"Usage":             6e+10,
 	// 							},
@@ -314,7 +316,7 @@ func TestMultipleDBs(t *testing.T) {
 	// 				"MaxCost":         0,
 	// 				"MaxCostStrategy": "",
 	// 				"MinCost":         0,
-	// 				"Rates":           cdrs[0].Opts[utils.MetaRatesCost].(map[string]any)["Rates"],
+	// 				"Rates":           cdrs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaRatesCost].(map[string]any)["Rates"],
 	// 			},
 	// 		},
 	// 		Event: map[string]any{
@@ -601,8 +603,8 @@ func TestMultipleDBsMongo(t *testing.T) {
 	})
 
 	t.Run("CheckCdrs", func(t *testing.T) { // stored in mongo
-		var cdrs []*utils.UR
-		if err := client.Call(context.Background(), utils.AdminSv1GetURs, &utils.URFilters{Tenant: "cgrates.org"}, &cdrs); err == nil || err.Error() != "retrieving CDRs failed: NOT_FOUND" {
+		var cdrs []*sessions.V1ProcessEventReply
+		if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents, &ers.V1RunReaderParams{Tenant: "cgrates.org"}, &cdrs); err == nil || err.Error() != "retrieving CDRs failed: NOT_FOUND" {
 			t.Errorf("Expecting error <%v>, received: <%v>", "retrieving CDRs failed: NOT_FOUND", err)
 		}
 		// ev := &utils.CGREvent{
@@ -624,7 +626,7 @@ func TestMultipleDBsMongo(t *testing.T) {
 		// }
 		// var rply string
 		// client.Call(context.Background(), utils.CDRsV1ProcessEvent, ev, &rply)
-		if err := client.Call(context.Background(), utils.AdminSv1GetURs, &utils.URFilters{Tenant: "cgrates.org"}, &cdrs); err != nil {
+		if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents, &ers.V1RunReaderParams{Tenant: "cgrates.org"}, &cdrs); err != nil {
 			t.Error(err)
 		}
 		if len(cdrs) != 1 {
@@ -633,7 +635,7 @@ func TestMultipleDBsMongo(t *testing.T) {
 		exp := &utils.UR{
 			Tenant: utils.CGRateSorg,
 			Opts: map[string]any{
-				utils.MetaURID:     cdrs[0].Opts[utils.MetaURID],
+				utils.MetaURID:     cdrs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaURID],
 				utils.MetaRates:    true,
 				utils.MetaAccounts: false,
 				utils.MetaCost:     0.4,
@@ -646,7 +648,7 @@ func TestMultipleDBsMongo(t *testing.T) {
 							"increments": []any{
 								map[string]any{
 									"compressfactor":    2,
-									"rateid":            cdrs[0].Opts[utils.MetaRatesCost].(map[string]any)["costintervals"].([]any)[0].(map[string]any)["increments"].([]any)[0].(map[string]any)["rateid"],
+									"rateid":            cdrs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaRatesCost].(map[string]any)["costintervals"].([]any)[0].(map[string]any)["increments"].([]any)[0].(map[string]any)["rateid"],
 									"rateintervalindex": 0,
 									"usage":             6e+10,
 								},
@@ -657,7 +659,7 @@ func TestMultipleDBsMongo(t *testing.T) {
 					"maxcost":         0,
 					"maxcoststrategy": "",
 					"mincost":         0,
-					"rates":           cdrs[0].Opts[utils.MetaRatesCost].(map[string]any)["rates"],
+					"rates":           cdrs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaRatesCost].(map[string]any)["rates"],
 				},
 			},
 			Event: map[string]any{
@@ -669,8 +671,6 @@ func TestMultipleDBsMongo(t *testing.T) {
 				utils.ToR:          utils.MetaVoice,
 				utils.Usage:        6e+10,
 			},
-			CreatedAt: cdrs[0].CreatedAt,
-			UpdatedAt: cdrs[0].UpdatedAt,
 		}
 		if !reflect.DeepEqual(utils.ToJSON(exp), utils.ToJSON(cdrs[0])) {
 			t.Errorf("Expecting <%#v>, \nreceived <%#v>", exp, cdrs[0])

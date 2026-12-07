@@ -651,15 +651,15 @@ func urCost(t *testing.T, ur *utils.UR) float64 {
 }
 
 func checkURs(t *testing.T, c *birpc.Client, acctID string, wantCosts ...float64) {
-	// unfinished , finishe GetURs and redo the test
+	// unfinished , finish URs stored in dbs other than SQL and redo test
 	// t.Helper()
-	// var urs []*utils.UR
-	// err := c.Call(context.Background(), utils.AdminSv1GetURs,
-	// 	&utils.URFilters{
-	// 		FilterIDs: []string{fmt.Sprintf("*string:~*req.Account:%s", acctID)},
+	// var urs []*sessions.V1ProcessEventReply
+	// err := c.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+	// 	&ers.V1RunReaderParams{
+	// 		Filters: []string{fmt.Sprintf("*string:~*req.Account:%s", acctID)},
 	// 	}, &urs)
 	// if err != nil && !strings.Contains(err.Error(), utils.ErrNotFound.Error()) {
-	// 	t.Fatalf("%s: %v", utils.AdminSv1GetURs, err)
+	// 	t.Fatalf("%s: %v", utils.ErSv1ProcessReaderEvents, err)
 	// }
 	// got := make([]float64, len(urs))
 	// for i, ur := range urs {
