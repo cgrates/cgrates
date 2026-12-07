@@ -1448,11 +1448,12 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 				"Account": "1001",
 			},
 			APIOpts: map[string]any{
-				utils.MetaCGRid:    "63d6015b6fe2ea85029d91e6944f3f2223f7eedb",
-				utils.MetaChargers: true,
-				utils.MetaOriginID: "originID",
-				utils.MetaRunID:    "*primary",
-				utils.MetaSession:  true,
+				utils.MetaCGRid:       "63d6015b6fe2ea85029d91e6944f3f2223f7eedb",
+				utils.MetaChargers:    true,
+				utils.MetaOriginID:    "originID",
+				utils.MetaRunID:       "*primary",
+				utils.MetaSession:     true,
+				utils.MetaEventSource: "*sessions",
 			},
 		},
 		sRuns: map[string]*SRun{
@@ -1490,8 +1491,8 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 	}
 	cgrId := args.APIOpts[utils.MetaCGRid].(string)
 	sS := sessions.getActivateSession(cgrId)
-	if !reflect.DeepEqual(sS, expS) {
-		t.Errorf("Expected %#v, \nrecieved %#v", expS, sS)
+	if !reflect.DeepEqual(utils.ToJSON(sS), utils.ToJSON(expS)) {
+		t.Errorf("Expected %v, \nrecieved %v", utils.ToJSON(expS), utils.ToJSON(sS))
 	}
 	if got := len(sS.sRuns); got != 2 {
 		t.Errorf("Expected 2 sRuns, got %d", got)

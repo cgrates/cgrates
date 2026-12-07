@@ -243,7 +243,7 @@ func TestAnalyzersV1Search(t *testing.T) {
 	if err = anz.logTrafic(0, utils.CoreSv1Ping,
 		&utils.CGREvent{
 			APIOpts: map[string]any{
-				utils.EventSource: utils.MetaCDRs,
+				utils.MetaEventSource: utils.MetaCDRs,
 			},
 		}, utils.Pong, nil, utils.MetaJSON, "127.0.0.1:5565",
 		"127.0.0.1:2012", t1, t1.Add(time.Second)); err != nil {
@@ -253,7 +253,7 @@ func TestAnalyzersV1Search(t *testing.T) {
 	if err = anz.logTrafic(1, utils.CoreSv1Ping,
 		&utils.CGREvent{
 			APIOpts: map[string]any{
-				utils.EventSource: utils.MetaAttributes,
+				utils.MetaEventSource: utils.MetaAttributes,
 			},
 		}, utils.Pong, nil,
 
@@ -265,7 +265,7 @@ func TestAnalyzersV1Search(t *testing.T) {
 	if err = anz.logTrafic(2, utils.CoreSv1Ping,
 		&utils.CGREvent{
 			APIOpts: map[string]any{
-				utils.EventSource: utils.MetaAttributes,
+				utils.MetaEventSource: utils.MetaAttributes,
 			},
 		}, utils.Pong, nil,
 
@@ -277,7 +277,7 @@ func TestAnalyzersV1Search(t *testing.T) {
 	if err = anz.logTrafic(3, utils.CoreSv1Ping,
 		&utils.CGREvent{
 			APIOpts: map[string]any{
-				utils.EventSource: utils.MetaAttributes,
+				utils.MetaEventSource: utils.MetaAttributes,
 			},
 		}, utils.Pong, nil,
 
@@ -288,7 +288,7 @@ func TestAnalyzersV1Search(t *testing.T) {
 	if err = anz.logTrafic(3, utils.CoreSv1Status,
 		&utils.CGREvent{
 			APIOpts: map[string]any{
-				utils.EventSource: utils.MetaEEs,
+				utils.MetaEventSource: utils.MetaEEs,
 			},
 		}, utils.Pong, nil,
 
@@ -309,7 +309,7 @@ func TestAnalyzersV1Search(t *testing.T) {
 		"RequestEncoding":    "*gob",
 		"RequestID":          3.,
 		"RequestMethod":      "CoreSv1.Ping",
-		"RequestParams":      json.RawMessage(`{"Tenant":"","ID":"","Event":null,"APIOpts":{"EventSource":"*attributes"}}`),
+		"RequestParams":      json.RawMessage(`{"Tenant":"","ID":"","Event":null,"APIOpts":{"*eventSource":"*attributes"}}`),
 		"Reply":              json.RawMessage(`"Pong"`),
 		"RequestSource":      "127.0.0.1:5566",
 		"RequestStartTime":   t1.Add(-24 * time.Hour).UTC().Format(time.RFC3339Nano),
@@ -346,7 +346,7 @@ func TestAnalyzersV1Search(t *testing.T) {
 	reply = []map[string]any{}
 	if err = anz.V1StringQuery(context.Background(), &QueryArgs{Filters: []string{
 		"*string:~*hdr.RequestEncoding:*gob",
-		"*string:~*req.APIOpts.EventSource:*attributes",
+		"*string:~*req.APIOpts.*eventSource:*attributes",
 	}}, &reply); err != nil {
 		t.Fatal(err)
 	} else if !reflect.DeepEqual(expRply, reply) {
@@ -367,14 +367,14 @@ func TestAnalyzersV1Search(t *testing.T) {
 		"RequestEncoding":    "*birpc_json",
 		"RequestID":          3.,
 		"RequestMethod":      "CoreSv1.Status",
-		"RequestParams":      json.RawMessage(`{"Tenant":"","ID":"","Event":null,"APIOpts":{"EventSource":"*ees"}}`),
+		"RequestParams":      json.RawMessage(`{"Tenant":"","ID":"","Event":null,"APIOpts":{"*eventSource":"*ees"}}`),
 		"Reply":              json.RawMessage(`"Pong"`),
 		"RequestSource":      "127.0.0.1:5566",
 		"RequestStartTime":   t1.Add(-11 * time.Hour).UTC().Format(time.RFC3339Nano),
 		"ReplyError":         nil,
 	}}
 	reply = []map[string]any{}
-	if err = anz.V1StringQuery(context.Background(), &QueryArgs{Filters: []string{"*string:~*req.APIOpts.EventSource:*ees"}}, &reply); err != nil {
+	if err = anz.V1StringQuery(context.Background(), &QueryArgs{Filters: []string{"*string:~*req.APIOpts.*eventSource:*ees"}}, &reply); err != nil {
 		t.Fatal(err)
 	} else if !reflect.DeepEqual(expRply, reply) {
 		t.Errorf("Expected %s received: %s", utils.ToJSON(expRply), utils.ToJSON(reply))
@@ -392,7 +392,7 @@ func TestAnalyzersV1Search(t *testing.T) {
 	}
 	if err = anz.V1StringQuery(context.Background(), &QueryArgs{Filters: []string{
 		"*string:~*hdr.RequestEncoding:*gob",
-		"*notstring:~*req.APIOpts.EventSource:*attributes",
+		"*notstring:~*req.APIOpts.*eventSource:*attributes",
 	}}, &reply); err != nil {
 		t.Fatal(err)
 	} else if !reflect.DeepEqual(expRply, reply) {

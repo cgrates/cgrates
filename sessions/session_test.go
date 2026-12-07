@@ -627,6 +627,7 @@ func TestSessionAsExternalSessions(t *testing.T) {
 					Rates:       map[string]*utils.IntervalRate{},
 					Accounts:    map[string]*utils.Account{},
 				},
+				AutoChargeInterval: 10 * time.Second,
 			},
 		}
 
@@ -679,6 +680,7 @@ func TestSessionAsExternalSessions(t *testing.T) {
 					Rates:       map[string]*utils.IntervalRate{},
 					Accounts:    map[string]*utils.Account{},
 				},
+				AutoChargeInterval: 10 * time.Second,
 			},
 		}
 
