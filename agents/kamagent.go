@@ -5,6 +5,7 @@ package agents
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
@@ -28,14 +29,14 @@ var (
 func NewKamailioAgent(cfg *config.CGRConfig,
 	connMgr *engine.ConnManager, timezone string, caps *engine.Caps, fltrS *engine.FilterS) (ka *KamailioAgent, err error) {
 	ka = &KamailioAgent{
-		cfg:              cfg,
-		kamCfg:           cfg.KamAgentCfg(),
-		connMgr:          connMgr,
-		timezone:         timezone,
-		caps:             caps,
-		fltrS:            fltrS,
-		conns:            make([]*kamevapi.KamEvapi, len(cfg.KamAgentCfg().EvapiConns)),
-		activeSessionIDs: make(chan []*sessions.SessionID),
+		cfg:      cfg,
+		kamCfg:   cfg.KamAgentCfg(),
+		connMgr:  connMgr,
+		timezone: timezone,
+		caps:     caps,
+		fltrS:    fltrS,
+		conns:    make([]*kamevapi.KamEvapi, len(cfg.KamAgentCfg().EvapiConns)),
+		replyCh:  make(chan []*sessions.SessionID, len(cfg.KamAgentCfg().EvapiConns)),
 	}
 	srv, _ := birpc.NewService(ka, "", false)
 	ka.ctx = birpc.WithClient(context.TODO(), srv)
@@ -57,15 +58,15 @@ func NewKamailioAgent(cfg *config.CGRConfig,
 }
 
 type KamailioAgent struct {
-	cfg              *config.CGRConfig
-	kamCfg           *config.KamAgentCfg
-	connMgr          *engine.ConnManager
-	timezone         string
-	caps             *engine.Caps
-	fltrS            *engine.FilterS
-	conns            []*kamevapi.KamEvapi
-	activeSessionIDs chan []*sessions.SessionID
-	ctx              context.Context
+	cfg      *config.CGRConfig
+	kamCfg   *config.KamAgentCfg
+	connMgr  *engine.ConnManager
+	timezone string
+	caps     *engine.Caps
+	fltrS    *engine.FilterS
+	conns    []*kamevapi.KamEvapi
+	replyCh  chan []*sessions.SessionID
+	ctx      context.Context
 }
 
 func (self *KamailioAgent) Connect() (err error) {
@@ -253,7 +254,12 @@ func (ka *KamailioAgent) onDlgList(evData []byte, connIdx int) {
 			OriginID:   originID,
 		})
 	}
-	ka.activeSessionIDs <- sIDs
+	// kamevapi runs onDlgList in its own goroutine, so a blocking send
+	// would leak it.
+	select {
+	case ka.replyCh <- sIDs:
+	default:
+	}
 }
 
 func (self *KamailioAgent) disconnectSession(connIdx int, dscEv *KamSessionDisconnect) (err error) {
@@ -295,24 +301,29 @@ func (ka *KamailioAgent) V1DisconnectSession(ctx context.Context, cgrEv utils.CG
 }
 
 // V1GetActiveSessionIDs returns a list of originIDs based on active sessions from agent
-func (ka *KamailioAgent) V1GetActiveSessionIDs(ctx context.Context, _ string, sessionIDs *[]*sessions.SessionID) (err error) {
-	kamEv := utils.ToJSON(map[string]string{utils.Event: CGR_DLG_LIST})
-	var sentDLG int
+func (ka *KamailioAgent) V1GetActiveSessionIDs(ctx context.Context, _ string, sessionIDs *[]*sessions.SessionID) error {
+	// drop stale replies from a previous sync
+	for len(ka.replyCh) > 0 {
+		<-ka.replyCh
+	}
+	kamEv, _ := json.Marshal(map[string]string{utils.Event: CGR_DLG_LIST})
+	var sent int
 	for i, evapi := range ka.conns {
-		if err := evapi.Send(kamEv); err != nil {
-			utils.Logger.Err(fmt.Sprintf("<%s> failed sending event to connIdx<%v>, error %s",
-				utils.KamailioAgent, i, err.Error()))
+		if err := evapi.Send(string(kamEv)); err != nil {
+			utils.Logger.Err(fmt.Sprintf("<%s> failed sending event to connIdx<%v>: %v",
+				utils.KamailioAgent, i, err))
 			continue
 		}
-		sentDLG++
+		sent++
 	}
-	if sentDLG == 0 {
-		return
+	if sent == 0 {
+		return errors.New("failed sending dialog list to any connection")
 	}
 	tm := time.NewTimer(ka.cfg.GeneralCfg().ReplyTimeout)
-	for i := 0; i < sentDLG; i++ {
+	defer tm.Stop()
+	for range sent {
 		select {
-		case sIDs := <-ka.activeSessionIDs:
+		case sIDs := <-ka.replyCh:
 			*sessionIDs = append(*sessionIDs, sIDs...)
 		case <-tm.C:
 			return errors.New("timeout executing dialog list")
@@ -321,14 +332,14 @@ func (ka *KamailioAgent) V1GetActiveSessionIDs(ctx context.Context, _ string, se
 	if len(*sessionIDs) == 0 {
 		return utils.ErrNoActiveSession
 	}
-	tm.Stop()
-	return
+	return nil
 }
 
 // Reload recreates the connection buffers
 // only used on reload
 func (ka *KamailioAgent) Reload() {
 	ka.conns = make([]*kamevapi.KamEvapi, len(ka.kamCfg.EvapiConns))
+	ka.replyCh = make(chan []*sessions.SessionID, len(ka.kamCfg.EvapiConns))
 }
 
 // V1AlterSession is used to implement the sessions.BiRPClient interface
