@@ -146,9 +146,9 @@ func (ra *RadiusAgent) handleAuth(reqPacket *radigo.Packet) (*radigo.Packet, err
 	varsDataNode := &utils.DataNode{
 		Type: utils.NMMapType,
 		Map: map[string]*utils.DataNode{
-			utils.RemoteHost: utils.NewLeafNode(reqPacket.RemoteAddr().String()),
-			MetaRadReqCode:   utils.NewLeafNode(reqPacket.Code.String()),
-			MetaRadReqType:   utils.NewLeafNode(MetaRadAuth),
+			utils.RemoteAddress: utils.NewLeafNode(reqPacket.RemoteAddr().String()),
+			MetaRadReqCode:      utils.NewLeafNode(reqPacket.Code.String()),
+			MetaRadReqType:      utils.NewLeafNode(MetaRadAuth),
 		},
 	}
 	radDP := newRADataProvider(reqPacket)
@@ -208,9 +208,9 @@ func (ra *RadiusAgent) handleAcct(reqPacket *radigo.Packet) (*radigo.Packet, err
 	varsDataNode := &utils.DataNode{
 		Type: utils.NMMapType,
 		Map: map[string]*utils.DataNode{
-			utils.RemoteHost: utils.NewLeafNode(remoteAddr),
-			MetaRadReqType:   utils.NewLeafNode(MetaRadAccount),
-			MetaRadReqCode:   utils.NewLeafNode(reqPacket.Code.String()),
+			utils.RemoteAddress: utils.NewLeafNode(remoteAddr),
+			MetaRadReqType:      utils.NewLeafNode(MetaRadAccount),
+			MetaRadReqCode:      utils.NewLeafNode(reqPacket.Code.String()),
 		},
 	}
 

@@ -304,8 +304,8 @@ func (sa *SIPAgent) handleMessage(sipMessage sipingo.Message, remoteHost string)
 	reqVars := &utils.DataNode{
 		Type: utils.NMMapType,
 		Map: map[string]*utils.DataNode{
-			utils.RemoteHost: utils.NewLeafNode(remoteHost),
-			method:           utils.NewLeafNode(sipMessage.MethodFrom(requestHeader)),
+			utils.RemoteAddress: utils.NewLeafNode(remoteHost),
+			method:              utils.NewLeafNode(sipMessage.MethodFrom(requestHeader)),
 		},
 	}
 	// build the negative error answer
