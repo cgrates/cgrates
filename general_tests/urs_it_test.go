@@ -4,26 +4,31 @@
 // Copyright ITsysCOM GmbH
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-package cdrs
+package general_tests
 
 import (
 	"context"
 	"fmt"
+	"math/rand"
 	"os"
 	"path"
+	"path/filepath"
 	"sort"
 	"testing"
 	"time"
 
+	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/engine"
+	"github.com/cgrates/cgrates/ers"
 	"github.com/cgrates/cgrates/loaders"
+	"github.com/cgrates/cgrates/sessions"
 	"github.com/cgrates/cgrates/utils"
 )
 
-func TestCDRsIT(t *testing.T) {
+func TestURsIT(t *testing.T) {
 	// unfinished
-	t.Skip("to be redone using new sessions implementation or simply ees with cgrur")
-	tpPath := "/tmp/tps/cdrs/TestCDRsProcessEvent"
+	t.Skip("to be redone when we are able to store URs in dbs other than SQL")
+	tpPath := "/tmp/tps/urs/TestURsProcessEvent"
 	csvFiles := map[string]string{
 
 		// How to disable charging for a specific event?
@@ -128,11 +133,30 @@ cgrates.org,DEFAULT_RATE,,;0,0,0,*free,RT_ALWAYS,,"* * * * *",;0,false,0s,,0.1,1
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	cfg, cfgPath, clean, err := initCfg(ctx, fmt.Sprintf(cfgContent, dbcfg, tpPath))
-	if err != nil {
-		t.Fatalf("parsing configuration file failed: %v", err)
+	if fmt.Sprintf(cfgContent, dbcfg, tpPath) == utils.EmptyString {
+		t.Fatal("content should not be empty")
 	}
-	defer clean()
+	cfgPath := fmt.Sprintf("/tmp/config%d", rand.Int63n(10000))
+	err = os.MkdirAll(cfgPath, 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	removeFunc := func() {
+		os.RemoveAll(cfgPath)
+	}
+	filePath := filepath.Join(cfgPath, "cgrates.json")
+	err = os.WriteFile(filePath, fmt.Appendf(nil, cfgContent, dbcfg, tpPath), 0644)
+	if err != nil {
+		removeFunc()
+		t.Fatal(err)
+	}
+	cfg, err := config.NewCGRConfigFromPath(ctx, cfgPath)
+	if err != nil {
+		removeFunc()
+		t.Fatal(err)
+	}
+
+	defer removeFunc()
 
 	// Flush DBs.
 	if err := engine.InitDB(cfg); err != nil {
@@ -270,53 +294,53 @@ cgrates.org,DEFAULT_RATE,,;0,0,0,*free,RT_ALWAYS,,"* * * * *",;0,false,0s,,0.1,1
 	// })
 
 	t.Run("GetURs", func(t *testing.T) {
-		args := &utils.URFilters{
+		args := &ers.V1RunReaderParams{
 			Tenant: "cgrates.org",
 			ID:     "GetURs1",
 		}
 
-		var cdrs []*utils.UR
-		if err := client.Call(context.Background(), utils.AdminSv1GetURs, args,
-			&cdrs); err != nil {
+		var urs []*sessions.V1ProcessEventReply
+		if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents, args,
+			&urs); err != nil {
 			t.Error(err)
 		}
 		if *utils.DBType == utils.MetaRedis {
-			sort.Slice(cdrs, func(i, j int) bool {
-				return cdrs[i].Opts[utils.MetaCost].(string) < cdrs[j].Opts[utils.MetaCost].(string)
+			sort.Slice(urs, func(i, j int) bool {
+				return urs[i].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost].(string) < urs[j].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost].(string)
 			})
-			if cdrs[0].Opts[utils.MetaCost] != "2.0" ||
-				cdrs[0].Opts[utils.MetaOriginID] != "processCDR1" {
+			if urs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost] != "2.0" ||
+				urs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaOriginID] != "processCDR1" {
 				t.Errorf("expected first cdr to have originID %s and cost 2, received %s and %#v",
 					"processCDR1",
-					cdrs[0].Opts[utils.MetaOriginID], cdrs[0].Opts[utils.MetaCost])
+					urs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaOriginID], urs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost])
 			}
-			if cdrs[1].Opts[utils.MetaCost] != "7.0" ||
-				cdrs[1].Opts[utils.MetaOriginID] != "processCDR2" {
+			if urs[1].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost] != "7.0" ||
+				urs[1].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaOriginID] != "processCDR2" {
 				t.Errorf("expected first cdr to have originID %s and cost 7, received %s and %#v",
 					"processCDR1",
-					cdrs[1].Opts[utils.MetaOriginID], cdrs[1].Opts[utils.MetaCost])
+					urs[1].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaOriginID], urs[1].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost])
 			}
 		} else {
-			sort.Slice(cdrs, func(i, j int) bool {
-				return cdrs[i].Opts[utils.MetaCost].(float64) < cdrs[j].Opts[utils.MetaCost].(float64)
+			sort.Slice(urs, func(i, j int) bool {
+				return urs[i].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost].(float64) < urs[j].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost].(float64)
 			})
-			if cdrs[0].Opts[utils.MetaCost] != 2. ||
-				cdrs[0].Opts[utils.MetaOriginID] != "processCDR1" {
+			if urs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost] != 2. ||
+				urs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaOriginID] != "processCDR1" {
 				t.Errorf("expected first cdr to have originID %s and cost %.2f, received %s and %.1f",
 					"processCDR1", 2.,
-					cdrs[0].Opts[utils.MetaOriginID], cdrs[0].Opts[utils.MetaCost])
+					urs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaOriginID], urs[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost])
 			}
-			if cdrs[1].Opts[utils.MetaCost] != 7. ||
-				cdrs[1].Opts[utils.MetaOriginID] != "processCDR2" {
+			if urs[1].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost] != 7. ||
+				urs[1].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaOriginID] != "processCDR2" {
 				t.Errorf("expected first cdr to have originID %s and cost %.2f, received %s and %.1f",
 					"processCDR1", 7.,
-					cdrs[1].Opts[utils.MetaOriginID], cdrs[1].Opts[utils.MetaCost])
+					urs[1].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaOriginID], urs[1].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCost])
 			}
 		}
 	})
 
 	t.Run("RemoveURs", func(t *testing.T) {
-		args := &utils.URFilters{
+		args := &ers.V1RunReaderParams{
 			Tenant: "cgrates.org",
 			ID:     "RemoveURs1",
 		}
@@ -329,16 +353,16 @@ cgrates.org,DEFAULT_RATE,,;0,0,0,*free,RT_ALWAYS,,"* * * * *",;0,false,0s,,0.1,1
 			t.Errorf("expected reply <%v>, received <%v>", utils.OK, reply)
 		}
 
-		args = &utils.URFilters{
-			Tenant:    "cgrates.org",
-			ID:        "GetURs1",
-			FilterIDs: []string{"*string:*opts.*originID:processCDR1", "*string:*opts.*originID:processCDR2"},
+		args = &ers.V1RunReaderParams{
+			Tenant:  "cgrates.org",
+			ID:      "GetURs1",
+			Filters: []string{"*string:*opts.*originID:processCDR1", "*string:*opts.*originID:processCDR2"},
 		}
 
 		experr := "retrieving CDRs failed: NOT_FOUND"
-		var cdrs []*utils.UR
-		if err := client.Call(context.Background(), utils.AdminSv1GetURs, args,
-			&cdrs); err == nil || err.Error() != experr {
+		var urs []*sessions.V1ProcessEventReply
+		if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents, args,
+			&urs); err == nil || err.Error() != experr {
 			t.Errorf("expected err <%v>, received <%v>", experr, err)
 		}
 

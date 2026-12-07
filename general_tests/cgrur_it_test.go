@@ -14,8 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cgrates/cgrates/apis"
 	"github.com/cgrates/cgrates/engine"
+	"github.com/cgrates/cgrates/ers"
+	"github.com/cgrates/cgrates/sessions"
 	"github.com/cgrates/cgrates/utils"
 )
 
@@ -130,45 +131,43 @@ func TestCgrUrEventExporter(t *testing.T) {
 	})
 
 	t.Run("GetUR", func(t *testing.T) {
-		var urs []map[string]*utils.CGREvent
-		if err := client.Call(context.Background(), utils.AdminSv1GetURs,
-			&apis.URFiltersFromReader{Tenant: "cgrates.org", ReaderID: "cgrur"}, &urs); err != nil {
+		var urs []*sessions.V1ProcessEventReply
+		if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+			&ers.V1RunReaderParams{Tenant: "cgrates.org", ReaderID: "cgrur"}, &urs); err != nil {
 			t.Fatalf("retrieving URs failed: %v", err)
 		}
 
 		if len(urs) != 1 {
 			t.Fatalf("expected 1 UR, got %d", len(urs))
 		}
-		expUrs := []map[string]*utils.CGREvent{
-			{
-				utils.MetaPrimary: &utils.CGREvent{
-					Tenant: "cgrates.org",
-					APIOpts: map[string]any{
-						utils.MetaExporterID: "ur_exporter",
-						utils.MetaOriginID:   utils.Sha1("origin1", time.Unix(1383813745, 0).UTC().String()),
-						utils.MetaURID:       utils.Sha1("origin1", time.Unix(1383813745, 0).UTC().String()),
-						utils.MetaRunID:      utils.MetaDefault,
-					},
-					Event: map[string]any{
-						utils.ToR:          utils.MetaVoice,
-						utils.OriginID:     "origin1",
-						utils.OriginHost:   "192.168.1.1",
-						utils.RequestType:  utils.MetaRated,
-						utils.Tenant:       "cgrates.org",
-						utils.Category:     "call",
-						utils.AccountField: "1001",
-						utils.Subject:      "1001",
-						utils.Destination:  "1002",
-						utils.SetupTime:    time.Unix(1383813745, 0).UTC(),
-						utils.AnswerTime:   time.Unix(1383813746, 0).UTC(),
-						utils.Usage:        10 * time.Second,
-						utils.Cost:         1.01,
-					},
+		expUrs := map[string]*utils.CGREvent{
+			utils.MetaPrimary: {
+				Tenant: "cgrates.org",
+				APIOpts: map[string]any{
+					utils.MetaExporterID: "ur_exporter",
+					utils.MetaOriginID:   utils.Sha1("origin1", time.Unix(1383813745, 0).UTC().String()),
+					utils.MetaURID:       utils.Sha1("origin1", time.Unix(1383813745, 0).UTC().String()),
+					utils.MetaRunID:      utils.MetaDefault,
+				},
+				Event: map[string]any{
+					utils.ToR:          utils.MetaVoice,
+					utils.OriginID:     "origin1",
+					utils.OriginHost:   "192.168.1.1",
+					utils.RequestType:  utils.MetaRated,
+					utils.Tenant:       "cgrates.org",
+					utils.Category:     "call",
+					utils.AccountField: "1001",
+					utils.Subject:      "1001",
+					utils.Destination:  "1002",
+					utils.SetupTime:    time.Unix(1383813745, 0).UTC(),
+					utils.AnswerTime:   time.Unix(1383813746, 0).UTC(),
+					utils.Usage:        10 * time.Second,
+					utils.Cost:         1.01,
 				},
 			},
 		}
-		if reflect.DeepEqual(expUrs, urs) {
-			t.Errorf("expected <%v>,\n received <%v>", utils.ToJSON(expUrs), utils.ToJSON(urs))
+		if reflect.DeepEqual(expUrs, urs[0].UsageRecords) {
+			t.Errorf("expected <%v>,\n received <%v>", utils.ToJSON(expUrs), utils.ToJSON(urs[0].UsageRecords))
 		}
 	})
 }

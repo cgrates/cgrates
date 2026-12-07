@@ -17,7 +17,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cgrates/cgrates/apis"
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/engine"
 	"github.com/cgrates/cgrates/ers"
@@ -375,7 +374,7 @@ func TestURRateFromFilesRunReader(t *testing.T) {
 			exp := &utils.CGREvent{
 				Tenant: "cgrates.org",
 				ID:     ev.ID,
-				Event: map[string]interface{}{
+				Event: map[string]any{
 					utils.AccountField:       "1001",
 					utils.AnswerTime:         "2026-10-19T10:00:00Z",
 					"CSVArrivalTime":         "2026-10-20T03:30:00Z", // the last csv read before posting
@@ -394,7 +393,8 @@ func TestURRateFromFilesRunReader(t *testing.T) {
 					utils.Tenant:             utils.CGRateSorg,
 					"chargeableUnits":        "2130",
 				},
-				APIOpts: map[string]interface{}{
+				APIOpts: map[string]any{
+					utils.MetaEventSource:     utils.MetaERs,
 					utils.MetaInterimConsumed: utils.EmptyString,
 					utils.MetaOriginID:        "orgIDHash",
 					utils.PartialOpt:          "false",
@@ -803,9 +803,9 @@ func TestURRateFromFilesProcessReaderEvents(t *testing.T) {
 				t.Errorf("expected no replies populated, received <%v>", ersReplies)
 			}
 			time.Sleep(3 * time.Second)
-			var rows []map[string]*utils.CGREvent
-			if err := client.Call(context.Background(), utils.AdminSv1GetURs,
-				&apis.URFiltersFromReader{
+			var rows []*sessions.V1ProcessEventReply
+			if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+				&ers.V1RunReaderParams{
 					ReaderID: "GetURs",
 				}, &rows); err != nil {
 				t.Fatal(err)
@@ -813,82 +813,91 @@ func TestURRateFromFilesProcessReaderEvents(t *testing.T) {
 			if len(rows) != 1 {
 				t.Fatalf("expected 1 row, received <%v>", rows)
 			}
-			rateID := rows[0][utils.MetaPrimary].APIOpts[utils.MetaRatesCost].(map[string]any)[utils.CostIntervals].([]any)[0].(map[string]any)[utils.Increments].([]any)[0].(map[string]any)[utils.RateID].(string)
-			cgrID := rows[0][utils.MetaPrimary].APIOpts[utils.MetaCGRid]
-			expRows := []map[string]*utils.CGREvent{
-				{
-					utils.MetaPrimary: {
-						Tenant: "cgrates.org",
-						ID:     rows[0][utils.MetaPrimary].ID,
-						Event: map[string]interface{}{
-							utils.AccountField:       "1001",
-							utils.AnswerTime:         "2026-10-19T10:00:00Z",
-							"CSVArrivalTime":         "2026-10-20T03:30:00Z", // the last csv read before posting
-							utils.Category:           utils.DataCfg,
-							"DataVolumeIncomingOrig": "910",
-							"DataVolumeOutgoingOrig": "1220",
-							utils.Destination:        "internet",
-							"Direction":              "*out",
-							"Duration":               "63000",
-							"InputFile":              "*req.InputFile",
-							utils.OriginHost:         "orgHst",
-							utils.OriginID:           "orgIDHash",
-							utils.SetupTime:          "2026-10-19T10:00:00Z",
-							utils.Source:             "csvSrc",
-							utils.Subject:            "1001",
-							utils.Tenant:             utils.CGRateSorg,
-							"chargeableUnits":        "2130",
+			rateID := rows[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaRatesCost].(map[string]any)[utils.CostIntervals].([]any)[0].(map[string]any)[utils.Increments].([]any)[0].(map[string]any)[utils.RateID].(string)
+			cgrID := rows[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCGRid]
+			expRows := map[string]*utils.CGREvent{
+				utils.MetaPrimary: {
+					Tenant: "cgrates.org",
+					ID:     rows[0].UsageRecords[utils.MetaPrimary].ID,
+					Event: map[string]any{
+						utils.AccountField:       "1001",
+						utils.AnswerTime:         "2026-10-19T10:00:00Z",
+						"CSVArrivalTime":         "2026-10-20T03:30:00Z", // the last csv read before posting
+						utils.Category:           utils.DataCfg,
+						"DataVolumeIncomingOrig": "910",
+						"DataVolumeOutgoingOrig": "1220",
+						utils.Destination:        "internet",
+						"Direction":              "*out",
+						"Duration":               "63000",
+						"InputFile":              "*req.InputFile",
+						utils.OriginHost:         "orgHst",
+						utils.OriginID:           "orgIDHash",
+						utils.SetupTime:          "2026-10-19T10:00:00Z",
+						utils.Source:             "csvSrc",
+						utils.Subject:            "1001",
+						utils.Tenant:             utils.CGRateSorg,
+						"chargeableUnits":        "2130",
+					},
+					APIOpts: map[string]any{
+						utils.MetaEventSource:     utils.MetaSessionS,
+						utils.MetaCGRid:           cgrID,
+						utils.MetaRunID:           utils.MetaPrimary,
+						utils.MetaInterimConsumed: utils.EmptyString,
+						utils.MetaOriginID:        "orgIDHash",
+						utils.PartialOpt:          "false",
+						utils.MetaRates:           "false",
+						utils.MetaAccountsCost: map[string]any{
+							utils.Abstracts:   nil,
+							utils.Accounting:  map[string]any{},
+							utils.AccountsStr: map[string]any{},
+							utils.Charges:     nil,
+							utils.Concretes:   nil,
+							utils.Rating:      map[string]any{},
+							utils.Rates:       map[string]any{},
+							utils.UnitFactors: map[string]any{},
 						},
-						APIOpts: map[string]interface{}{
-							utils.MetaCGRid:           cgrID,
-							utils.MetaRunID:           utils.MetaPrimary,
-							utils.MetaInterimConsumed: utils.EmptyString,
-							utils.MetaOriginID:        "orgIDHash",
-							utils.PartialOpt:          "false",
-							utils.MetaRates:           "false",
-							utils.MetaRatesCost: map[string]any{
-								utils.Altered: nil,
-								utils.Cost:    0.05,
-								utils.CostIntervals: []any{
-									map[string]any{
-										utils.CompressFactor: 1.0,
-										utils.Increments: []any{
-											map[string]any{
-												utils.CompressFactor:    60.0,
-												utils.RateID:            rateID,
-												utils.RateIntervalIndex: 0.0,
-												utils.Usage:             60000000000.0,
-											},
+						utils.MetaRatesCost: map[string]any{
+							utils.Altered: nil,
+							utils.Cost:    0.05,
+							utils.CostIntervals: []any{
+								map[string]any{
+									utils.CompressFactor: 1.0,
+									utils.Increments: []any{
+										map[string]any{
+											utils.CompressFactor:    60.0,
+											utils.RateID:            rateID,
+											utils.RateIntervalIndex: 0.0,
+											utils.Usage:             60000000000.0,
 										},
 									},
 								},
-								utils.ID:              "RP_2",
-								utils.MaxCost:         0.0,
-								utils.MaxCostStrategy: "",
-								utils.MinCost:         0.0,
-								utils.Rates: map[string]any{
-									rateID: map[string]any{
-										utils.FixedFee:      0.0,
-										utils.Increment:     1000000000.0,
-										utils.IntervalStart: 0.0,
-										utils.RecurrentFee:  0.05,
-										utils.Unit:          60000000000.0,
-									},
+							},
+							utils.ID:              "RP_2",
+							utils.MaxCost:         0.0,
+							utils.MaxCostStrategy: "",
+							utils.MinCost:         0.0,
+							utils.Rates: map[string]any{
+								rateID: map[string]any{
+									utils.FixedFee:      0.0,
+									utils.Increment:     1000000000.0,
+									utils.IntervalStart: 0.0,
+									utils.RecurrentFee:  0.05,
+									utils.Unit:          60000000000.0,
 								},
 							},
-							utils.MetaEEs:        "true",
-							utils.MetaExporterID: "ur_exporter",
-							utils.MetaSession:    "true",
-							utils.MetaTerminate:  "true",
-							utils.MetaUR:         true,
-							utils.MetaTotalUsage: "2130",
-							utils.MetaURID:       "orgIDHash",
 						},
+						utils.MetaEEs:        "true",
+						utils.MetaExporterID: "ur_exporter",
+						utils.MetaSession:    "true",
+						utils.MetaTerminate:  "true",
+						utils.MetaUR:         true,
+						utils.MetaTotalUsage: "2130",
+						utils.MetaURID:       "orgIDHash",
 					},
 				},
 			}
-			if !reflect.DeepEqual(expRows, rows) {
-				t.Errorf("expected \n<%v>\nreceived\n<%v>", utils.ToJSON(expRows), utils.ToJSON(rows))
+			if !reflect.DeepEqual(expRows, rows[0].UsageRecords) {
+				t.Errorf("expected \n<%v>\nreceived\n<%v>", utils.ToJSON(expRows), utils.ToJSON(rows[0].UsageRecords))
 			}
 		})
 	}
@@ -1250,9 +1259,9 @@ func TestURRateFromFilesProcessReaderEventsUnusualCases(t *testing.T) {
 				t.Errorf("expected no replies populated, received <%v>", ersReplies)
 			}
 			time.Sleep(3 * time.Second)
-			var rows []map[string]*utils.CGREvent
-			if err := client.Call(context.Background(), utils.AdminSv1GetURs,
-				&apis.URFiltersFromReader{
+			var rows []*sessions.V1ProcessEventReply
+			if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+				&ers.V1RunReaderParams{
 					ReaderID: "GetURs",
 				}, &rows); err != nil {
 				t.Fatal(err)
@@ -1377,46 +1386,46 @@ func Test13CasesURRateFromCSV(t *testing.T) {
 	}
 	expectedRows := []string{
 		// case 1, idx 0 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"5909504","cellId":"360653210419331101","chargeableUnits":5908900,"chargingId":"1001","dataVolumeIncoming":"5543936","dataVolumeIncomingOrig":5543500,"dataVolumeOutgoing":"365568","dataVolumeOutgoingOrig":365400,"duration":4500,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file1.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:15:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"5909504","cellId":"360653210419331101","chargeableUnits":5908900,"chargingId":"1001","dataVolumeIncoming":"5543936","dataVolumeIncomingOrig":5543500,"dataVolumeOutgoing":"365568","dataVolumeOutgoingOrig":365400,"duration":4500,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file1.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:15:00Z","NonUpdate":"true"}}}]`,
 
 		// case 2, idx 1 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1024","cellId":"360653210419331101","chargeableUnits":600,"chargingId":"1001","dataVolumeIncoming":"1024","dataVolumeIncomingOrig":300,"dataVolumeOutgoing":"1024","dataVolumeOutgoingOrig":300,"duration":1200,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file2.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T13:20:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1024","cellId":"360653210419331101","chargeableUnits":600,"chargingId":"1001","dataVolumeIncoming":"1024","dataVolumeIncomingOrig":300,"dataVolumeOutgoing":"1024","dataVolumeOutgoingOrig":300,"duration":1200,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file2.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T13:20:00Z","NonUpdate":"true"}}}]`,
 
 		// case 3, idx 2 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T10:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T10:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1552384","cellId":"360653210419331101","chargeableUnits":"1552000","chargingId":"1001","dataVolumeIncoming":"1439744","dataVolumeIncomingOrig":"1439000","dataVolumeOutgoing":"113664","dataVolumeOutgoingOrig":"113000","duration":"86400","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file3.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T03:30:00Z"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T10:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T10:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1552384","cellId":"360653210419331101","chargeableUnits":"1552000","chargingId":"1001","dataVolumeIncoming":"1439744","dataVolumeIncomingOrig":"1439000","dataVolumeOutgoing":"113664","dataVolumeOutgoingOrig":"113000","duration":"86400","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file3.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T03:30:00Z"}}}]`,
 
 		// case 4, idx 3 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1861632","cellId":"360653210419331101","chargeableUnits":1861000,"chargingId":"1001","dataVolumeIncoming":"1710080","dataVolumeIncomingOrig":1710000,"dataVolumeOutgoing":"151552","dataVolumeOutgoingOrig":151000,"duration":7200,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file4.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T15:00:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1861632","cellId":"360653210419331101","chargeableUnits":1861000,"chargingId":"1001","dataVolumeIncoming":"1710080","dataVolumeIncomingOrig":1710000,"dataVolumeOutgoing":"151552","dataVolumeOutgoingOrig":151000,"duration":7200,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file4.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T15:00:00Z","NonUpdate":"true"}}}]`,
 
 		// case 5, idx 4 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T18:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T18:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1083392","cellId":"360653210419331101","chargeableUnits":"1083000","chargingId":"1001","dataVolumeIncoming":"1002496","dataVolumeIncomingOrig":"1002000","dataVolumeOutgoing":"81920","dataVolumeOutgoingOrig":"81000","duration":"7200","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file5.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T20:00:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T18:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T18:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1083392","cellId":"360653210419331101","chargeableUnits":"1083000","chargingId":"1001","dataVolumeIncoming":"1002496","dataVolumeIncomingOrig":"1002000","dataVolumeOutgoing":"81920","dataVolumeOutgoingOrig":"81000","duration":"7200","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file5.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T20:00:00Z","NonUpdate":"true"}}}]`,
 
 		// case 6, idx 5 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T23:30:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T23:30:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"3305472","cellId":"360653210419331101","chargeableUnits":"3305000","chargingId":"1001","dataVolumeIncoming":"3004416","dataVolumeIncomingOrig":"3004000","dataVolumeOutgoing":"301056","dataVolumeOutgoingOrig":"301000","duration":"15300","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file6.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T03:45:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-20T04:10:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-20T04:10:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"3858432","cellId":"360653210419331101","chargeableUnits":3857700,"chargingId":"1001","dataVolumeIncoming":"3507200","dataVolumeIncomingOrig":3507000,"dataVolumeOutgoing":"351232","dataVolumeOutgoingOrig":350700,"duration":31800,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file6.csv:4","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"f903819ba37a2d34891503559a2c899a6b9296eb","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T13:00:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T23:30:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T23:30:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"3305472","cellId":"360653210419331101","chargeableUnits":"3305000","chargingId":"1001","dataVolumeIncoming":"3004416","dataVolumeIncomingOrig":"3004000","dataVolumeOutgoing":"301056","dataVolumeOutgoingOrig":"301000","duration":"15300","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file6.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T03:45:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-20T04:10:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-20T04:10:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"3858432","cellId":"360653210419331101","chargeableUnits":3857700,"chargingId":"1001","dataVolumeIncoming":"3507200","dataVolumeIncomingOrig":3507000,"dataVolumeOutgoing":"351232","dataVolumeOutgoingOrig":350700,"duration":31800,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file6.csv:4","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"f903819ba37a2d34891503559a2c899a6b9296eb","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T13:00:00Z","NonUpdate":"true"}}}]`,
 
 		// case 7, idx 6 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T22:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T22:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1195008","cellId":"360653210419331101","chargeableUnits":"1194000","chargingId":"1001","dataVolumeIncoming":"1103872","dataVolumeIncomingOrig":"1103000","dataVolumeOutgoing":"91136","dataVolumeOutgoingOrig":"91000","duration":"18000","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file7.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T03:00:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-20T10:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-20T10:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"4188160","cellId":"360653210419331101","chargeableUnits":"4188000","chargingId":"1001","dataVolumeIncoming":"3900416","dataVolumeIncomingOrig":"3900000","dataVolumeOutgoing":"288768","dataVolumeOutgoingOrig":"288000","duration":"86400","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file7.csv:3","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"f903819ba37a2d34891503559a2c899a6b9296eb","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T22:00:00Z"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-21T05:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261021_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-21T05:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1604608","cellId":"360653210419331101","chargeableUnits":1604500,"chargingId":"1001","dataVolumeIncoming":"1506304","dataVolumeIncomingOrig":1506000,"dataVolumeOutgoing":"99328","dataVolumeOutgoingOrig":98500,"duration":25200,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file7.csv:6","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"36b8e1aee637a1b8cd1b5a9f32c2499f1c23132e","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261021_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261021_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-21T12:00:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T22:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T22:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1195008","cellId":"360653210419331101","chargeableUnits":"1194000","chargingId":"1001","dataVolumeIncoming":"1103872","dataVolumeIncomingOrig":"1103000","dataVolumeOutgoing":"91136","dataVolumeOutgoingOrig":"91000","duration":"18000","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file7.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T03:00:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-20T10:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-20T10:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"4188160","cellId":"360653210419331101","chargeableUnits":"4188000","chargingId":"1001","dataVolumeIncoming":"3900416","dataVolumeIncomingOrig":"3900000","dataVolumeOutgoing":"288768","dataVolumeOutgoingOrig":"288000","duration":"86400","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file7.csv:3","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"f903819ba37a2d34891503559a2c899a6b9296eb","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261020_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T22:00:00Z"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-21T05:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261021_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-21T05:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1604608","cellId":"360653210419331101","chargeableUnits":1604500,"chargingId":"1001","dataVolumeIncoming":"1506304","dataVolumeIncomingOrig":1506000,"dataVolumeOutgoing":"99328","dataVolumeOutgoingOrig":98500,"duration":25200,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file7.csv:6","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"36b8e1aee637a1b8cd1b5a9f32c2499f1c23132e","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261021_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261021_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-21T12:00:00Z","NonUpdate":"true"}}}]`,
 
 		// case 8, idx 7 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"2718720","cellId":"360653210419331101","chargeableUnits":2718000,"chargingId":"1001","dataVolumeIncoming":"2515968","dataVolumeIncomingOrig":2515000,"dataVolumeOutgoing":"203776","dataVolumeOutgoingOrig":203000,"duration":3600,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file8.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:05Z","Category":"data","Destination":"ims","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1002_276011234567890_20261019_8700000000C0A80A2F_NewYork_5","SetupTime":"2026-10-19T13:00:05Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"82944","cellId":"360653210419331101","chargeableUnits":82100,"chargingId":"1002","dataVolumeIncoming":"43008","dataVolumeIncomingOrig":42100,"dataVolumeOutgoing":"40960","dataVolumeOutgoingOrig":40000,"duration":3895,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file8.csv:2","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"5","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"077a78c502924f6341c812df6313f192aa87caad","*ees":"false","*exporterID":"ur_exporter","*originID":"1002_276011234567890_20261019_8700000000C0A80A2F_NewYork_5","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1002_276011234567890_20261019_8700000000C0A80A2F_NewYork_5","CSVArrivalTime":"2026-10-19T14:05:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"2718720","cellId":"360653210419331101","chargeableUnits":2718000,"chargingId":"1001","dataVolumeIncoming":"2515968","dataVolumeIncomingOrig":2515000,"dataVolumeOutgoing":"203776","dataVolumeOutgoingOrig":203000,"duration":3600,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file8.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:05Z","Category":"data","Destination":"ims","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1002_276011234567890_20261019_8700000000C0A80A2F_NewYork_5","SetupTime":"2026-10-19T13:00:05Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"82944","cellId":"360653210419331101","chargeableUnits":82100,"chargingId":"1002","dataVolumeIncoming":"43008","dataVolumeIncomingOrig":42100,"dataVolumeOutgoing":"40960","dataVolumeOutgoingOrig":40000,"duration":3895,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file8.csv:2","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"5","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"077a78c502924f6341c812df6313f192aa87caad","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1002_276011234567890_20261019_8700000000C0A80A2F_NewYork_5","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1002_276011234567890_20261019_8700000000C0A80A2F_NewYork_5","CSVArrivalTime":"2026-10-19T14:05:00Z","NonUpdate":"true"}}}]`,
 
 		// case 9, idx 8 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"777_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"111616","cellId":"360653210419331101","chargeableUnits":111100,"chargingId":"777","dataVolumeIncoming":"101376","dataVolumeIncomingOrig":101000,"dataVolumeOutgoing":"10240","dataVolumeOutgoingOrig":10100,"duration":3600,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file9.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"720cabaa2dbf5716cd154e14a7c5e7cae475482e","*ees":"false","*exporterID":"ur_exporter","*originID":"777_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"777_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"777_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567891","Tenant":"PARTNER_276011","Usage":"222208","cellId":"360653210419331101","chargeableUnits":222200,"chargingId":"777","dataVolumeIncoming":"202752","dataVolumeIncomingOrig":202000,"dataVolumeOutgoing":"20480","dataVolumeOutgoingOrig":20200,"duration":3600,"imei":"3512057400000202","imsi":"276011234567891","inputFile":"file9.csv:2","mSTimeZone":"","msisdn":"15550000002","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.2|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"cec65f9a34d6c4072d407c0402fe8e1896bbe4df","*ees":"false","*exporterID":"ur_exporter","*originID":"777_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"777_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:05:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"777_276011234567890_20261019_8700000000C0A80A3F_NewYork_9","SetupTime":"2026-10-19T13:05:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"333824","cellId":"360653210419331101","chargeableUnits":333300,"chargingId":"777","dataVolumeIncoming":"303104","dataVolumeIncomingOrig":303000,"dataVolumeOutgoing":"30720","dataVolumeOutgoingOrig":30300,"duration":3600,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file9.csv:3","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A3F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"ccc8d3ae2d082f66927483ce7326adb836f41573","*ees":"false","*exporterID":"ur_exporter","*originID":"777_276011234567890_20261019_8700000000C0A80A3F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"777_276011234567890_20261019_8700000000C0A80A3F_NewYork_9","CSVArrivalTime":"2026-10-19T14:05:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:30:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"0_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:30:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"440320","cellId":"360653210419331101","chargeableUnits":"440000","chargingId":"0","dataVolumeIncoming":"400384","dataVolumeIncomingOrig":"400000","dataVolumeOutgoing":"40960","dataVolumeOutgoingOrig":"40000","duration":"86400","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file9.csv:4","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"094f22404466194387ab48c09c917ee45698c489","*ees":"false","*exporterID":"ur_exporter","*originID":"0_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"0_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T13:30:00Z"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:30:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"0_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:30:00Z","Source":"cgrates-sgw","Subject":"276011234567891","Tenant":"PARTNER_276011","Usage":"550912","cellId":"360653210419331101","chargeableUnits":"550000","chargingId":"0","dataVolumeIncoming":"500736","dataVolumeIncomingOrig":"500000","dataVolumeOutgoing":"50176","dataVolumeOutgoingOrig":"50000","duration":"86400","imei":"3512057400000202","imsi":"276011234567891","inputFile":"file9.csv:5","mSTimeZone":"","msisdn":"15550000002","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.2|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"71408fd5a03f3c185a8c6d0bd41de9df58cc50be","*ees":"false","*exporterID":"ur_exporter","*originID":"0_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"0_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T13:30:00Z"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"777_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"111616","cellId":"360653210419331101","chargeableUnits":111100,"chargingId":"777","dataVolumeIncoming":"101376","dataVolumeIncomingOrig":101000,"dataVolumeOutgoing":"10240","dataVolumeOutgoingOrig":10100,"duration":3600,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file9.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"720cabaa2dbf5716cd154e14a7c5e7cae475482e","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"777_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"777_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"777_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567891","Tenant":"PARTNER_276011","Usage":"222208","cellId":"360653210419331101","chargeableUnits":222200,"chargingId":"777","dataVolumeIncoming":"202752","dataVolumeIncomingOrig":202000,"dataVolumeOutgoing":"20480","dataVolumeOutgoingOrig":20200,"duration":3600,"imei":"3512057400000202","imsi":"276011234567891","inputFile":"file9.csv:2","mSTimeZone":"","msisdn":"15550000002","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.2|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"cec65f9a34d6c4072d407c0402fe8e1896bbe4df","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"777_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"777_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:05:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"777_276011234567890_20261019_8700000000C0A80A3F_NewYork_9","SetupTime":"2026-10-19T13:05:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"333824","cellId":"360653210419331101","chargeableUnits":333300,"chargingId":"777","dataVolumeIncoming":"303104","dataVolumeIncomingOrig":303000,"dataVolumeOutgoing":"30720","dataVolumeOutgoingOrig":30300,"duration":3600,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file9.csv:3","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A3F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"ccc8d3ae2d082f66927483ce7326adb836f41573","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"777_276011234567890_20261019_8700000000C0A80A3F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"777_276011234567890_20261019_8700000000C0A80A3F_NewYork_9","CSVArrivalTime":"2026-10-19T14:05:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:30:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"0_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:30:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"440320","cellId":"360653210419331101","chargeableUnits":"440000","chargingId":"0","dataVolumeIncoming":"400384","dataVolumeIncomingOrig":"400000","dataVolumeOutgoing":"40960","dataVolumeOutgoingOrig":"40000","duration":"86400","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file9.csv:4","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"094f22404466194387ab48c09c917ee45698c489","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"0_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"0_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T13:30:00Z"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:30:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"0_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:30:00Z","Source":"cgrates-sgw","Subject":"276011234567891","Tenant":"PARTNER_276011","Usage":"550912","cellId":"360653210419331101","chargeableUnits":"550000","chargingId":"0","dataVolumeIncoming":"500736","dataVolumeIncomingOrig":"500000","dataVolumeOutgoing":"50176","dataVolumeOutgoingOrig":"50000","duration":"86400","imei":"3512057400000202","imsi":"276011234567891","inputFile":"file9.csv:5","mSTimeZone":"","msisdn":"15550000002","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.2|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"71408fd5a03f3c185a8c6d0bd41de9df58cc50be","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"0_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"0_276011234567891_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T13:30:00Z"}}}]`,
 
 		// case 10, idx 9 (success only because there are no corresponding tac for 1024)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"3249152","cellId":"360653210419331101","chargeableUnits":3248300,"chargingId":"1001","dataVolumeIncoming":"3007488","dataVolumeIncomingOrig":3007000,"dataVolumeOutgoing":"241664","dataVolumeOutgoingOrig":241300,"duration":5400,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file10.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:30:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"3249152","cellId":"360653210419331101","chargeableUnits":3248300,"chargingId":"1001","dataVolumeIncoming":"3007488","dataVolumeIncomingOrig":3007000,"dataVolumeOutgoing":"241664","dataVolumeOutgoingOrig":241300,"duration":5400,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file10.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:30:00Z","NonUpdate":"true"}}}]`,
 
 		// case 11, idx 10 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-20T02:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-20T02:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1085440","cellId":"360653210419331101","chargeableUnits":"1085000","chargingId":"1001","dataVolumeIncoming":"1004544","dataVolumeIncomingOrig":"1004000","dataVolumeOutgoing":"81920","dataVolumeOutgoingOrig":"81000","duration":"5400","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file11.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T03:30:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-20T04:15:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_Chicago_9","SetupTime":"2026-10-20T04:15:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"2163712","cellId":"360653230700012001","chargeableUnits":2163300,"chargingId":"1001","dataVolumeIncoming":"2003968","dataVolumeIncomingOrig":2003000,"dataVolumeOutgoing":"160768","dataVolumeOutgoingOrig":160300,"duration":1800,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file11.csv:3","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"2001"},"APIOpts":{"*cgrID":"7dd71ab560034cb769bdf022b7d448d211eb2145","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_Chicago_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_Chicago_9","CSVArrivalTime":"2026-10-20T04:45:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-20T02:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-20T02:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1085440","cellId":"360653210419331101","chargeableUnits":"1085000","chargingId":"1001","dataVolumeIncoming":"1004544","dataVolumeIncomingOrig":"1004000","dataVolumeOutgoing":"81920","dataVolumeOutgoingOrig":"81000","duration":"5400","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file11.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-20T03:30:00Z","NonUpdate":"true"}}},{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-20T04:15:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_Chicago_9","SetupTime":"2026-10-20T04:15:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"2163712","cellId":"360653230700012001","chargeableUnits":2163300,"chargingId":"1001","dataVolumeIncoming":"2003968","dataVolumeIncomingOrig":2003000,"dataVolumeOutgoing":"160768","dataVolumeOutgoingOrig":160300,"duration":1800,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file11.csv:3","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"2001"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"7dd71ab560034cb769bdf022b7d448d211eb2145","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_Chicago_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_Chicago_9","CSVArrivalTime":"2026-10-20T04:45:00Z","NonUpdate":"true"}}}]`,
 
 		// case 12, idx 11
 		`[]`, // only 1st csv is read, no result yet
 
 		// case 12, idx 12 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1420288","cellId":"360653210419331101","chargeableUnits":"1419500","chargingId":"1001","dataVolumeIncoming":"1308672","dataVolumeIncomingOrig":"1308000","dataVolumeOutgoing":"111616","dataVolumeOutgoingOrig":"111500","duration":"10800","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file13.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"1420288","cellId":"360653210419331101","chargeableUnits":"1419500","chargingId":"1001","dataVolumeIncoming":"1308672","dataVolumeIncomingOrig":"1308000","dataVolumeOutgoing":"111616","dataVolumeOutgoingOrig":"111500","duration":"10800","imei":"3512057400000101","imsi":"276011234567890","inputFile":"file13.csv:1","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}}]`,
 
 		// case 13, idx 13 (success)
-		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"7168","cellId":"360653210419331101","chargeableUnits":7000,"chargingId":"1001","dataVolumeIncoming":"3072","dataVolumeIncomingOrig":3000,"dataVolumeOutgoing":"4096","dataVolumeOutgoingOrig":4000,"duration":3600,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file14.csv:2","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}}]`,
+		`[{"*primary":{"Tenant":"cgrates.org","ID":"da39a3ee5e6b4b0d3255bfef95601890afd80709","Event":{"Account":"PARTNER_276011","AnswerTime":"2026-10-19T13:00:00Z","Category":"data","Destination":"internet","Direction":"*out","OriginHost":"cgrates-sgw","OriginID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","SetupTime":"2026-10-19T13:00:00Z","Source":"cgrates-sgw","Subject":"276011234567890","Tenant":"PARTNER_276011","Usage":"7168","cellId":"360653210419331101","chargeableUnits":7000,"chargingId":"1001","dataVolumeIncoming":"3072","dataVolumeIncomingOrig":3000,"dataVolumeOutgoing":"4096","dataVolumeOutgoingOrig":4000,"duration":3600,"imei":"3512057400000101","imsi":"276011234567890","inputFile":"file14.csv:2","mSTimeZone":"","msisdn":"15550000001","pGWAddress":"8700000000C0A80A2F","pdpAddress":"100.64.0.1|","qci":"9","sGWAddress":"10.1.0.10","tac":"1101"},"APIOpts":{"*accountsCost":{"Abstracts":null,"Accounting":{},"Accounts":{},"Charges":null,"Concretes":null,"Rates":{},"Rating":{},"UnitFactors":{}},"*cgrID":"09047612e75fb9e38c66dd73d6158911f8df3bd3","*ees":"false","*eventSource":"*ers","*exporterID":"ur_exporter","*originID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","*partial":"false","*rates":"false","*runID":"*primary","*session":"true","*terminate":"true","*ur":true,"*urID":"1001_276011234567890_20261019_8700000000C0A80A2F_NewYork_9","CSVArrivalTime":"2026-10-19T14:00:00Z","NonUpdate":"true"}}}]`,
 	}
 
 	ng := engine.TestEngine{
@@ -1807,9 +1816,9 @@ func Test13CasesURRateFromCSV(t *testing.T) {
 			continue
 		}
 		time.Sleep(3 * time.Second) // give time for cacheDumpFields ttl
-		var rows []map[string]*utils.CGREvent
-		if err := client.Call(context.Background(), utils.AdminSv1GetURs,
-			&apis.URFiltersFromReader{
+		var rows []*sessions.V1ProcessEventReply
+		if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+			&ers.V1RunReaderParams{
 				ReaderID: "GetURs",
 			}, &rows); err != nil {
 			t.Fatal(err)
@@ -1817,11 +1826,15 @@ func Test13CasesURRateFromCSV(t *testing.T) {
 
 		// sort for consistancy in testing based on inputFile string
 		sort.Slice(rows, func(i, j int) bool {
-			eventI := rows[i][utils.MetaPrimary]
-			eventJ := rows[j][utils.MetaPrimary]
+			eventI := rows[i].UsageRecords[utils.MetaPrimary]
+			eventJ := rows[j].UsageRecords[utils.MetaPrimary]
 			return eventI.Event["inputFile"].(string) < eventJ.Event["inputFile"].(string)
 		})
-		rcv := utils.ToJSON(rows)
+		urs := []map[string]*utils.CGREvent{}
+		for _, row := range rows {
+			urs = append(urs, row.UsageRecords)
+		}
+		rcv := utils.ToJSON(urs)
 		if expectedRows[i] != rcv {
 			t.Errorf("idx %v expected <%v>, \nreceived <%v>", i, expectedRows[i], rcv)
 			break
@@ -2266,9 +2279,9 @@ func TestURRateFromFilesProcessReaderEventsMultipleFiles(t *testing.T) {
 				t.Errorf("expected no replies populated, received <%v>", ersReplies)
 			}
 			time.Sleep(3 * time.Second)
-			var rows []map[string]*utils.CGREvent
-			if err := client.Call(context.Background(), utils.AdminSv1GetURs,
-				&apis.URFiltersFromReader{
+			var rows []*sessions.V1ProcessEventReply
+			if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+				&ers.V1RunReaderParams{
 					ReaderID: "GetURs",
 				}, &rows); err != nil {
 				t.Fatal(err)
@@ -2276,84 +2289,93 @@ func TestURRateFromFilesProcessReaderEventsMultipleFiles(t *testing.T) {
 			if len(rows) != 1 {
 				t.Fatalf("expected 1 row, received <%v>", rows)
 			}
-			rateID := rows[0][utils.MetaPrimary].APIOpts[utils.MetaRatesCost].(map[string]any)[utils.CostIntervals].([]any)[0].(map[string]any)[utils.Increments].([]any)[0].(map[string]any)[utils.RateID].(string)
-			cgrID := rows[0][utils.MetaPrimary].APIOpts[utils.MetaCGRid]
-			expRows := []map[string]*utils.CGREvent{
-				{
-					utils.MetaPrimary: {
-						Tenant: "cgrates.org",
-						ID:     rows[0][utils.MetaPrimary].ID,
-						Event: map[string]any{
-							utils.AccountField:       "1001",
-							utils.AnswerTime:         "2026-10-19T10:00:00Z",
-							utils.Category:           utils.DataCfg,
-							"DataVolumeIncomingOrig": "910",
-							"DataVolumeOutgoingOrig": "1220",
-							utils.Destination:        "internet",
-							"Direction":              "*out",
-							"Duration":               63000,
-							utils.OriginHost:         "orgHst",
-							utils.OriginID:           "orgIDHash",
-							utils.SetupTime:          "2026-10-19T10:00:00Z",
-							utils.Source:             "csvSrc",
-							utils.Subject:            "1001",
-							utils.Tenant:             utils.CGRateSorg,
-							"ChargeableUnits":        2130,
+			rateID := rows[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaRatesCost].(map[string]any)[utils.CostIntervals].([]any)[0].(map[string]any)[utils.Increments].([]any)[0].(map[string]any)[utils.RateID].(string)
+			cgrID := rows[0].UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaCGRid]
+			expRows := map[string]*utils.CGREvent{
+				utils.MetaPrimary: {
+					Tenant: "cgrates.org",
+					ID:     rows[0].UsageRecords[utils.MetaPrimary].ID,
+					Event: map[string]any{
+						utils.AccountField:       "1001",
+						utils.AnswerTime:         "2026-10-19T10:00:00Z",
+						utils.Category:           utils.DataCfg,
+						"DataVolumeIncomingOrig": "910",
+						"DataVolumeOutgoingOrig": "1220",
+						utils.Destination:        "internet",
+						"Direction":              "*out",
+						"Duration":               63000,
+						utils.OriginHost:         "orgHst",
+						utils.OriginID:           "orgIDHash",
+						utils.SetupTime:          "2026-10-19T10:00:00Z",
+						utils.Source:             "csvSrc",
+						utils.Subject:            "1001",
+						utils.Tenant:             utils.CGRateSorg,
+						"ChargeableUnits":        2130,
+					},
+					APIOpts: map[string]any{
+						utils.MetaEventSource: utils.MetaSessionS,
+						"NonUpdate":           "true",
+						"CSVArrivalTime":      "2026-10-20T03:30:00Z", // the last csv read before posting
+						utils.MetaCGRid:       cgrID,
+						utils.MetaRunID:       utils.MetaPrimary,
+						utils.MetaOriginID:    "orgIDHash",
+						utils.PartialOpt:      "false",
+						utils.MetaRates:       "false",
+						utils.MetaAccountsCost: map[string]any{
+							utils.Abstracts:   nil,
+							utils.Accounting:  map[string]any{},
+							utils.AccountsStr: map[string]any{},
+							utils.Charges:     nil,
+							utils.Concretes:   nil,
+							utils.Rating:      map[string]any{},
+							utils.Rates:       map[string]any{},
+							utils.UnitFactors: map[string]any{},
 						},
-						APIOpts: map[string]any{
-							"NonUpdate":        "true",
-							"CSVArrivalTime":   "2026-10-20T03:30:00Z", // the last csv read before posting
-							utils.MetaCGRid:    cgrID,
-							utils.MetaRunID:    utils.MetaPrimary,
-							utils.MetaOriginID: "orgIDHash",
-							utils.PartialOpt:   "false",
-							utils.MetaRates:    "false",
-							utils.MetaRatesCost: map[string]any{
-								utils.Altered: nil,
-								utils.Cost:    0.05,
-								utils.CostIntervals: []any{
-									map[string]any{
-										utils.CompressFactor: 1.0,
-										utils.Increments: []any{
-											map[string]any{
-												utils.CompressFactor:    60.0,
-												utils.RateID:            rateID,
-												utils.RateIntervalIndex: 0.0,
-												utils.Usage:             60000000000.0,
-											},
+						utils.MetaRatesCost: map[string]any{
+							utils.Altered: nil,
+							utils.Cost:    0.05,
+							utils.CostIntervals: []any{
+								map[string]any{
+									utils.CompressFactor: 1.0,
+									utils.Increments: []any{
+										map[string]any{
+											utils.CompressFactor:    60.0,
+											utils.RateID:            rateID,
+											utils.RateIntervalIndex: 0.0,
+											utils.Usage:             60000000000.0,
 										},
 									},
 								},
-								utils.ID:              "RP_2",
-								utils.MaxCost:         0.0,
-								utils.MaxCostStrategy: "",
-								utils.MinCost:         0.0,
-								utils.Rates: map[string]any{
-									rateID: map[string]any{
-										utils.FixedFee:      0.0,
-										utils.Increment:     1000000000.0,
-										utils.IntervalStart: 0.0,
-										utils.RecurrentFee:  0.05,
-										utils.Unit:          60000000000.0,
-									},
+							},
+							utils.ID:              "RP_2",
+							utils.MaxCost:         0.0,
+							utils.MaxCostStrategy: "",
+							utils.MinCost:         0.0,
+							utils.Rates: map[string]any{
+								rateID: map[string]any{
+									utils.FixedFee:      0.0,
+									utils.Increment:     1000000000.0,
+									utils.IntervalStart: 0.0,
+									utils.RecurrentFee:  0.05,
+									utils.Unit:          60000000000.0,
 								},
 							},
-							utils.MetaEEs:        "true",
-							utils.MetaExporterID: "ur_exporter",
-							utils.MetaSession:    "true",
-							utils.MetaTerminate:  "true",
-							utils.MetaUR:         true,
-							utils.MetaTotalUsage: "2130",
-							utils.MetaURID:       "orgIDHash",
 						},
+						utils.MetaEEs:        "true",
+						utils.MetaExporterID: "ur_exporter",
+						utils.MetaSession:    "true",
+						utils.MetaTerminate:  "true",
+						utils.MetaUR:         true,
+						utils.MetaTotalUsage: "2130",
+						utils.MetaURID:       "orgIDHash",
 					},
 				},
 			}
 			if tc.suffix != utils.JSONSuffix {
-				expRows[0][utils.MetaPrimary].Event["InputFile"] = "file1" + tc.suffix + ":1" // needed because JSON doesnt have *fileLineNumber
+				expRows[utils.MetaPrimary].Event["InputFile"] = "file1" + tc.suffix + ":1" // needed because JSON doesnt have *fileLineNumber
 			}
-			if !reflect.DeepEqual(utils.ToJSON(expRows), utils.ToJSON(rows)) {
-				t.Errorf("expected \n<%v>\nreceived\n<%v>", utils.ToJSON(expRows), utils.ToJSON(rows))
+			if !reflect.DeepEqual(utils.ToJSON(expRows), utils.ToJSON(rows[0].UsageRecords)) {
+				t.Errorf("expected \n<%v>\nreceived\n<%v>", utils.ToJSON(expRows), utils.ToJSON(rows[0].UsageRecords))
 			}
 		})
 	}

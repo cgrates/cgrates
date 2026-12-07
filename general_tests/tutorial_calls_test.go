@@ -23,7 +23,9 @@ import (
 	"github.com/cgrates/birpc/jsonrpc"
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/engine"
+	"github.com/cgrates/cgrates/ers"
 	"github.com/cgrates/cgrates/loaders"
+	"github.com/cgrates/cgrates/sessions"
 	"github.com/cgrates/cgrates/utils"
 )
 
@@ -232,14 +234,14 @@ func testCallCall1001To1002(t *testing.T) {
 }
 
 func testCallGetURs(t *testing.T) {
-	args := &utils.URFilters{
-		Tenant:    "cgrates.org",
-		FilterIDs: []string{"*string:~*req.Account:1001"},
+	args := &ers.V1RunReaderParams{
+		Tenant:  "cgrates.org",
+		Filters: []string{"*string:~*req.Account:1001"},
 	}
-	var urs []*utils.UR
+	var urs []*sessions.V1ProcessEventReply
 	var err error
 	for i := 0; i < 30; i++ {
-		err = tutorialCallsRpc.Call(context.Background(), utils.AdminSv1GetURs, args, &urs)
+		err = tutorialCallsRpc.Call(context.Background(), utils.ErSv1ProcessReaderEvents, args, &urs)
 		if err == nil && len(urs) == 2 {
 			break
 		}
@@ -248,20 +250,20 @@ func testCallGetURs(t *testing.T) {
 	if err != nil || len(urs) != 2 {
 		t.Fatalf("expected 2 URs for account 1001, received %d (err=%v)", len(urs), err)
 	}
-	var dfltUr *utils.UR
+	var dfltUr map[string]*utils.CGREvent
 	for _, ur := range urs {
-		if utils.IfaceAsString(ur.Event[utils.AccountField]) != "1001" {
+		if utils.IfaceAsString(ur.UsageRecords[utils.MetaPrimary].Event[utils.AccountField]) != "1001" {
 			t.Errorf("unexpected UR account: %s", utils.ToJSON(ur))
 		}
-		if utils.MetaDefault == ur.Opts[utils.MetaRunID] {
-			dfltUr = ur
+		if utils.MetaDefault == ur.UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaRunID] {
+			dfltUr = ur.UsageRecords
 			break
 		}
 	}
 	if dfltUr == nil {
 		t.Fatalf("missing *default run UR: %s", utils.ToJSON(urs))
 	}
-	cost, err := utils.IfaceAsFloat64(dfltUr.Opts[utils.MetaCost])
+	cost, err := utils.IfaceAsFloat64(dfltUr[utils.MetaPrimary].APIOpts[utils.MetaCost])
 	if err != nil {
 		t.Fatalf("retrieving *default run cost: %v, UR: %s", err, utils.ToJSON(dfltUr))
 	}
