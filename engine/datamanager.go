@@ -3747,6 +3747,10 @@ func (dm *DataManager) GetItemWithRemote(ctx context.Context, args *utils.ArgsGe
 	if itmcfg, has := dm.cfg.DbCfg().Items[args.CacheID]; !has || !itmcfg.Remote || len(dbcfg.RmtConns) == 0 {
 		return nil, utils.ErrNotFound
 	}
+	if args.APIOpts == nil {
+		args.APIOpts = make(map[string]any)
+	}
+	args.APIOpts[utils.MetaEventSource] = utils.DataManager
 	if err = dm.connMgr.Call(ctx, dbcfg.RmtConns,
 		utils.AdminSv1GetDBItem, args, &itm); err != nil && err.Error() == utils.ErrNotFound.Error() {
 		return nil, utils.ErrNotFound

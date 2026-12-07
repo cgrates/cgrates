@@ -303,9 +303,10 @@ const (
 	CreatedAt = "CreatedAt"
 	UpdatedAt = "UpdatedAt"
 	//ExportLogger
-	Message   = "Message"
-	Severity  = "Severity"
-	Timestamp = "Timestamp"
+	MetaExportLogger = "*exportLogger"
+	Message          = "Message"
+	Severity         = "Severity"
+	Timestamp        = "Timestamp"
 
 	MetaGOB                  = "*gob"
 	MetaJSON                 = "*json"
