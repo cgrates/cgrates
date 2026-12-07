@@ -1438,7 +1438,7 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 		},
 	}
 
-	expS := &Session{
+	expS := &utils.Session{
 		ID:           "63d6015b6fe2ea85029d91e6944f3f2223f7eedb",
 		ClientConnID: "agent",
 		OriginCGREvent: &utils.CGREvent{
@@ -1456,7 +1456,7 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 				utils.MetaEventSource: "*sessions",
 			},
 		},
-		sRuns: map[string]*SRun{
+		SRuns: map[string]*utils.SRun{
 			"CHRG1": {
 				ID: "CHRG1",
 				CGREvent: &utils.CGREvent{
@@ -1468,7 +1468,7 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 						utils.MetaRunID:    "CHRG1",
 					},
 				},
-				nextDebit: utils.NewDecimal(0, 0),
+				Charges: utils.NewEventCharges(),
 			},
 			"CHRG2": {
 				ID: "CHRG2",
@@ -1481,7 +1481,7 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 						utils.MetaRunID:    "CHRG2",
 					},
 				},
-				nextDebit: utils.NewDecimal(0, 0),
+				Charges: utils.NewEventCharges(),
 			},
 		},
 	}
@@ -1494,8 +1494,15 @@ func TestSessionSBiRPCv1ProcessEventSession(t *testing.T) {
 	if !reflect.DeepEqual(utils.ToJSON(sS), utils.ToJSON(expS)) {
 		t.Errorf("Expected %v, \nrecieved %v", utils.ToJSON(expS), utils.ToJSON(sS))
 	}
-	if got := len(sS.sRuns); got != 2 {
-		t.Errorf("Expected 2 sRuns, got %d", got)
+	if got := len(sS.SRuns); got != 2 {
+		t.Errorf("Expected 2 SRuns, got %d", got)
+	}
+	for runID := range expS.SRuns {
+		if run := sS.runStates[runID]; run == nil || run.SRun != sS.SRuns[runID] {
+			t.Errorf("Expected run state for %s to wrap its SRun", runID)
+		} else if !reflect.DeepEqual(run.nextDebit, utils.NewDecimal(0, 0)) {
+			t.Errorf("Expected zero nextDebit for %s, got %v", runID, run.nextDebit)
+		}
 	}
 	args.APIOpts[utils.MetaTerminate] = true
 	if err := sessions.BiRPCv1ProcessEvent(ctx, args, &reply); err != nil {

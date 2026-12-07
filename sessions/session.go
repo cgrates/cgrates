@@ -22,7 +22,7 @@ func (s *SessionID) OptsOriginID() string {
 	return utils.Sha1(s.OriginID, s.OriginHost)
 }
 
-// ExternalSession is used when displaying active sessions via RPC
+// ExternalSession represents one SRun in a GetActiveSessions or GetPassiveSessions reply.
 type ExternalSession struct {
 	ID                 string
 	RunID              string
@@ -37,51 +37,38 @@ type ExternalSession struct {
 	Charges            *utils.EventCharges
 }
 
-// Session is the main structure to describe a call
-type Session struct {
-	ID             string          // Unique identifier per Session, defaults to APIOpts[*cgrID]
-	OriginCGREvent *utils.CGREvent // initial CGREvent received
-	ClientConnID   string          // connection ID towards the client so we can recover from passive
-
-	sRuns map[string]*SRun // new way of indexing SRuns
+// session holds the session data together with its lock and runtime state.
+type session struct {
+	*utils.Session
 
 	lk          sync.RWMutex
-	sTerminator *sTerminator // automatic timeout for the session
+	sTerminator *sTerminator     // automatic timeout for the session
+	runStates   map[string]*sRun // debit and AutoCharge state for SRuns
 }
 
 // Clone is a thread safe method to clone the sessions information
-func (s *Session) Clone() (cln *Session) {
+func (s *session) Clone() (cln *utils.Session) {
 	s.lk.RLock()
-	cln = &Session{
-		ClientConnID: s.ClientConnID,
-	}
-	if s.OriginCGREvent != nil {
-		cln.OriginCGREvent = s.OriginCGREvent.Clone()
-	}
-	if s.sRuns != nil {
-		cln.sRuns = make(map[string]*SRun)
-		for rID, sR := range s.sRuns {
-			cln.sRuns[rID] = sR.Clone()
-		}
-	}
+	cln = s.Session.Clone()
 	s.lk.RUnlock()
 	return
 }
 
-// AsExternalSessions returns the session as a list of ExternalSession using all sRuns (thread safe)
-func (s *Session) AsExternalSessions(tmz, nodeID string) (aSs []*ExternalSession) {
+// AsExternalSessions returns one ExternalSession per SRun (thread safe).
+func (s *session) AsExternalSessions(tmz, nodeID string) (aSs []*ExternalSession) {
 	s.lk.RLock()
-	aSs = make([]*ExternalSession, 0, len(s.sRuns))
-	for runID := range s.sRuns {
+	aSs = make([]*ExternalSession, 0, len(s.SRuns))
+	for runID := range s.SRuns {
 		aSs = append(aSs, s.AsExternalSession(runID, nodeID))
 	}
 	s.lk.RUnlock()
 	return
 }
 
-// AsExternalSession returns SRun as an ExternalSession
-func (s *Session) AsExternalSession(runID, nodeID string) (eS *ExternalSession) {
-	sr := s.sRuns[runID]
+// AsExternalSession returns one SRun as an ExternalSession.
+// It is not thread safe.
+func (s *session) AsExternalSession(runID, nodeID string) (eS *ExternalSession) {
+	sr := s.SRuns[runID]
 	eS = &ExternalSession{
 		ID:      s.ID,
 		RunID:   sr.ID,
@@ -109,18 +96,18 @@ func (s *Session) AsExternalSession(runID, nodeID string) (eS *ExternalSession) 
 	return
 }
 
-// asCGREventsMap returns a map of all sRuns
-// asCGREventsMap is not thread safe
-func (s *Session) asCGREventsMap() (cgrEvs map[string]*utils.CGREvent) {
-	cgrEvs = make(map[string]*utils.CGREvent, len(s.sRuns)) // so we can gather all cdr info while under lock
-	for runID, sr := range s.sRuns {
+// asCGREventsMap returns each SRun's CGREvent by run ID.
+// It is not thread safe.
+func (s *session) asCGREventsMap() (cgrEvs map[string]*utils.CGREvent) {
+	cgrEvs = make(map[string]*utils.CGREvent, len(s.SRuns))
+	for runID, sr := range s.SRuns {
 		cgrEvs[runID] = sr.CGREvent
 	}
 	return
 }
 
 // stopSTerminator clears the session terminator
-func (s *Session) stopSTerminator() {
+func (s *session) stopSTerminator() {
 	if s.sTerminator == nil ||
 		s.sTerminator.endChan == nil {
 		return
@@ -130,19 +117,29 @@ func (s *Session) stopSTerminator() {
 }
 
 // setSRun will create/update a single run with the data received within CGREvent
-func (s *Session) setSRun(runID string, cgrEv *utils.CGREvent, alterableFields, indexedFields utils.StringSet,
+func (s *session) setSRun(runID string, cgrEv *utils.CGREvent, alterableFields, indexedFields utils.StringSet,
 	cch map[string]any, interimConsumed, interimUsage, totalUsage *utils.Decimal) (has, reIdx bool, err error) {
-	var sr *SRun
-	if sr, has = s.sRuns[runID]; !has {
-		sr = &SRun{
-			ID:             runID,
-			CGREvent:       cgrEv.Clone(),
-			Charges:        utils.NewEventCharges(),
-			autoChargeStop: make(chan struct{}),
+	var sr *utils.SRun
+	if sr, has = s.SRuns[runID]; !has {
+		sr = &utils.SRun{
+			ID:       runID,
+			CGREvent: cgrEv.Clone(),
+			Charges:  utils.NewEventCharges(),
 		}
-		s.sRuns[runID] = sr
+		s.SRuns[runID] = sr
 	}
-	sr.computeUsages(interimConsumed, interimUsage, totalUsage)
+	run := s.runStates[runID]
+	if run == nil {
+		if s.runStates == nil {
+			s.runStates = make(map[string]*sRun)
+		}
+		run = &sRun{SRun: sr}
+		if !has {
+			run.autoChargeStop = make(chan struct{})
+		}
+		s.runStates[runID] = run
+	}
+	run.computeUsages(interimConsumed, interimUsage, totalUsage)
 	if !has || len(alterableFields) == 0 {
 		return
 	}
@@ -170,16 +167,10 @@ func (s *Session) stopDebitLoops() {
 }
 */
 
-// SRun is one billing run for the Session
-type SRun struct {
-	ID                 string              // Identifier of the SRun, inherited from CGREvent.APIOpts[*runID]
-	CGREvent           *utils.CGREvent     // Event received from ChargerS
-	InterimUsage       *utils.Decimal      // last requested Usage
-	UsageAdjustment    *utils.Decimal      // holds the extra usage either negative (ie. correction from consumed) or positive (ie. from roundingIncrements or correction)
-	TotalUsage         *utils.Decimal      // sum of InterimUsage
-	Charges            *utils.EventCharges // list of charges this session run has performed
-	AutoChargeInterval *time.Duration      // Enable auto-charging
-	NextAutoCharge     *time.Time          // Save here the next auto-charge so we can continue on failover
+// sRun holds the runtime state for an SRun. The embedded pointer is
+// the same one stored in SRuns.
+type sRun struct {
+	*utils.SRun
 
 	autoChargeStop chan struct{} // stop the autoCharge from outside by closing this channel, not nil means it was already started
 
@@ -188,32 +179,8 @@ type SRun struct {
 	lk        sync.RWMutex   // protects the SRun on concurrency
 }
 
-// Clone returns the cloned version of SRun
-func (sr *SRun) Clone() (clsr *SRun) {
-	if sr == nil {
-		return nil
-	}
-	clsr = &SRun{
-		ID:              sr.ID,
-		CGREvent:        sr.CGREvent.Clone(),
-		InterimUsage:    sr.InterimUsage.Clone(),
-		UsageAdjustment: sr.UsageAdjustment.Clone(),
-		TotalUsage:      sr.TotalUsage.Clone(),
-		Charges:         sr.Charges.Clone(),
-	}
-	if sr.AutoChargeInterval != nil {
-		d := *sr.AutoChargeInterval
-		clsr.AutoChargeInterval = &d
-	}
-	if sr.NextAutoCharge != nil {
-		d := *sr.NextAutoCharge
-		clsr.NextAutoCharge = &d
-	}
-	return
-}
-
 // computeUsage will consider all the usage opts and update SRun counters acordingly
-func (sr *SRun) computeUsages(interimConsumed, interimUsage, totalUsage *utils.Decimal) {
+func (sr *sRun) computeUsages(interimConsumed, interimUsage, totalUsage *utils.Decimal) {
 	// utils.Logger.Info(fmt.Sprintf("### IN: interimConsumed: %s, interimUsage: %s, totalUsage: %s, sRun: %s\n", utils.ToIJSON(interimConsumed), utils.ToIJSON(interimUsage), utils.ToIJSON(totalUsage), utils.ToIJSON(sr)))
 	sr.nextDebit = utils.NewDecimal(0, 0)
 	sr.lclDebit = nil // this are always valid for one run only
@@ -255,7 +222,7 @@ func (sr *SRun) computeUsages(interimConsumed, interimUsage, totalUsage *utils.D
 }
 
 // updateSRuns updates the sRuns event with the alterable fields (is not thread safe)
-func (s *Session) updateSRuns(updEv engine.MapEvent, alterableFields utils.StringSet) {
+func (s *session) updateSRuns(updEv engine.MapEvent, alterableFields utils.StringSet) {
 	if alterableFields.Size() == 0 {
 		return
 	}
@@ -263,7 +230,7 @@ func (s *Session) updateSRuns(updEv engine.MapEvent, alterableFields utils.Strin
 		if !alterableFields.Has(k) {
 			continue
 		}
-		for _, sr := range s.sRuns { // Update the *new* approach
+		for _, sr := range s.SRuns { // Update the *new* approach
 			sr.CGREvent.Event[k] = v
 		}
 	}
