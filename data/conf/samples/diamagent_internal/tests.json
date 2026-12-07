@@ -127,9 +127,9 @@
 				{
 					"tag": "GrantedUnits",
 					"path": "*rep.Granted-Service-Unit.CC-Time",
-					"filters": ["*gte:~*cgrep.AccountsUsage[*primary]:0s"],
+					"filters": ["*gte:~*cgrep.AccountsUsage.*primary:0s"],
 					"type": "*variable",
-					"value": "~*cgrep.AccountsUsage[*primary]{*durationSeconds&*round:0}",
+					"value": "~*cgrep.AccountsUsage.*primary{*durationSeconds&*round:0}",
 					"mandatory": true
 				},
 			],

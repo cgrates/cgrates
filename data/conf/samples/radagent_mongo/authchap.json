@@ -30,7 +30,7 @@
         ],
         "replyFields":[
           {"tag": "MaxUsage", "path": "*rep.SIP-AVP", "type": "*composed",
-            "value": "session_max_time#;~*cgrep.AccountsUsage[*primary]{*durationSeconds}", "mandatory": true},
+            "value": "session_max_time#;~*cgrep.AccountsUsage.*primary{*durationSeconds}", "mandatory": true},
         ],
       },
       {
