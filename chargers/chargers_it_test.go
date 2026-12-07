@@ -779,7 +779,7 @@ func testChargersProcessEvent(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 			},
 			CGREvent: &utils.CGREvent{
@@ -791,7 +791,7 @@ func testChargersProcessEvent(t *testing.T) {
 				},
 				APIOpts: map[string]any{
 					utils.MetaChargeID: utils.UUIDSha1Prefix(),
-					"*subsys":          "*chargers",
+					"*eventSource":     "*chargers",
 					utils.MetaRunID:    utils.MetaDefault,
 				},
 			},

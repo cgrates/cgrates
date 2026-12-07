@@ -27,7 +27,6 @@ func (rpS *RouteS) V1GetRoutes(ctx context.Context, args *utils.CGREvent, reply 
 		return err
 	}
 	if len(attrConns) != 0 {
-		args.APIOpts[utils.MetaSubsys] = utils.MetaRoutes
 		var context string
 		if context, err = engine.GetStringOpts(ctx, tnt, args.AsDataProvider(), nil, rpS.fltrS, rpS.cfg.RouteSCfg().Opts.Context,
 			utils.OptsContext); err != nil {

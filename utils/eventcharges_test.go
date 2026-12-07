@@ -305,7 +305,7 @@ func TestEventChargesEquals(t *testing.T) {
 					},
 				},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				Balances: map[string]*Balance{
 					"bal1": {
@@ -380,7 +380,7 @@ func TestEventChargesEquals(t *testing.T) {
 				},
 				FilterIDs: []string{"*ai:~*req.AnswerTime:2020-10-10T10:00:00Z"},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				ThresholdIDs: []string{},
 			},
@@ -482,7 +482,7 @@ func TestEventChargesEquals(t *testing.T) {
 					},
 				},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				Balances: map[string]*Balance{
 					"bal1": {
@@ -557,7 +557,7 @@ func TestEventChargesEquals(t *testing.T) {
 				},
 				FilterIDs: []string{"*ai:~*req.AnswerTime:2020-10-10T10:00:00Z"},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				ThresholdIDs: []string{},
 			},
@@ -693,7 +693,7 @@ func TestEventChargerMerge(t *testing.T) {
 					},
 				},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				Balances: map[string]*Balance{
 					"bal1": {
@@ -768,7 +768,7 @@ func TestEventChargerMerge(t *testing.T) {
 				},
 				FilterIDs: []string{"*ai:~*req.AnswerTime:2020-10-10T10:00:00Z"},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				ThresholdIDs: []string{},
 			},
@@ -830,7 +830,7 @@ func TestEventChargerMerge(t *testing.T) {
 				},
 				FilterIDs: []string{"*ai:~*req.AnswerTime:2020-10-10T10:00:00Z"},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				ThresholdIDs: []string{},
 			},
@@ -973,7 +973,7 @@ func TestEventChargerMerge(t *testing.T) {
 					},
 				},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				Balances: map[string]*Balance{
 					"bal1": {
@@ -1048,7 +1048,7 @@ func TestEventChargerMerge(t *testing.T) {
 				},
 				FilterIDs: []string{"*ai:~*req.AnswerTime:2020-10-10T10:00:00Z"},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				ThresholdIDs: []string{},
 			},
@@ -1062,7 +1062,7 @@ func TestEventChargerMerge(t *testing.T) {
 				},
 				FilterIDs: []string{"*ai:~*req.AnswerTime:2020-10-10T10:00:00Z"},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				ThresholdIDs: []string{},
 			},
@@ -1118,7 +1118,7 @@ func TestEventChargesAppendChargeEntry(t *testing.T) {
 				},
 				FilterIDs: []string{"*ai:~*req.AnswerTime:2020-10-10T10:00:00Z"},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				ThresholdIDs: []string{},
 			},
@@ -1205,7 +1205,7 @@ func TestEventChargesAppendChargeEntryNonEmptyCharges(t *testing.T) {
 				},
 				FilterIDs: []string{"*ai:~*req.AnswerTime:2020-10-10T10:00:00Z"},
 				Opts: map[string]any{
-					MetaSubsys: MetaSessionS,
+					MetaEventSource: MetaSessionS,
 				},
 				ThresholdIDs: []string{},
 			},

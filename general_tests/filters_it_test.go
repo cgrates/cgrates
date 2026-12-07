@@ -1022,7 +1022,7 @@ func testV1FltrChargerSuffix(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 				{
 					MatchedProfileID: "*constant:*req.Subject:intraState",
@@ -1040,7 +1040,7 @@ func testV1FltrChargerSuffix(t *testing.T) {
 				APIOpts: map[string]any{
 					utils.MetaRunID:                "Intra",
 					utils.OptsAttributesProfileIDs: []string{"*constant:*req.Subject:intraState"},
-					utils.MetaSubsys:               utils.MetaChargers,
+					utils.MetaEventSource:          utils.MetaChargers,
 					utils.OptsContext:              "*chargers",
 				},
 			},
@@ -1074,7 +1074,7 @@ func testV1FltrChargerSuffix(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 				{
 					MatchedProfileID: "*constant:*req.Subject:interState",
@@ -1090,7 +1090,7 @@ func testV1FltrChargerSuffix(t *testing.T) {
 					utils.Destination:  "999",
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys:               utils.MetaChargers,
+					utils.MetaEventSource:          utils.MetaChargers,
 					utils.MetaRunID:                "Inter",
 					utils.OptsContext:              "*chargers",
 					utils.OptsAttributesProfileIDs: []string{"*constant:*req.Subject:interState"},

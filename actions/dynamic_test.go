@@ -2611,7 +2611,6 @@ func TestActDynamicFilterExecute(t *testing.T) {
 					}},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys:      "*sessions",
 					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
@@ -2623,7 +2622,7 @@ func TestActDynamicFilterExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;FLTR_ACNT_1001;*string;~*req.Account;1001&1002;*subsys:*sessions",
+						utils.MetaTemplate: "cgrates.org;FLTR_ACNT_1001;*string;~*req.Account;1001&1002;*eventSource:*sessions",
 					},
 				},
 			},
@@ -2913,7 +2912,6 @@ func TestActDynamicRouteExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys:      "*sessions",
 					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
@@ -2925,7 +2923,7 @@ func TestActDynamicRouteExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ROUTE_1001;*string:~*req.Account:1001;*weight&10.0;*blocker&false;*weight;*weight&*cost;RT_1001;*string:~*req.Route:1001;1001&1002;RP_1001;RES_1001;STAT_1001;*route_weight&20.0;*route_blocker&false;param1=value1;*subsys:*sessions",
+						utils.MetaTemplate: "cgrates.org;ROUTE_1001;*string:~*req.Account:1001;*weight&10.0;*blocker&false;*weight;*weight&*cost;RT_1001;*string:~*req.Route:1001;1001&1002;RP_1001;RES_1001;STAT_1001;*route_weight&20.0;*route_blocker&false;param1=value1;*eventSource:*sessions",
 					},
 				},
 			},
@@ -3209,7 +3207,6 @@ func TestActDynamicIPExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys:      "*sessions",
 					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
@@ -3221,7 +3218,7 @@ func TestActDynamicIPExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;IP_1001;*string:~*req.Account:1001;*weight&10.0;60s;true;POOL_1001;*string:~*req.Pool:1001;ipv4;192.168.1.0/24;*ascending;IP allocated;*pool_weight&20.0;*pool_blocker&false;*subsys:*sessions",
+						utils.MetaTemplate: "cgrates.org;IP_1001;*string:~*req.Account:1001;*weight&10.0;60s;true;POOL_1001;*string:~*req.Pool:1001;ipv4;192.168.1.0/24;*ascending;IP allocated;*pool_weight&20.0;*pool_blocker&false;*eventSource:*sessions",
 					},
 				},
 			},
@@ -3518,7 +3515,6 @@ func TestActDynamicRateExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys:      "*sessions",
 					utils.MetaEventSource: utils.MetaActions,
 				},
 			},
@@ -3530,7 +3526,7 @@ func TestActDynamicRateExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;RATE_1001;*string:~*req.Account:1001;*weight&10.0;0.05;1.00;*free;RT_1001;*string:~*req.Destination:+49;* * * * *;fltr1&20.0;false;0;0.10;0.01;1s;1s;*subsys:*sessions",
+						utils.MetaTemplate: "cgrates.org;RATE_1001;*string:~*req.Account:1001;*weight&10.0;0.05;1.00;*free;RT_1001;*string:~*req.Destination:+49;* * * * *;fltr1&20.0;false;0;0.10;0.01;1s;1s;*eventSource:*sessions",
 					},
 				},
 			},
@@ -3972,7 +3968,6 @@ func TestActDynamicActionExecute(t *testing.T) {
 					},
 				},
 				APIOpts: map[string]any{
-					utils.MetaSubsys:      "*sessions",
 					"timeout":             "60s",
 					utils.MetaEventSource: utils.MetaActions,
 				},
@@ -3985,7 +3980,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_1001;*string:~*req.Account:1001;*weight&10.0;*blocker&false;* * * * *;*voice;account1&account2;SUB_ACT_1001;*string:~*req.Destination:+49;30s;*log;level:info&msg:test message;act_weight&20.0;act_blocker&true;DIKTAT_1001;*string:~*req.Type:test;path:*req.Balance&value:100;diktat_weight&30.0;diktat_blocker&false;*subsys:*sessions&timeout:60s",
+						utils.MetaTemplate: "cgrates.org;ACT_1001;*string:~*req.Account:1001;*weight&10.0;*blocker&false;* * * * *;*voice;account1&account2;SUB_ACT_1001;*string:~*req.Destination:+49;30s;*log;level:info&msg:test message;act_weight&20.0;act_blocker&true;DIKTAT_1001;*string:~*req.Type:test;path:*req.Balance&value:100;diktat_weight&30.0;diktat_blocker&false;*eventSource:*sessions&timeout:60s",
 					},
 				},
 			},

@@ -2476,7 +2476,6 @@ const (
 
 	// Others
 	OptsContext              = "*context"
-	MetaSubsys               = "*subsys"
 	SchedulerInit            = "SchedulerInit"
 	MetaProfileIgnoreFilters = "*profileIgnoreFilters"
 	MetaPosterAttempts       = "*posterAttempts"

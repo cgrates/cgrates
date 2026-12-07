@@ -101,7 +101,7 @@ type ChrgSProcessEventReply struct {
 // so we can compare from outside if event changed with AttributeS
 var ChargerSDefaultAlteredFields = []string{utils.MetaOptsRunID,
 	utils.MetaOpts + utils.NestingSep + utils.MetaChargeID,
-	utils.MetaOpts + utils.NestingSep + utils.MetaSubsys}
+	utils.MetaOpts + utils.NestingSep + utils.MetaEventSource}
 
 func (cS *ChargerS) processEvent(ctx context.Context, tnt string, cgrEv *utils.CGREvent) (rply []*ChrgSProcessEventReply, err error) {
 	cPs, err := cS.matchingChargerProfilesForEvent(ctx, tnt, cgrEv)
@@ -114,7 +114,6 @@ func (cS *ChargerS) processEvent(ctx context.Context, tnt string, cgrEv *utils.C
 		clonedEv := cgrEv.Clone()
 		clonedEv.Tenant = tnt
 		clonedEv.APIOpts[utils.MetaRunID] = cP.RunID
-		clonedEv.APIOpts[utils.MetaSubsys] = utils.MetaChargers
 		clonedEv.APIOpts[utils.MetaChargeID] = utils.Sha1(utils.IfaceAsString(clonedEv.APIOpts[utils.MetaOriginID]), cP.RunID)
 		rply[i] = &ChrgSProcessEventReply{
 			ChargerSProfile: cP.ID,

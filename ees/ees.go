@@ -96,7 +96,6 @@ func (eeS *EeS) attrSProcessEvent(ctx context.Context, cgrEv *utils.CGREvent, at
 	if cgrEv.APIOpts == nil {
 		cgrEv.APIOpts = make(map[string]any)
 	}
-	cgrEv.APIOpts[utils.MetaSubsys] = utils.MetaEEs
 	cgrEv.APIOpts[utils.OptsContext] = utils.FirstNonEmpty(
 		attributeSCtx,
 		utils.IfaceAsString(cgrEv.APIOpts[utils.OptsContext]),

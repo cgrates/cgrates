@@ -143,7 +143,7 @@ func testAnalyzerSChargerSv1ProcessEvent(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 			},
 			CGREvent: &utils.CGREvent{
@@ -155,9 +155,9 @@ func testAnalyzerSChargerSv1ProcessEvent(t *testing.T) {
 					"Subject":     "Something_inter",
 				},
 				APIOpts: map[string]any{
-					"*chargeID": "51d52496c3d63ffd60ba91e69aa532d89cc5bd79",
-					"*subsys":   "*chargers",
-					"*runID":    "*default",
+					"*chargeID":    "51d52496c3d63ffd60ba91e69aa532d89cc5bd79",
+					"*eventSource": "*chargers",
+					"*runID":       "*default",
 				},
 			},
 		},
@@ -166,7 +166,7 @@ func testAnalyzerSChargerSv1ProcessEvent(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 				{
 					MatchedProfileID: "*constant:*req.RequestType:*none",
@@ -187,7 +187,7 @@ func testAnalyzerSChargerSv1ProcessEvent(t *testing.T) {
 					"*runID":          "*raw",
 					"*attrProfileIDs": []any{"*constant:*req.RequestType:*none"},
 					"*context":        "*chargers",
-					"*subsys":         "*chargers",
+					"*eventSource":    "*chargers",
 				},
 			},
 		},

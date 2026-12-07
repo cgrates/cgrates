@@ -24,7 +24,7 @@ func TestChargerSetChargerProfiles(t *testing.T) {
 		{
 			Tenant:       "cgrates.org",
 			ID:           "CPP_1",
-			FilterIDs:    []string{"FLTR_CP_1", "FLTR_CP_4", "*string:~*opts.*subsys:*chargers", "*ai:~*req.AnswerTime:2014-07-14T14:25:00Z"},
+			FilterIDs:    []string{"FLTR_CP_1", "FLTR_CP_4", "*string:~*opts.*eventSource:*chargers", "*ai:~*req.AnswerTime:2014-07-14T14:25:00Z"},
 			RunID:        "TestRunID",
 			AttributeIDs: []string{"*none"},
 			Weights: utils.DynamicWeights{
@@ -147,7 +147,7 @@ func TestChargerMatchingChargerProfilesForEvent(t *testing.T) {
 		{
 			Tenant:       "cgrates.org",
 			ID:           "CPP_1",
-			FilterIDs:    []string{"FLTR_CP_1", "FLTR_CP_4", "*string:~*opts.*subsys:*chargers", "*ai:~*req.AnswerTime:2014-07-14T14:25:00Z"},
+			FilterIDs:    []string{"FLTR_CP_1", "FLTR_CP_4", "*string:~*opts.*eventSource:*chargers", "*ai:~*req.AnswerTime:2014-07-14T14:25:00Z"},
 			RunID:        "TestRunID",
 			AttributeIDs: []string{"*none"},
 			Weights: utils.DynamicWeights{
@@ -192,7 +192,7 @@ func TestChargerMatchingChargerProfilesForEvent(t *testing.T) {
 				utils.Weight:     "200.0",
 			},
 			APIOpts: map[string]any{
-				utils.MetaSubsys: utils.MetaChargers,
+				utils.MetaEventSource: utils.MetaChargers,
 			},
 		},
 		{
@@ -321,7 +321,7 @@ func TestChargerProcessEvent(t *testing.T) {
 		{
 			Tenant:       "cgrates.org",
 			ID:           "CPP_1",
-			FilterIDs:    []string{"FLTR_CP_1", "FLTR_CP_4", "*string:~*opts.*subsys:*chargers", "*ai:~*req.AnswerTime:2014-07-14T14:25:00Z"},
+			FilterIDs:    []string{"FLTR_CP_1", "FLTR_CP_4", "*string:~*opts.*eventSource:*chargers", "*ai:~*req.AnswerTime:2014-07-14T14:25:00Z"},
 			RunID:        "TestRunID",
 			AttributeIDs: []string{"*none"},
 			Weights: utils.DynamicWeights{
@@ -366,7 +366,7 @@ func TestChargerProcessEvent(t *testing.T) {
 				utils.Weight:     "200.0",
 			},
 			APIOpts: map[string]any{
-				utils.MetaSubsys: utils.MetaChargers,
+				utils.MetaEventSource: utils.MetaChargers,
 			},
 		},
 		{
@@ -489,7 +489,7 @@ func TestChargerProcessEvent(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 			},
 			CGREvent: chargerEvents[0],
@@ -538,7 +538,7 @@ func TestChargersmatchingChargerProfilesForEventChargerProfileNotFound(t *testin
 			utils.Weight:     "10.0",
 		},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 	}
 
@@ -586,7 +586,7 @@ func TestChargersmatchingChargerProfilesForEventDoesNotPass(t *testing.T) {
 			utils.Weight:     "10.0",
 		},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 	}
 
@@ -638,7 +638,7 @@ func TestChargersmatchingChargerProfilesForEventErrGetChPrf(t *testing.T) {
 			utils.Weight:     "10.0",
 		},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 	}
 
@@ -727,7 +727,7 @@ func TestChargersmatchingChargerProfilesForEventCacheReadErr(t *testing.T) {
 		ID:     "cgrEvID",
 		Event:  map[string]any{},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 	}
 
@@ -780,7 +780,7 @@ func TestChargersmatchingChargerProfilesForEventWeightFromDynamicsErr(t *testing
 		ID:     "cgrEvID",
 		Event:  map[string]any{},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 	}
 
@@ -834,7 +834,7 @@ func TestChargersmatchingChargerProfilesForEventBlockerFromDynamicsErr(t *testin
 		ID:     "cgrEvID",
 		Event:  map[string]any{},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 	}
 
@@ -887,7 +887,7 @@ func TestChargersmatchingChargerProfilesForEventBlockerTrue(t *testing.T) {
 		ID:     "cgrEvID",
 		Event:  map[string]any{},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 	}
 
@@ -958,7 +958,7 @@ func TestChargersmatchingChargerProfilesForEventErrPass(t *testing.T) {
 			utils.Weight:     "10.0",
 		},
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 	}
 
@@ -1053,7 +1053,7 @@ func TestChargersprocessEventCallNilErr(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 				{
 					MatchedProfileID: "attr1",
@@ -1138,7 +1138,7 @@ func TestChargersprocessEventCallErr(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 			},
 			CGREvent: &utils.CGREvent{
@@ -1151,7 +1151,6 @@ func TestChargersprocessEventCallErr(t *testing.T) {
 					utils.OptsAttributesProfileIDs: []string{},
 					utils.OptsContext:              "*chargers",
 					utils.MetaRunID:                "*default",
-					utils.MetaSubsys:               "*chargers",
 					utils.MetaEventSource:          "*chargers",
 				},
 			},
@@ -1365,7 +1364,7 @@ func TestChargersV1ProcessEvent(t *testing.T) {
 							utils.OptsAttributesProfileIDs: []string{},
 							utils.OptsContext:              "*chargers",
 							utils.MetaRunID:                "*default",
-							utils.MetaSubsys:               "*chargers",
+							utils.MetaEventSource:          "*chargers",
 						},
 					},
 				}
@@ -1400,7 +1399,7 @@ func TestChargersV1ProcessEvent(t *testing.T) {
 			AlteredFields: []*utils.FieldsAltered{
 				{
 					MatchedProfileID: utils.MetaDefault,
-					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaSubsys},
+					Fields:           []string{utils.MetaOptsRunID, utils.MetaOpts + utils.NestingSep + utils.MetaChargeID, utils.MetaOpts + utils.NestingSep + utils.MetaEventSource},
 				},
 				{
 					MatchedProfileID: "attr2",
@@ -1417,7 +1416,7 @@ func TestChargersV1ProcessEvent(t *testing.T) {
 					utils.OptsAttributesProfileIDs: []string{},
 					utils.OptsContext:              "*chargers",
 					utils.MetaRunID:                "*default",
-					utils.MetaSubsys:               "*chargers",
+					utils.MetaEventSource:          "*chargers",
 				},
 			},
 		},

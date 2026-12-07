@@ -762,7 +762,7 @@ func TestV1GetCacheStats(t *testing.T) {
 
 	args := &utils.AttrCacheIDsWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 		CacheIDs: []string{"cacheId1"},
 		Tenant:   "cgrates.org",
@@ -793,7 +793,7 @@ func TestCacheSV1Clear(t *testing.T) {
 
 	args := &utils.AttrCacheIDsWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 		CacheIDs: []string{"cacheId1", "cacheId2", "cacheId3", "cacheId4"},
 		Tenant:   "cgrates.org",
@@ -1044,7 +1044,7 @@ func TestCacheSV1PrecacheStatusDefault(t *testing.T) {
 
 	args := &utils.AttrCacheIDsWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 		CacheIDs: []string{},
 		Tenant:   "cgrates.org",
@@ -1054,7 +1054,7 @@ func TestCacheSV1PrecacheStatusDefault(t *testing.T) {
 
 	expArgs := &utils.AttrCacheIDsWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 		CacheIDs: []string{},
 		Tenant:   "cgrates.org",
@@ -1085,7 +1085,7 @@ func TestCacheSV1PrecacheStatusErrUnknownCacheID(t *testing.T) {
 
 	args := &utils.AttrCacheIDsWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 		CacheIDs: []string{"Inproper ID"},
 		Tenant:   "cgrates.org",
@@ -1110,7 +1110,7 @@ func TestCacheSV1PrecacheStatusMetaReady(t *testing.T) {
 
 	args := &utils.AttrCacheIDsWithAPIOpts{
 		APIOpts: map[string]any{
-			utils.MetaSubsys: utils.MetaChargers,
+			utils.MetaEventSource: utils.MetaChargers,
 		},
 		CacheIDs: []string{utils.MetaAccounts},
 		Tenant:   "cgrates.org",
@@ -1315,7 +1315,7 @@ func TestCallCacheNoCaching(t *testing.T) {
 		utils.CacheResources: {},
 	}
 	opts := map[string]any{
-		utils.MetaSubsys: utils.MetaChargers,
+		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
 
@@ -1338,7 +1338,6 @@ func TestCallCacheReloadCacheFirstCallErr(t *testing.T) {
 			utils.CacheSv1ReloadCache: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrReloadCacheWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys:      utils.MetaChargers,
 						utils.MetaEventSource: utils.MetaCaches,
 					},
 					FilterIDs: []string{"cgrates.org:FLTR_ID1", "cgrates.org:FLTR_ID2"},
@@ -1366,7 +1365,6 @@ func TestCallCacheReloadCacheFirstCallErr(t *testing.T) {
 	}
 	cacheIDs := []string{}
 	opts := map[string]any{
-		utils.MetaSubsys:      utils.MetaChargers,
 		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
@@ -1405,7 +1403,6 @@ func TestCallCacheReloadCacheSecondCallErr(t *testing.T) {
 			utils.CacheSv1Clear: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrCacheIDsWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys:      utils.MetaChargers,
 						utils.MetaEventSource: utils.MetaCaches,
 					},
 					CacheIDs: []string{"cacheID"},
@@ -1433,7 +1430,6 @@ func TestCallCacheReloadCacheSecondCallErr(t *testing.T) {
 	}
 	cacheIDs := []string{"cacheID"}
 	opts := map[string]any{
-		utils.MetaSubsys:      utils.MetaChargers,
 		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
@@ -1481,7 +1477,6 @@ func TestCallCacheLoadCache(t *testing.T) {
 			utils.CacheSv1LoadCache: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrReloadCacheWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys:      utils.MetaChargers,
 						utils.MetaEventSource: utils.MetaCaches,
 					},
 					FilterIDs: []string{"cgrates.org:FLTR_ID1", "cgrates.org:FLTR_ID2"},
@@ -1499,7 +1494,6 @@ func TestCallCacheLoadCache(t *testing.T) {
 			utils.CacheSv1Clear: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrCacheIDsWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys:      utils.MetaChargers,
 						utils.MetaEventSource: utils.MetaCaches,
 					},
 					CacheIDs: []string{"cacheID"},
@@ -1527,7 +1521,7 @@ func TestCallCacheLoadCache(t *testing.T) {
 	}
 	cacheIDs := []string{"cacheID"}
 	opts := map[string]any{
-		utils.MetaSubsys: utils.MetaChargers,
+		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
 
@@ -1549,7 +1543,6 @@ func TestCallCacheRemoveItems(t *testing.T) {
 			utils.CacheSv1RemoveItems: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrReloadCacheWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys:      utils.MetaChargers,
 						utils.MetaEventSource: utils.MetaCaches,
 					},
 					FilterIDs: []string{"cgrates.org:FLTR_ID1", "cgrates.org:FLTR_ID2"},
@@ -1567,7 +1560,6 @@ func TestCallCacheRemoveItems(t *testing.T) {
 			utils.CacheSv1Clear: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrCacheIDsWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys:      utils.MetaChargers,
 						utils.MetaEventSource: utils.MetaCaches,
 					},
 					CacheIDs: []string{"cacheID"},
@@ -1595,7 +1587,7 @@ func TestCallCacheRemoveItems(t *testing.T) {
 	}
 	cacheIDs := []string{"cacheID"}
 	opts := map[string]any{
-		utils.MetaSubsys: utils.MetaChargers,
+		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
 
@@ -1617,7 +1609,6 @@ func TestCallCacheClear(t *testing.T) {
 			utils.CacheSv1Clear: func(_ context.Context, args, reply any) error {
 				expArgs := &utils.AttrCacheIDsWithAPIOpts{
 					APIOpts: map[string]any{
-						utils.MetaSubsys:      utils.MetaChargers,
 						utils.MetaEventSource: utils.MetaCaches,
 					},
 					Tenant: "cgrates.org",
@@ -1644,7 +1635,6 @@ func TestCallCacheClear(t *testing.T) {
 	}
 	cacheIDs := []string{}
 	opts := map[string]any{
-		utils.MetaSubsys:      utils.MetaChargers,
 		utils.MetaEventSource: utils.MetaChargers,
 	}
 	ctx := context.Background()
