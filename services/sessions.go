@@ -64,7 +64,7 @@ func (smg *SessionService) Start(shutdown *utils.SyncedChan, registry *servmanag
 	smg.stopChan = make(chan struct{})
 	go smg.sm.ListenAndServe(smg.stopChan)
 	// Register BiRpc handlers
-	if smg.cfg.SessionSCfg().ListenBiJSON != utils.EmptyString {
+	if smg.cfg.SessionSCfg().ListenBiJSON != utils.EmptyString || smg.cfg.SessionSCfg().ListenBiGob != utils.EmptyString {
 		smg.bircpEnabled = true
 		cl.BiRPCRegisterName(srv.Name, srv)
 		// run this in it's own goroutine
