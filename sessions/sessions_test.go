@@ -2864,7 +2864,7 @@ func TestSessionSForceSTerminate(t *testing.T) {
 		t.Error(err)
 	}
 
-	if err := sessions.forceSTerminate(ctx, s, 0, nil, nil); err != nil {
+	if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil, nil); err != nil {
 		t.Error(err)
 	}
 	if activeS := sessions.getSessions(s.ID, false); len(activeS) != 0 {
@@ -2911,7 +2911,7 @@ func TestSessionSForceSTerminate2(t *testing.T) {
 	}
 
 	sessions.registerSession(s, false)
-	if err := sessions.forceSTerminate(ctx, s, 5*time.Second, nil, nil); err != nil {
+	if err := sessions.forceSTerminate(ctx, s, 5*time.Second, nil, nil, nil, nil); err != nil {
 		t.Error(err)
 	}
 
@@ -2971,7 +2971,7 @@ func TestSessionSForceSTerminateErrors(t *testing.T) {
 		sessions.registerSession(s, false)
 		expErr := "NOT_CONNECTED: EEs"
 		s.sRuns["run1"].CGREvent.APIOpts = nil
-		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil); err == nil || err.Error() != expErr {
+		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil, nil); err == nil || err.Error() != expErr {
 			t.Errorf("Expected error %v, \nrecieved %v", expErr, err)
 		}
 	})
@@ -2987,7 +2987,7 @@ func TestSessionSForceSTerminateErrors(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
-		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil); err != nil {
+		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil, nil); err != nil {
 			t.Error(err)
 		}
 		contain := "CGRateS <> [WARNING] <SessionS> error: NOT_CONNECTED: EEs"
@@ -3007,7 +3007,7 @@ func TestSessionSForceSTerminateErrors(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
-		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil); err != nil {
+		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil, nil); err != nil {
 			t.Error(err)
 		}
 		contain := "CGRateS <> [WARNING] <SessionS> error: NOT_CONNECTED: EEs"
@@ -3038,7 +3038,7 @@ func TestSessionSForceSTerminateErrors(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
-		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil); err != nil {
+		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil, nil); err != nil {
 			t.Error(err)
 		}
 		contain := "CGRateS <> [WARNING] <SessionS> error: NOT_CONNECTED: EEs"
@@ -3052,7 +3052,7 @@ func TestSessionSForceSTerminateErrors(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
-		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil); err != nil {
+		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil, nil); err != nil {
 			t.Error(err)
 		}
 		contain := "CGRateS <> [WARNING] <SessionS> error: NOT_CONNECTED: EEs"
@@ -3079,7 +3079,7 @@ func TestSessionSForceSTerminateErrors(t *testing.T) {
 		if err != nil {
 			t.Error(err)
 		}
-		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil); err != nil {
+		if err := sessions.forceSTerminate(ctx, s, 0, nil, nil, nil, nil); err != nil {
 			t.Error(err)
 		}
 		contain := `CGRateS <> [WARNING] <SessionS> error: strconv.ParseBool: parsing "trueee": `

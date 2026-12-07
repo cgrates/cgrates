@@ -5,7 +5,6 @@ package sessions
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"math/rand"
 	"runtime"
@@ -18,11 +17,6 @@ import (
 	"github.com/cgrates/cgrates/engine"
 
 	"github.com/cgrates/cgrates/utils"
-)
-
-var (
-	// ErrForcedDisconnect is used to specify the reason why the session was disconnected
-	ErrForcedDisconnect = errors.New("FORCED_DISCONNECT")
 )
 
 // NewSessionS constructs  a new SessionS instance
@@ -290,7 +284,9 @@ func (sS *SessionS) setSTerminator(ctx context.Context, s *Session, opts engine.
 				lastUsage = *s.sTerminator.ttlLastUsage
 			}
 			sS.forceSTerminate(ctx, s, lastUsage, s.sTerminator.ttlUsage,
-				s.sTerminator.ttlLastUsed)
+				s.sTerminator.ttlLastUsed, nil, map[string]any{
+					utils.DisconnectCause: utils.SessionTimeout,
+				})
 			s.lk.Unlock()
 		case <-endChan:
 			timer.Stop()
@@ -301,7 +297,8 @@ func (sS *SessionS) setSTerminator(ctx context.Context, s *Session, opts engine.
 
 // forceSTerminate is called when a session times-out or it is forced from CGRateS side
 // not thread safe
-func (sS *SessionS) forceSTerminate(ctx context.Context, s *Session, extraUsage time.Duration, tUsage, lastUsed *time.Duration) (err error) {
+func (sS *SessionS) forceSTerminate(ctx context.Context, s *Session, extraUsage time.Duration, tUsage, lastUsed *time.Duration,
+	apiOpts, event map[string]any) (err error) {
 	if extraUsage != 0 {
 		// for i := range s.SRuns {
 		// 	if _, err = sS.debitSession(ctx, s, i, extraUsage, lastUsed); err != nil {
@@ -387,15 +384,24 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *Session, extraUsage 
 	}
 	if clnt := sS.biJClnt(s.ClientConnID); clnt != nil {
 		go func() {
+			// Merge parameter event with the session event. Losing the start event's OriginID
+			// could create unwanted behaviour.
+			if event == nil {
+				event = make(map[string]any)
+			}
+			for key, val := range s.OriginCGREvent.Event {
+				if _, has := event[key]; !has {
+					event[key] = val
+				}
+			}
+			disconnectArgs := utils.CGREvent{
+				ID:      utils.GenUUID(),
+				APIOpts: apiOpts,
+				Event:   event,
+			}
 			var rply string
-			if err := clnt.conn.Call(ctx,
-				utils.AgentV1DisconnectSession,
-				utils.CGREvent{
-					ID: utils.GenUUID(),
-					// EventStart: s.OriginCGREvent.Event,
-					// Reason:     ErrForcedDisconnect.Error(),
-				},
-				&rply); err != nil && err != utils.ErrNotImplemented {
+			if err := clnt.conn.Call(ctx, utils.AgentV1DisconnectSession,
+				disconnectArgs, &rply); err != nil && err != utils.ErrNotImplemented {
 				utils.Logger.Warning(
 					fmt.Sprintf("<%s> err: %s remotely disconnect session with id: %s",
 						utils.SessionS, err.Error(), s.ID))
@@ -453,7 +459,8 @@ func (sS *SessionS) debitLoopSession(s *Session, sRunIdx int,
 						fmt.Sprintf("<%s> could not disconnect session: %s, error: %s",
 							utils.SessionS, s.originID(), err.Error()))
 				}
-				if err = sS.forceSTerminate(context.TODO(), s, 0, nil, nil); err != nil {
+				if err = sS.forceSTerminate(context.TODO(), s, 0, nil, nil, nil,
+					map[string]any{utils.DisconnectCause: utils.ForcedDisconnect}); err != nil {
 					utils.Logger.Warning(fmt.Sprintf("<%s> failed force-terminating session: <%s>, err: <%s>", utils.SessionS, s.originID(), err))
 				}
 				s.Unlock()
@@ -494,7 +501,8 @@ func (sS *SessionS) debitLoopSession(s *Session, sRunIdx int,
 					utils.Logger.Warning(
 						fmt.Sprintf("<%s> could not disconnect session: <%s>, error: <%s>",
 							utils.SessionS, s.originID(), err.Error()))
-					if err = sS.forceSTerminate(context.TODO(), s, 0, nil, nil); err != nil {
+					if err = sS.forceSTerminate(context.TODO(), s, 0, nil, nil, nil,
+						map[string]any{utils.DisconnectCause: utils.ForcedDisconnect}); err != nil {
 						utils.Logger.Warning(fmt.Sprintf("<%s> failed force-terminating session: <%s>, err: <%s>",
 							utils.SessionS, s.originID(), err))
 					}
@@ -519,18 +527,21 @@ func (sS *SessionS) disconnectSession(s *Session, rsn string) (err error) {
 		clnt := sS.biJClnt(s.ClientConnID)
 		if clnt == nil {
 			return fmt.Errorf("calling %s requires bidirectional JSON connection, connID: <%s>",
-				utils.SessionSv1DisconnectSession, s.ClientConnID)
+				utils.AgentV1DisconnectSession, s.ClientConnID)
 		}
 		s.CGR[utils.Usage] = s.totalUsage() // Set the usage to total one debitted
-		servMethod := utils.SessionSv1DisconnectSession
+		servMethod := utils.AgentV1DisconnectSession
 		if clnt.proto == 0 { // compatibility with OpenSIPS 2.3
 			servMethod = "SMGClientV1.DisconnectSession"
 		}
+		disconnectArgs := utils.CGREvent{
+			ID:    utils.GenUUID(),
+			Event: s.OriginCGREvent.Event,
+		}
+		disconnectArgs.Event[utils.DisconnectCause] = rsn
 		var rply string
 		if err = clnt.conn.Call(context.TODO(), servMethod,
-			utils.AttrDisconnectSession{
-				EventStart: s.OriginCGREvent.Event,
-				Reason:     rsn}, &rply); err != nil {
+			disconnectArgs, &rply); err != nil {
 			if err != utils.ErrNotImplemented {
 				return err
 			}
@@ -990,7 +1001,8 @@ func (sS *SessionS) ensureDisconnect(s *Session, funcTag string, errIn error) (e
 		utils.Logger.Warning(
 			fmt.Sprintf("<%s> error: %s attempted to disconnect session: %s, will forceDisconnect ...",
 				utils.SessionS, err.Error(), utils.ToJSON(s)))
-		if err = sS.forceSTerminate(context.TODO(), s, time.Duration(0), nil, nil); err != nil {
+		if err = sS.forceSTerminate(context.TODO(), s, time.Duration(0), nil, nil, nil,
+			map[string]any{utils.DisconnectCause: utils.ForcedDisconnect}); err != nil {
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s attempted to forceDisconnect session: %s",
 					utils.SessionS, err.Error(), utils.ToJSON(s)))
@@ -1509,10 +1521,11 @@ func (sS *SessionS) terminateSyncSessions(ctx context.Context, toBeRemoved []str
 				continue
 			}
 			ss[0].Lock()
-			if err := sS.forceSTerminate(ctx, ss[0], 0, nil, nil); err != nil {
+			if err := sS.forceSTerminate(ctx, ss[0], 0, nil, nil, nil,
+				map[string]any{utils.DisconnectCause: utils.ForcedDisconnect}); err != nil {
 				utils.Logger.Warning(
-					fmt.Sprintf("<%s> failed force-terminating session: <%s>, err: <%s>",
-						utils.SessionS, optOriginID, err.Error()))
+					fmt.Sprintf("<%s> failed force-terminating session: <%s>, err: <%v>",
+						utils.SessionS, optOriginID, err))
 			}
 			ss[0].Unlock()
 		}
@@ -1735,14 +1748,14 @@ func (sS *SessionS) BiRPCv1SyncSessions(ctx context.Context,
 
 // BiRPCv1ForceDisconnect will force disconnecting sessions matching sessions
 func (sS *SessionS) BiRPCv1ForceDisconnect(ctx context.Context,
-	args *utils.SessionFilter, reply *string) (err error) {
-	if args == nil { //protection in case on nil
-		args = &utils.SessionFilter{}
+	args utils.SessionFilterWithEvent, reply *string) (err error) {
+	if args.SessionFilter == nil { //protection in case on nil
+		args.SessionFilter = &utils.SessionFilter{}
 	}
 	if len(args.Filters) != 0 && sS.dm == nil {
 		return utils.ErrNoDatabaseConn
 	}
-	aSs := sS.filterSessions(ctx, args, false)
+	aSs := sS.filterSessions(ctx, args.SessionFilter, false)
 	if len(aSs) == 0 {
 		return utils.ErrNotFound
 	}
@@ -1752,11 +1765,11 @@ func (sS *SessionS) BiRPCv1ForceDisconnect(ctx context.Context,
 	// 		continue
 	// 	}
 	// 	ss[0].Lock()
-	// 	if errTerm := sS.forceSTerminate(ctx, ss[0], 0, nil, nil); errTerm != nil {
+	// 	if errTerm := sS.forceSTerminate(ctx, ss[0], 0, nil, nil,
+	// 		args.APIOpts, args.Event); errTerm != nil {
 	// 		utils.Logger.Warning(
-	// 			fmt.Sprintf(
-	// 				"<%s> failed force-terminating session with id: <%s>, err: <%s>",
-	// 				utils.SessionS, ss[0].originID(), errTerm.Error()))
+	// 			fmt.Sprintf("<%s> failed force-terminating session with id: <%s>, err: <%v>",
+	// 				utils.SessionS, ss[0].originID(), errTerm))
 	// 		err = utils.ErrPartiallyExecuted
 	// 	}
 	// 	ss[0].Unlock()
