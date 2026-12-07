@@ -1334,8 +1334,6 @@ const (
 	AdminSv1GetAccountIDs             = "AdminSv1.GetAccountIDs"
 	AdminSv1RemoveAccount             = "AdminSv1.RemoveAccount"
 	AdminSv1GetAccountsCount          = "AdminSv1.GetAccountsCount"
-	AdminSv1GetURs                    = "AdminSv1.GetURs"
-	AdminSv1SetURs                    = "AdminSv1.SetURs"
 	AdminSv1RemoveURs                 = "AdminSv1.RemoveURs"
 	AdminSv1DumpDB                    = "AdminSv1.DumpDB"
 	AdminSv1RewriteDB                 = "AdminSv1.RewriteDB"
