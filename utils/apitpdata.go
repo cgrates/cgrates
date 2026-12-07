@@ -169,12 +169,6 @@ func (aI *ActivationInterval) Equals(actInt *ActivationInterval) (eq bool) {
 		aI.ExpiryTime.Equal(actInt.ExpiryTime)
 }
 
-// Attributes to send on SessionDisconnect by SMG
-type AttrDisconnectSession struct {
-	EventStart map[string]any
-	Reason     string
-}
-
 // TPMetricWithFilters is used in TPStatProfile
 type TPMetricWithFilters struct {
 	FilterIDs []string

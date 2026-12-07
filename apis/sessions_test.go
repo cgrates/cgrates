@@ -181,11 +181,13 @@ func TestForceDisconnect(t *testing.T) {
 	}
 
 	var reply string
-	args := &utils.SessionFilter{
-		Limit:   utils.IntPointer(2),
-		Filters: []string{},
-		Tenant:  "cgrates.org",
-		APIOpts: map[string]any{},
+	args := utils.SessionFilterWithEvent{
+		SessionFilter: &utils.SessionFilter{
+			Limit:   utils.IntPointer(2),
+			Filters: []string{},
+			Tenant:  "cgrates.org",
+			APIOpts: map[string]any{},
+		},
 	}
 	if err := ssv1.ForceDisconnect(context.Background(), args, &reply); err != utils.ErrNotFound {
 		t.Errorf("Expected %v\n but received %v", utils.ErrNotFound, err)

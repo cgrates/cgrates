@@ -88,13 +88,15 @@ func TestBiRPCv1ForceDisconnect(t *testing.T) {
 	sessions := NewSessionS(cfg, dm, cacheS, nil, nil)
 
 	var reply string
-	if err := sessions.BiRPCv1ForceDisconnect(ctx, nil, &reply); err == nil || err != utils.ErrNotFound {
+	if err := sessions.BiRPCv1ForceDisconnect(ctx, utils.SessionFilterWithEvent{}, &reply); err == nil || err != utils.ErrNotFound {
 		t.Errorf("Expected %+v, received %+v", utils.ErrNotFound, err)
 	}
-	args := &utils.SessionFilter{
-		Tenant:  "cgrates.org",
-		Filters: []string{"*string:~*opts.Disconnected:*asap"},
-		Limit:   utils.IntPointer(7),
+	args := utils.SessionFilterWithEvent{
+		SessionFilter: &utils.SessionFilter{
+			Tenant:  "cgrates.org",
+			Filters: []string{"*string:~*opts.Disconnected:*asap"},
+			Limit:   utils.IntPointer(7),
+		},
 	}
 	sessions.dm = nil
 

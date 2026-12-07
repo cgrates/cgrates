@@ -274,6 +274,8 @@ const (
 	MetaS3jsonMap       = "*s3JSONMap"
 	ConfigPath          = "/etc/cgrates/"
 	DisconnectCause     = "DisconnectCause"
+	ForcedDisconnect    = "FORCED_DISCONNECT"
+	SessionTimeout      = "SESSION_TIMEOUT"
 	MetaRating          = "*rating"
 	MetaAccounting      = "*accounting"
 	NotAvailable        = "N/A"
