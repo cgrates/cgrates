@@ -45,7 +45,12 @@ func NewDiameterAgent(cgrCfg *config.CGRConfig, cache *engine.CacheS, filterS *e
 		peers:      make(map[string]diam.Conn),
 		dictionary: dict.Default,
 	}
-	srv, _ := birpc.NewService(da, "", false)
+	srv, err := birpc.NewServiceWithMethodsRename(da, utils.AgentV1, true, func(oldFn string) (newFn string) {
+		return strings.TrimPrefix(oldFn, "V1")
+	})
+	if err != nil {
+		return nil, err
+	}
 	da.ctx = birpc.WithClient(context.TODO(), srv)
 	dictsPath := cgrCfg.DiameterAgentCfg().DictionariesPath
 	if len(dictsPath) != 0 {
@@ -354,8 +359,8 @@ func (da *DiameterAgent) V1DisconnectSession(ctx context.Context, cgrEv utils.CG
 	}
 }
 
-// V1GetActiveSessionIDs is part of the sessions.BiRPClient
-func (da *DiameterAgent) V1GetActiveSessionIDs(context.Context, string, *[]*sessions.SessionID) error {
+// V1SyncSessions is part of the sessions.BiRPCClient interface.
+func (da *DiameterAgent) V1SyncSessions(context.Context, string, *[]*sessions.SessionID) error {
 	return utils.ErrNotImplemented
 }
 

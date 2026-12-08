@@ -38,7 +38,12 @@ func NewKamailioAgent(cfg *config.CGRConfig,
 		conns:    make([]*kamevapi.KamEvapi, len(cfg.KamAgentCfg().EvapiConns)),
 		replyCh:  make(chan []*sessions.SessionID, len(cfg.KamAgentCfg().EvapiConns)),
 	}
-	srv, _ := birpc.NewService(ka, "", false)
+	srv, err := birpc.NewServiceWithMethodsRename(ka, utils.AgentV1, true, func(oldFn string) (newFn string) {
+		return strings.TrimPrefix(oldFn, "V1")
+	})
+	if err != nil {
+		return nil, err
+	}
 	ka.ctx = birpc.WithClient(context.TODO(), srv)
 	msgTemplates := cfg.TemplatesCfg()
 	for _, procsr := range ka.kamCfg.RequestProcessors {
@@ -290,8 +295,8 @@ func (ka *KamailioAgent) V1DisconnectSession(ctx context.Context, cgrEv utils.CG
 	return
 }
 
-// V1GetActiveSessionIDs returns a list of originIDs based on active sessions from agent
-func (ka *KamailioAgent) V1GetActiveSessionIDs(ctx context.Context, _ string, sessionIDs *[]*sessions.SessionID) error {
+// V1SyncSessions returns the active session IDs from Kamailio.
+func (ka *KamailioAgent) V1SyncSessions(ctx context.Context, _ string, sessionIDs *[]*sessions.SessionID) error {
 	// drop stale replies from a previous sync
 	for len(ka.replyCh) > 0 {
 		<-ka.replyCh

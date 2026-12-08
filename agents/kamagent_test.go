@@ -64,13 +64,13 @@ func TestKamailioAgentOnDlgListDelivery(t *testing.T) {
 	}
 }
 
-func TestKamailioAgentV1GetActiveSessionIDs(t *testing.T) {
+func TestKamailioAgentV1SyncSessions(t *testing.T) {
 	t.Run("collects replies from the dialog list", func(t *testing.T) {
 		addr := startMockKamailio(t, buildDlgList("call-1", "call-2"), 0)
 		ka := dialMockKamailio(t, addr, time.Second)
 
 		var sIDs []*sessions.SessionID
-		if err := ka.V1GetActiveSessionIDs(context.Background(), "", &sIDs); err != nil {
+		if err := ka.V1SyncSessions(context.Background(), "", &sIDs); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if len(sIDs) != 2 {
@@ -89,7 +89,7 @@ func TestKamailioAgentV1GetActiveSessionIDs(t *testing.T) {
 		ka := dialMockKamailio(t, addr, time.Second)
 
 		var sIDs []*sessions.SessionID
-		if err := ka.V1GetActiveSessionIDs(context.Background(), "", &sIDs); err != nil {
+		if err := ka.V1SyncSessions(context.Background(), "", &sIDs); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if len(sIDs) != 2 {
@@ -105,7 +105,7 @@ func TestKamailioAgentV1GetActiveSessionIDs(t *testing.T) {
 		ka := dialMockKamailio(t, addr, 50*time.Millisecond)
 
 		var sIDs []*sessions.SessionID
-		if err := ka.V1GetActiveSessionIDs(context.Background(), "", &sIDs); err == nil {
+		if err := ka.V1SyncSessions(context.Background(), "", &sIDs); err == nil {
 			t.Fatal("expected timeout error, got nil")
 		}
 	})
@@ -115,7 +115,7 @@ func TestKamailioAgentV1GetActiveSessionIDs(t *testing.T) {
 		ka := dialMockKamailio(t, addr, 0)
 
 		var sIDs []*sessions.SessionID
-		if err := ka.V1GetActiveSessionIDs(context.Background(), "", &sIDs); err != nil {
+		if err := ka.V1SyncSessions(context.Background(), "", &sIDs); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if len(sIDs) != 1 {
@@ -128,7 +128,7 @@ func TestKamailioAgentV1GetActiveSessionIDs(t *testing.T) {
 		ka := dialMockKamailio(t, addr, time.Second)
 
 		var sIDs []*sessions.SessionID
-		if err := ka.V1GetActiveSessionIDs(context.Background(), "", &sIDs); err != utils.ErrNoActiveSession {
+		if err := ka.V1SyncSessions(context.Background(), "", &sIDs); err != utils.ErrNoActiveSession {
 			t.Fatalf("expected ErrNoActiveSession, got %v", err)
 		}
 	})
@@ -139,7 +139,7 @@ func TestKamailioAgentV1GetActiveSessionIDs(t *testing.T) {
 		ka.replyCh <- []*sessions.SessionID{{OriginID: "stale"}}
 
 		var sIDs []*sessions.SessionID
-		if err := ka.V1GetActiveSessionIDs(context.Background(), "", &sIDs); err != nil {
+		if err := ka.V1SyncSessions(context.Background(), "", &sIDs); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if len(sIDs) != 1 || sIDs[0].OriginID != "fresh;tag" {

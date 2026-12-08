@@ -618,7 +618,7 @@ func (*RadiusAgent) V1DisconnectPeer(context.Context, *utils.DPRArgs, *string) e
 	return utils.ErrNotImplemented
 }
 
-// V1GetActiveSessionIDs is needed to satisfy the sessions.BiRPClient interface
-func (*RadiusAgent) V1GetActiveSessionIDs(context.Context, string, *[]*sessions.SessionID) error {
+// V1SyncSessions is part of the sessions.BiRPCClient interface.
+func (*RadiusAgent) V1SyncSessions(context.Context, string, *[]*sessions.SessionID) error {
 	return utils.ErrNotImplemented
 }

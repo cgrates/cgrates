@@ -38,7 +38,12 @@ func NewAsteriskAgent(cgrCfg *config.CGRConfig, astConnIdx int,
 		caps:       caps,
 		fltrS:      fltrS,
 	}
-	srv, _ := birpc.NewService(sma, "", false)
+	srv, err := birpc.NewServiceWithMethodsRename(sma, utils.AgentV1, true, func(oldFn string) (newFn string) {
+		return strings.TrimPrefix(oldFn, "V1")
+	})
+	if err != nil {
+		return nil, err
+	}
 	sma.ctx = birpc.WithClient(context.TODO(), srv)
 	msgTemplates := cgrCfg.TemplatesCfg()
 	for _, procsr := range cgrCfg.AsteriskAgentCfg().RequestProcessors {
@@ -276,8 +281,8 @@ func (sma *AsteriskAgent) V1DisconnectSession(_ context.Context, cgrEv utils.CGR
 	return nil
 }
 
-// V1GetActiveSessionIDs is internal method to  get all active sessions in asterisk
-func (sma *AsteriskAgent) V1GetActiveSessionIDs(_ context.Context, _ string,
+// V1SyncSessions returns the active session IDs from Asterisk.
+func (sma *AsteriskAgent) V1SyncSessions(_ context.Context, _ string,
 	sessionIDs *[]*sessions.SessionID) error {
 	var slMpIface []map[string]any // decode the result from ari into a slice of map[string]any
 	restResp, err := sma.astConn.Call(aringo.HTTP_GET, "channels", nil, nil)
