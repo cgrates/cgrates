@@ -11,14 +11,20 @@ type Session struct {
 	OriginCGREvent *CGREvent // initial CGREvent received
 	ClientConnID   string    // connection ID towards the client so we can recover from passive
 
-	SRuns map[string]*SRun // new way of indexing SRuns
+	SRuns       map[string]*SRun // new way of indexing SRuns
+	Passive     bool
+	TTLDeadline time.Time
 }
 
 // Clone returns a copy of the session and its SRuns. Nested values in events
 // and opts are not cloned.
+// TODO: Also clone those values for internaldb backups.
 func (s *Session) Clone() (cln *Session) {
 	cln = &Session{
+		ID:           s.ID,
 		ClientConnID: s.ClientConnID,
+		Passive:      s.Passive,
+		TTLDeadline:  s.TTLDeadline,
 	}
 	if s.OriginCGREvent != nil {
 		cln.OriginCGREvent = s.OriginCGREvent.Clone()

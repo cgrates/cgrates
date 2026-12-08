@@ -4,6 +4,7 @@
 package services
 
 import (
+	"context"
 	"fmt"
 	"sync"
 
@@ -29,6 +30,7 @@ type SessionService struct {
 	sm           *sessions.SessionS
 	bircpEnabled bool // to stop birpc server if needed
 	stopChan     chan struct{}
+	loop         sync.WaitGroup
 	cfg          *config.CGRConfig
 }
 
@@ -55,14 +57,20 @@ func (smg *SessionService) Start(shutdown *utils.SyncedChan, registry *servmanag
 	smg.mu.Lock()
 	defer smg.mu.Unlock()
 
-	smg.sm = sessions.NewSessionS(smg.cfg, dbs, cacheS.CacheS(), fs, cms.ConnManager())
+	sm := sessions.NewSessionS(smg.cfg, dbs, cacheS.CacheS(), fs, cms.ConnManager())
+	// Restore before registering SessionS RPCs, or ProcessEvent could create
+	// a new session for a CGRID that hasn't been restored yet.
+	if err := sm.RestoreSessions(context.Background()); err != nil {
+		return err
+	}
+	smg.sm = sm
 	// Register RPC handler
 	srv, err := RegisterRPCService(cl, apis.NewSessionSv1(smg.sm), utils.SessionSv1)
 	if err != nil {
 		return err
 	}
 	smg.stopChan = make(chan struct{})
-	go smg.sm.ListenAndServe(smg.stopChan)
+	smg.loop.Go(func() { smg.sm.ListenAndServe(smg.stopChan) })
 	// Register BiRpc handlers
 	if smg.cfg.SessionSCfg().ListenBiJSON != utils.EmptyString || smg.cfg.SessionSCfg().ListenBiGob != utils.EmptyString {
 		smg.bircpEnabled = true
@@ -96,6 +104,9 @@ func (smg *SessionService) Shutdown(registry *servmanager.Registry) (err error) 
 	smg.mu.Lock()
 	defer smg.mu.Unlock()
 	close(smg.stopChan)
+	// Wait for ListenAndServe to finish any db writes before saving the
+	// remaining updates and removals.
+	smg.loop.Wait()
 	if err = smg.sm.Shutdown(); err != nil {
 		return
 	}
