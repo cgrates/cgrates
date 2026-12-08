@@ -135,10 +135,10 @@ func (s *session) setSRun(runID string, cgrEv *utils.CGREvent, alterableFields, 
 		if s.runStates == nil {
 			s.runStates = make(map[string]*sRun)
 		}
-		run = &sRun{SRun: sr}
-		if !has {
-			run.autoChargeStop = make(chan struct{})
-		}
+		run = &sRun{SRun: sr, autoChargeStop: make(chan struct{})}
+		// Restore doesn't start the AutoCharge loop. Clear the saved interval
+		// so Stop doesn't block.
+		run.AutoChargeInterval = nil
 		s.runStates[runID] = run
 	}
 	run.computeUsages(interimConsumed, interimUsage, totalUsage)
