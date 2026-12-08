@@ -39,9 +39,9 @@ func buildDlgListResponse(n int) []byte {
 	return buf.Bytes()
 }
 
-// BenchmarkV1GetActiveSessionIDs measures parsing a dlg.list reply and collecting its
+// BenchmarkV1SyncSessions measures parsing a dlg.list reply and collecting its
 // session IDs. The reply is built once outside the loop so its cost isn't measured.
-func BenchmarkV1GetActiveSessionIDs(b *testing.B) {
+func BenchmarkV1SyncSessions(b *testing.B) {
 	sizes := []int{1000, 10000, 36000}
 	for _, n := range sizes {
 		b.Run(fmt.Sprintf("%dDialogs", n), func(b *testing.B) {
@@ -54,7 +54,7 @@ func BenchmarkV1GetActiveSessionIDs(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
 				var sIDs []*sessions.SessionID
-				if err := ka.V1GetActiveSessionIDs(context.Background(), "", &sIDs); err != nil {
+				if err := ka.V1SyncSessions(context.Background(), "", &sIDs); err != nil {
 					b.Fatal(err)
 				}
 			}

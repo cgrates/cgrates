@@ -11,7 +11,7 @@ import (
 	"github.com/cgrates/cgrates/utils"
 )
 
-// SessionID is given by an agent as the answer to GetActiveSessionIDs API
+// SessionID identifies an active session in an AgentV1.SyncSessions reply.
 type SessionID struct {
 	OriginHost string
 	OriginID   string

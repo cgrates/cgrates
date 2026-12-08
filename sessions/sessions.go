@@ -1489,7 +1489,7 @@ func (sS *SessionS) syncSessions(ctx context.Context) {
 					defer cancel()
 				}
 				var sessionIDs []*SessionID
-				if err := clnt.conn.Call(ctx, utils.AgentV1GetActiveSessionIDs, "",
+				if err := clnt.conn.Call(ctx, utils.AgentV1SyncSessions, "",
 					&sessionIDs); err != nil && err.Error() != utils.ErrNoActiveSession.Error() {
 					utils.Logger.Warning(fmt.Sprintf(
 						"<%s> failed to retrieve active session IDs: %v", utils.SessionS, err))
