@@ -17,6 +17,7 @@ import (
 	"github.com/cgrates/cgrates/engine"
 
 	"github.com/cgrates/cgrates/utils"
+	"github.com/cgrates/guardian"
 )
 
 // NewSessionS constructs  a new SessionS instance
@@ -25,19 +26,21 @@ func NewSessionS(cgrCfg *config.CGRConfig, dm *engine.DataManager, cache *engine
 	cgrCfg.SessionSCfg().SessionIndexes.Add(utils.OriginID) // Make sure we have indexing for OriginID since it is a requirement on prefix searching
 
 	return &SessionS{
-		cfg:           cgrCfg,
-		dm:            dm,
-		cache:         cache,
-		fltrS:         fltrS,
-		connMgr:       connMgr,
-		biJClnts:      make(map[birpc.ClientConnector]string),
-		biJIDs:        make(map[string]*biJClient),
-		aSessions:     make(map[string]*session),
-		aSessionsIdx:  make(map[string]map[string]map[string]utils.StringSet),
-		aSessionsRIdx: make(map[string][]*riFieldNameVal),
-		pSessions:     make(map[string]*session),
-		pSessionsIdx:  make(map[string]map[string]map[string]utils.StringSet),
-		pSessionsRIdx: make(map[string][]*riFieldNameVal),
+		cfg:            cgrCfg,
+		dm:             dm,
+		locker:         guardian.New(),
+		storedSessions: make(utils.StringSet),
+		cache:          cache,
+		fltrS:          fltrS,
+		connMgr:        connMgr,
+		biJClnts:       make(map[birpc.ClientConnector]string),
+		biJIDs:         make(map[string]*biJClient),
+		aSessions:      make(map[string]*session),
+		aSessionsIdx:   make(map[string]map[string]map[string]utils.StringSet),
+		aSessionsRIdx:  make(map[string][]*riFieldNameVal),
+		pSessions:      make(map[string]*session),
+		pSessionsIdx:   make(map[string]map[string]map[string]utils.StringSet),
+		pSessionsRIdx:  make(map[string][]*riFieldNameVal),
 	}
 }
 
@@ -52,8 +55,12 @@ type SessionS struct {
 	cfg     *config.CGRConfig // Separate from smCfg since there can be multiple
 	dm      *engine.DataManager
 	cache   *engine.CacheS
+	locker  *guardian.Locker
 	fltrS   *engine.FilterS
 	connMgr *engine.ConnManager
+
+	storedMu       sync.Mutex
+	storedSessions utils.StringSet // CGRIDs of sessions to save or remove from the db
 
 	biJMux   sync.RWMutex                     // mux protecting BI-JSON connections
 	biJClnts map[birpc.ClientConnector]string // index BiJSONConnection so we can sync them later
@@ -74,22 +81,133 @@ type SessionS struct {
 	pSessionsRIdx map[string][]*riFieldNameVal                     // reverse indexes for passive sessions, used on remove
 }
 
-// ListenAndServe starts the service and binds it to the listen loop
+// ListenAndServe schedules channel sync and writes session backup batches.
 func (sS *SessionS) ListenAndServe(stopChan chan struct{}) {
-	if sS.cfg.SessionSCfg().ChannelSyncInterval != 0 {
-		for { // Schedule sync channels to run repeately
-			select {
-			case <-stopChan:
-				return
-			case <-time.After(sS.cfg.SessionSCfg().ChannelSyncInterval):
-				sS.syncSessions(context.TODO())
-			}
+	var syncC, storeC <-chan time.Time
+	if interval := sS.cfg.SessionSCfg().ChannelSyncInterval; interval != 0 {
+		syncC = time.After(interval)
+	}
+	if interval := sS.cfg.SessionSCfg().StoreInterval; interval > 0 {
+		ticker := time.NewTicker(interval)
+		defer ticker.Stop()
+		storeC = ticker.C
+	}
+	if syncC == nil && storeC == nil {
+		return
+	}
+	for {
+		select {
+		case <-stopChan:
+			return
+		case <-syncC:
+			sS.syncSessions(context.TODO())
+			syncC = time.After(sS.cfg.SessionSCfg().ChannelSyncInterval)
+		case <-storeC:
+			sS.storeSessions()
 		}
 	}
 }
 
-// Shutdown is called by engine to clear states
+// RestoreSessions loads saved active and passive sessions when backup is enabled.
+// It uses the saved TTL deadlines for active sessions and schedules immediate
+// expiry if a deadline has passed.
+func (sS *SessionS) RestoreSessions(ctx context.Context) error {
+	if sS.cfg.SessionSCfg().StoreInterval == 0 {
+		return nil
+	}
+	sessions, err := sS.dm.GetSessions(ctx)
+	if err != nil {
+		return fmt.Errorf("restore sessions: %w", err)
+	}
+	for _, saved := range sessions {
+		s := &session{Session: saved}
+		s.lk.Lock()
+		sS.registerSession(s, saved.Passive)
+		if !saved.Passive {
+			sS.activateSession(s)
+		}
+		s.lk.Unlock()
+	}
+	return nil
+}
+
+func (sS *SessionS) removeStoredSession(ctx context.Context, id string) error {
+	interval := sS.cfg.SessionSCfg().StoreInterval
+	if interval == 0 {
+		return nil
+	}
+	if interval > 0 {
+		sS.scheduleSession(id)
+		return nil
+	}
+	err := sS.dm.RemoveSession(ctx, id)
+	if err != nil {
+		logSessionStoreError(id, err)
+	}
+	return err
+}
+
+func logSessionStoreError(id string, err error) {
+	utils.Logger.Warning(fmt.Sprintf("<%s> session storage error for CGRID %q: %v", utils.SessionS, id, err))
+}
+
+func (sS *SessionS) scheduleSession(id string) {
+	sS.storedMu.Lock()
+	sS.storedSessions.Add(id)
+	sS.storedMu.Unlock()
+}
+
+// storeSession saves the session. Hold the CGRID lock to avoid saving
+// a session after it ends. This method takes the session's read lock.
+func (sS *SessionS) storeSession(ctx context.Context, s *session) error {
+	s.lk.RLock()
+	defer s.lk.RUnlock()
+	return sS.dm.SetSession(ctx, s.Session)
+}
+
+func (sS *SessionS) storeSessions() {
+	if sS.cfg.SessionSCfg().StoreInterval == 0 {
+		return
+	}
+	// CGRIDs queued during db writes go into the next batch.
+	sS.storedMu.Lock()
+	ids := sS.storedSessions
+	sS.storedSessions = make(utils.StringSet)
+	sS.storedMu.Unlock()
+	ctx := context.Background()
+	for id := range ids {
+		unlock := sS.locker.Lock(id)
+		// A stopped session may already have been replaced under this CGRID.
+		ss := sS.getSessions(id, false)
+		if len(ss) == 0 {
+			ss = sS.getSessions(id, true)
+		}
+		var err error
+		if len(ss) != 0 {
+			err = sS.storeSession(ctx, ss[0])
+		} else {
+			err = sS.dm.RemoveSession(ctx, id)
+		}
+		unlock()
+		if err != nil {
+			logSessionStoreError(id, err)
+			sS.scheduleSession(id)
+		}
+	}
+}
+
+// Shutdown stops TTL timers and runs one last batch of updates and removals
+// when backup is enabled, without terminating sessions.
 func (sS *SessionS) Shutdown() (err error) {
+	if sS.cfg.SessionSCfg().StoreInterval != 0 {
+		for _, s := range sS.getSessions("", false) {
+			s.lk.Lock()
+			s.stopSTerminator()
+			s.lk.Unlock()
+		}
+		sS.storeSessions()
+		return nil
+	}
 	replConns, err := engine.GetConnIDs(context.TODO(), sS.cfg.SessionSCfg().Conns, utils.MetaReplication, utils.MetaAny, utils.MapStorage{}, nil, sS.fltrS)
 	if len(replConns) == 0 {
 		var hasErr bool
@@ -192,8 +310,9 @@ type sTerminator struct {
 	ttlLastUsage *time.Duration
 }
 
-// setSTerminator installs a new terminator for a session
-// setSTerminator is not thread safe, only the goroutine forked from within
+// setSTerminator updates the session's TTL and starts or resets its timer.
+// Hold the session's write lock so a save doesn't read the TTL in the
+// middle of an update.
 func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.MapEvent) {
 	var err error
 
@@ -249,56 +368,78 @@ func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.
 				utils.SessionS, utils.OptsSesTTLUsage, s.OriginCGREvent.APIOpts[utils.MetaOriginID], opts.String(), err.Error()))
 		return
 	}
-	// previously defined, reset
-	if s.sTerminator != nil {
-		s.sTerminator.ttl = ttl
-		if ttlLastUsed != nil {
-			s.sTerminator.ttlLastUsed = ttlLastUsed
-		}
-		if ttlUsage != nil {
-			s.sTerminator.ttlUsage = ttlUsage
-		}
-		if ttlLastUsage != nil {
-			s.sTerminator.ttlLastUsage = ttlLastUsage
-		}
-		s.sTerminator.timer.Reset(s.sTerminator.ttl)
+	if s.sTerminator == nil {
+		s.sTerminator = new(sTerminator)
+	}
+	s.sTerminator.ttl = ttl
+	if ttlLastUsed != nil {
+		s.sTerminator.ttlLastUsed = ttlLastUsed
+	}
+	if ttlUsage != nil {
+		s.sTerminator.ttlUsage = ttlUsage
+	}
+	if ttlLastUsage != nil {
+		s.sTerminator.ttlLastUsage = ttlLastUsage
+	}
+	s.TTLDeadline = time.Now().Add(ttl)
+	sS.scheduleTTLExpiry(ctx, s)
+}
+
+func (sS *SessionS) activateSession(s *session) {
+	// Call after registration so immediate expiry can remove the session.
+	if !s.TTLDeadline.IsZero() {
+		sS.scheduleTTLExpiry(context.Background(), s)
+	}
+}
+
+func (sS *SessionS) scheduleTTLExpiry(ctx context.Context, s *session) {
+	delay := time.Until(s.TTLDeadline)
+	if s.sTerminator == nil {
+		s.sTerminator = new(sTerminator)
+	}
+	if s.sTerminator.endChan != nil {
+		s.sTerminator.timer.Reset(delay)
 		return
 	}
-	// new set
-	s.sTerminator = &sTerminator{
-		timer:        time.NewTimer(ttl),
-		endChan:      make(chan struct{}),
-		ttl:          ttl,
-		ttlLastUsed:  ttlLastUsed,
-		ttlUsage:     ttlUsage,
-		ttlLastUsage: ttlLastUsage,
-	}
+	s.sTerminator.timer = time.NewTimer(delay)
+	s.sTerminator.endChan = make(chan struct{})
 
-	// schedule automatic termination
-	go func(endChan chan struct{}, timer *time.Timer) {
+	go func(id string, endChan chan struct{}, timer *time.Timer) {
 		select {
 		case <-timer.C:
+			var unlock func()
+			if sS.cfg.SessionSCfg().StoreInterval != 0 {
+				unlock = sS.locker.Lock(id)
+			}
 			s.lk.Lock()
+			// The timer may have been cancelled or replaced while acquiring the locks.
+			if s.sTerminator.endChan != endChan {
+				s.lk.Unlock()
+				if unlock != nil {
+					unlock()
+				}
+				return
+			}
 			lastUsage := s.sTerminator.ttl
 			if s.sTerminator.ttlLastUsage != nil {
 				lastUsage = *s.sTerminator.ttlLastUsage
 			}
-			sS.forceSTerminate(ctx, s, lastUsage, s.sTerminator.ttlUsage,
+			_ = sS.forceSTerminate(ctx, s, lastUsage, s.sTerminator.ttlUsage,
 				s.sTerminator.ttlLastUsed, nil, map[string]any{
 					utils.DisconnectCause: utils.SessionTimeout,
-				})
+				}, unlock)
 			s.lk.Unlock()
 		case <-endChan:
 			timer.Stop()
 		}
-	}(s.sTerminator.endChan, s.sTerminator.timer)
+	}(s.ID, s.sTerminator.endChan, s.sTerminator.timer)
 	runtime.Gosched() // force context switching
 }
 
 // forceSTerminate is called when a session times-out or it is forced from CGRateS side
 // not thread safe
 func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage time.Duration, tUsage, lastUsed *time.Duration,
-	apiOpts, event map[string]any) (err error) {
+	apiOpts, event map[string]any, unlock func()) (err error) {
 	if extraUsage != 0 {
 		// for i := range s.SRuns {
 		// 	if _, err = sS.debitSession(ctx, s, i, extraUsage, lastUsed); err != nil {
@@ -315,6 +456,9 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage 
 			fmt.Sprintf(
 				"<%s> failed force terminating session with ID <%s>, err: <%s>",
 				utils.SessionS, s.ID, err.Error()))
+	}
+	if unlock != nil {
+		unlock()
 	}
 	tenant := s.OriginCGREvent.Tenant
 	dP := s.OriginCGREvent.AsDataProvider()
@@ -592,6 +736,7 @@ func (sS *SessionS) replicateSessions(ctx context.Context, sID string, psv bool)
 // called on init or relocate
 // not thread safe for the Session
 func (sS *SessionS) registerSession(s *session, passive bool) {
+	s.Passive = passive
 	sMux := &sS.aSsMux
 	sMp := sS.aSessions
 	if passive {
@@ -943,7 +1088,9 @@ func (sS *SessionS) setSession(ctx context.Context, cgrEv *utils.CGREvent,
 		}
 		sS.registerSession(s, false)
 	}
+	s.lk.Lock()
 	sS.setSTerminator(ctx, s, cgrEv.APIOpts) // start termination timer
+	s.lk.Unlock()
 	return
 }
 
@@ -1001,7 +1148,7 @@ func (sS *SessionS) ensureDisconnect(s *session, funcTag string, errIn error) (e
 			fmt.Sprintf("<%s> error: %s attempted to disconnect session: %s, will forceDisconnect ...",
 				utils.SessionS, err.Error(), utils.ToJSON(s)))
 		if err = sS.forceSTerminate(context.TODO(), s, time.Duration(0), nil, nil, nil,
-			map[string]any{utils.DisconnectCause: utils.ForcedDisconnect}); err != nil {
+			map[string]any{utils.DisconnectCause: utils.ForcedDisconnect}, nil); err != nil {
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s attempted to forceDisconnect session: %s",
 					utils.SessionS, err.Error(), utils.ToJSON(s)))
@@ -1411,7 +1558,7 @@ func (sS *SessionS) transitSState(sID string, psv bool) (s *session) {
 	sS.unregisterSession(sID, !psv)
 	sS.registerSession(s, psv)
 	if !psv {
-		//sS.initSessionDebitLoops(s)
+		sS.activateSession(s)
 	} else { // transit from active with possible STerminator and DebitLoops
 		s.stopSTerminator()
 		//s.stopDebitLoops()
@@ -1546,6 +1693,7 @@ func (sS *SessionS) endSession(ctx context.Context, s *session, tUsage, lastUsag
 		}()
 		sS.unregisterSession(s.ID, false)
 		s.stopSTerminator()
+		_ = sS.removeStoredSession(context.Background(), s.ID)
 		//s.stopDebitLoops()  // TODO: debit loops functionality will be implemented in future versions
 	}
 	//for _, sr := range s.SRuns {
@@ -1793,6 +1941,34 @@ func (sS *SessionS) BiRPCv1RegisterInternalBiJSONConn(ctx context.Context,
 	return nil
 }
 
+func (sS *SessionS) setSessionState(ctx context.Context, id string, passive bool) error {
+	interval := sS.cfg.SessionSCfg().StoreInterval
+	if interval != 0 {
+		defer sS.locker.Lock(id)()
+	}
+	s := sS.transitSState(id, passive)
+	if s == nil {
+		state := "passive"
+		if passive {
+			state = "active"
+		}
+		utils.Logger.Warning(fmt.Sprintf("<%s> no %s session with id: <%s>", utils.SessionS, state, id))
+		return utils.ErrNotFound
+	}
+	if interval == 0 {
+		return nil
+	}
+	if interval > 0 {
+		sS.scheduleSession(id)
+		return nil
+	}
+	err := sS.storeSession(ctx, s)
+	if err != nil {
+		logSessionStoreError(id, err)
+	}
+	return err
+}
+
 // BiRPCv1ActivateSessions is called to activate a list/all sessions
 // returns utils.ErrPartiallyExecuted in case of errors
 func (sS *SessionS) BiRPCv1ActivateSessions(ctx context.Context,
@@ -1808,8 +1984,7 @@ func (sS *SessionS) BiRPCv1ActivateSessions(ctx context.Context,
 		sS.pSsMux.RUnlock()
 	}
 	for _, sID := range sIDs.IDs {
-		if s := sS.transitSState(sID, false); s == nil {
-			utils.Logger.Warning(fmt.Sprintf("<%s> no passive session with id: <%s>", utils.SessionS, sID))
+		if sS.setSessionState(ctx, sID, false) != nil {
 			err = utils.ErrPartiallyExecuted
 		}
 	}
@@ -1834,8 +2009,7 @@ func (sS *SessionS) BiRPCv1DeactivateSessions(ctx context.Context,
 		sS.aSsMux.RUnlock()
 	}
 	for _, sID := range sIDs.IDs {
-		if s := sS.transitSState(sID, true); s == nil {
-			utils.Logger.Warning(fmt.Sprintf("<%s> no active session with id: <%s>", utils.SessionS, sID))
+		if sS.setSessionState(ctx, sID, true) != nil {
 			err = utils.ErrPartiallyExecuted
 		}
 	}
