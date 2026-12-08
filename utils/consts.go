@@ -1594,12 +1594,12 @@ const (
 
 // Agent APIs
 const (
-	AgentV1                    = "AgentV1"
-	AgentV1DisconnectSession   = "AgentV1.DisconnectSession"
-	AgentV1GetActiveSessionIDs = "AgentV1.GetActiveSessionIDs"
-	AgentV1AlterSession        = "AgentV1.AlterSession"
-	AgentV1DisconnectPeer      = "AgentV1.DisconnectPeer"
-	AgentV1WarnDisconnect      = "AgentV1.WarnDisconnect"
+	AgentV1                  = "AgentV1"
+	AgentV1DisconnectSession = "AgentV1.DisconnectSession"
+	AgentV1SyncSessions      = "AgentV1.SyncSessions"
+	AgentV1AlterSession      = "AgentV1.AlterSession"
+	AgentV1DisconnectPeer    = "AgentV1.DisconnectPeer"
+	AgentV1WarnDisconnect    = "AgentV1.WarnDisconnect"
 )
 
 // RegistrarS APIs

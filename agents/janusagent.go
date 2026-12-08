@@ -31,7 +31,12 @@ func NewJanusAgent(cgrCfg *config.CGRConfig,
 		filterS: filterS,
 		caps:    caps,
 	}
-	srv, _ := birpc.NewService(jsa, "", false)
+	srv, err := birpc.NewServiceWithMethodsRename(jsa, utils.AgentV1, true, func(oldFn string) (newFn string) {
+		return strings.TrimPrefix(oldFn, "V1")
+	})
+	if err != nil {
+		return nil, err
+	}
 	jsa.ctx = birpc.WithClient(context.TODO(), srv)
 	return jsa, nil
 }
@@ -451,7 +456,7 @@ func (ja *JanusAgent) HandlePlugin(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(resp)
 }
 
-func (ja *JanusAgent) V1GetActiveSessionIDs(ctx context.Context, ignParam string,
+func (ja *JanusAgent) V1SyncSessions(ctx context.Context, ignParam string,
 	sessionIDs *[]*sessions.SessionID) error {
 	var sIDs []*sessions.SessionID
 	msg := struct {

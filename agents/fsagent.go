@@ -45,7 +45,12 @@ func NewFSsessions(cgrcfg *config.CGRConfig, cache *engine.CacheS, filterS *engi
 		caps:        caps,
 		fltrS:       filterS,
 	}
-	srv, _ := birpc.NewService(fsa, "", false)
+	srv, err := birpc.NewServiceWithMethodsRename(fsa, utils.AgentV1, true, func(oldFn string) (newFn string) {
+		return strings.TrimPrefix(oldFn, "V1")
+	})
+	if err != nil {
+		return nil, err
+	}
 	fsa.ctx = birpc.WithClient(context.TODO(), srv)
 	msgTemplates := fsa.cgrcfg.TemplatesCfg()
 	// Inflate *template field types
@@ -433,8 +438,8 @@ func (fsa *FSsessions) V1DisconnectSession(ctx context.Context, cgrEv utils.CGRE
 	return
 }
 
-// V1GetActiveSessionIDs used to return all active sessions
-func (fsa *FSsessions) V1GetActiveSessionIDs(ctx context.Context, _ string,
+// V1SyncSessions returns the active session IDs from FreeSWITCH.
+func (fsa *FSsessions) V1SyncSessions(ctx context.Context, _ string,
 	sessionIDs *[]*sessions.SessionID) (err error) {
 	var sIDs []*sessions.SessionID
 	for connIdx, senderPool := range fsa.senderPools {
