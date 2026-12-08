@@ -4,6 +4,7 @@
 package sessions
 
 import (
+	"context"
 	"reflect"
 	"slices"
 	"strings"
@@ -223,6 +224,126 @@ func TestRestoreSessionTTL(t *testing.T) {
 			t.Fatal(err)
 		}
 		checkClosed("passive")
+	})
+}
+
+func TestRestoredAutoChargeStop(t *testing.T) {
+	// check Stop after restore with and without a new AutoCharge update
+	cfg := config.NewDefaultCGRConfig()
+	cfg.SessionSCfg().StoreInterval = time.Hour
+	db, err := engine.NewInternalDB(nil, cfg.DbCfg().Items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(db.Close)
+	conns := engine.NewDBConnManager(map[string]engine.DataDB{utils.MetaDefault: db}, cfg.DbCfg())
+	locker := engine.NewLocker(cfg)
+	dm := engine.NewDataManager(conns, cfg, nil, locker)
+	cache := engine.NewCacheS(cfg, dm, nil, nil, locker)
+	cm := engine.NewConnManager(cfg)
+	cm.SetCache(cache)
+	sS := NewSessionS(cfg, dm, cache, nil, cm)
+	wantDebitCalls := 3 // two starts and one AutoCharge update
+	debitCalls := 0
+	addInternalConn(sS, cfg, utils.MetaAccounts, utils.AccountSv1, &testMockClients{
+		calls: map[string]func(context.Context, string, any, any) error{
+			utils.AccountSv1DebitAbstracts: func(_ context.Context, _ string, args, reply any) error {
+				debitCalls++
+				// let the AutoCharge loop exit if it runs another debit after Stop
+				if debitCalls > wantDebitCalls {
+					return utils.ErrServerError
+				}
+				charges := utils.NewEventCharges()
+				charges.Abstracts = args.(*utils.CGREvent).APIOpts[utils.MetaUsage].(*utils.Decimal)
+				*reply.(*utils.EventCharges) = *charges
+				return nil
+			},
+		},
+	})
+
+	synctest.Test(t, func(t *testing.T) {
+		ctx := t.Context()
+		for _, originID := range []string{"stop", "update"} {
+			startEv := &utils.CGREvent{
+				Event: map[string]any{},
+				APIOpts: map[string]any{
+					utils.MetaSession:               true,
+					utils.MetaOriginID:              originID,
+					utils.MetaAutoChargeIntervalCfg: time.Hour,
+				},
+			}
+			if err := sS.BiRPCv1ProcessEvent(ctx, startEv, new(V1ProcessEventReply)); err != nil {
+				t.Fatalf("start AutoCharge for %q: %v", originID, err)
+			}
+			synctest.Wait()
+		}
+		if err := sS.Shutdown(); err != nil {
+			t.Fatalf("save sessions before restore: %v", err)
+		}
+		// Shutdown saves the sessions but leaves their AutoCharge loops running
+		for _, s := range sS.getSessions("", false) {
+			sS.DisableAutoChargeSRun(s.runStates[utils.MetaPrimary])
+		}
+
+		sS = NewSessionS(cfg, dm, cache, nil, cm)
+		if err := sS.RestoreSessions(ctx); err != nil {
+			t.Fatal(err)
+		}
+		restored := sS.getSessions("", false)
+		if len(restored) != 2 {
+			t.Fatalf("restored %d sessions, want 2", len(restored))
+		}
+		for _, s := range restored {
+			if run := s.SRuns[utils.MetaPrimary]; run == nil || run.AutoChargeInterval == nil {
+				t.Fatalf("restored session %q has no AutoCharge interval", s.ID)
+			}
+		}
+		stopEv := &utils.CGREvent{
+			Event: map[string]any{},
+			APIOpts: map[string]any{
+				utils.MetaSession:   true,
+				utils.MetaOriginID:  "stop",
+				utils.MetaTerminate: true,
+			},
+		}
+		if err := sS.BiRPCv1ProcessEvent(ctx, stopEv, new(V1ProcessEventReply)); err != nil {
+			t.Fatalf("stop restored session: %v", err)
+		}
+
+		updateEv := &utils.CGREvent{
+			Event: map[string]any{},
+			APIOpts: map[string]any{
+				utils.MetaSession:               true,
+				utils.MetaOriginID:              "update",
+				utils.MetaAutoChargeIntervalCfg: 30 * time.Minute,
+			},
+		}
+		if err := sS.BiRPCv1ProcessEvent(ctx, updateEv, new(V1ProcessEventReply)); err != nil {
+			t.Fatalf("start AutoCharge on restored session: %v", err)
+		}
+		synctest.Wait()
+		if debitCalls != wantDebitCalls {
+			t.Fatalf("got %d debit requests after the update, want %d", debitCalls, wantDebitCalls)
+		}
+		stopEv = &utils.CGREvent{
+			Event: map[string]any{},
+			APIOpts: map[string]any{
+				utils.MetaSession:   true,
+				utils.MetaOriginID:  "update",
+				utils.MetaTerminate: true,
+			},
+		}
+		if err := sS.BiRPCv1ProcessEvent(ctx, stopEv, new(V1ProcessEventReply)); err != nil {
+			t.Fatalf("stop restored session after AutoCharge update: %v", err)
+		}
+		time.Sleep(time.Hour)
+		synctest.Wait()
+		if debitCalls != wantDebitCalls {
+			t.Fatalf("got %d debit requests after Stop, want %d", debitCalls, wantDebitCalls)
+		}
+		if active := sS.getSessions("", false); len(active) != 0 {
+			t.Fatalf("%d sessions still active after Stop", len(active))
+		}
 	})
 }
 
