@@ -227,8 +227,8 @@ func (rdr *SQLEventReader) readLoop(db *gorm.DB, sqlDB io.Closer) {
 					}
 				}
 			}
-			sqlClauseVars := make(map[string]any) // map used for conditioning queries used for marking processed events
 			if rdr.Config().ProcessedPath == utils.MetaDelete {
+				sqlClauseVars := make(map[string]any) // map used for conditioning queries used for marking processed events
 				if rdr.Config().Opts.SQLDeleteIndexedFields != nil {
 					for _, fieldName := range *rdr.Config().Opts.SQLDeleteIndexedFields {
 						if _, has := ev[fieldName]; has && fieldName != createdAt &&

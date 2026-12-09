@@ -612,6 +612,7 @@ func TestURRateFromFilesProcessReaderEvents(t *testing.T) {
 		{
 			"id": "GetURs",
 			"runDelay": "0",
+			"concurrentRequests": 1,
 			"type": "*cgrur",
 			"sourcePath": "*mysql://cgrates:CGRateS.org@127.0.0.1:3306",
 			"processedPath": "",
@@ -1066,6 +1067,7 @@ func TestURRateFromFilesProcessReaderEventsUnusualCases(t *testing.T) {
 		{
 			"id": "GetURs",
 			"runDelay": "0",
+			"concurrentRequests": 1,
 			"type": "*cgrur",
 			"sourcePath": "*mysql://cgrates:CGRateS.org@127.0.0.1:3306",
 			"processedPath": "",
@@ -1477,6 +1479,7 @@ func Test13CasesURRateFromCSV(t *testing.T) {
 		{
 			"id": "GetURs",
 			"runDelay": "0",
+			"concurrentRequests": 1,
 			"type": "*cgrur",
 			"sourcePath": "*mysql://cgrates:CGRateS.org@127.0.0.1:3306",
 			"processedPath": "",
@@ -2065,6 +2068,7 @@ func TestURRateFromFilesProcessReaderEventsMultipleFiles(t *testing.T) {
 		{
 			"id": "GetURs",
 			"runDelay": "0",
+			"concurrentRequests": 1,
 			"type": "*cgrur",
 			"sourcePath": "*mysql://cgrates:CGRateS.org@127.0.0.1:3306",
 			"processedPath": "",

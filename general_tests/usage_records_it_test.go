@@ -552,10 +552,30 @@ func TestUsageRecordsRerating(t *testing.T) {
 		},
 		{
 			"id": "GetURs",
+			"concurrentRequests": 1,
 			"runDelay": "0",
 			"type": "*cgrur",
 			"sourcePath": "*mysql://cgrates:CGRateS.org@127.0.0.1:3306",
 			"processedPath": "",
+			"flags": ["*sessions"],
+			"fields": [
+				{"tag": "NoRate", "path": "*opts.*rates", "type": "*constant", "value": "false"}, // make sure we dont rate what we get
+				{"tag": "NoRefund", "path": "*opts.*refund", "type": "*constant", "value": "false"},
+				{"tag": "NoDebit", "path": "*opts.*debit", "type": "*constant", "value": "false"},
+				{"tag": "NoEEs", "path": "*opts.*ees", "type": "*constant", "value": "false"},
+			],
+			"opts": {
+				"sqlDBName": "cgrates",
+				"sqlTableName": "urs"
+			},
+		},
+		{
+			"id": "RemoveURs",
+			"runDelay": "0",
+			"concurrentRequests": 1,
+			"type": "*cgrur",
+			"sourcePath": "*mysql://cgrates:CGRateS.org@127.0.0.1:3306",
+			"processedPath": "*delete", // delete the UR after finding/reading it
 			"flags": ["*sessions"],
 			"fields": [
 				{"tag": "NoRate", "path": "*opts.*rates", "type": "*constant", "value": "false"}, // make sure we dont rate what we get
@@ -718,7 +738,7 @@ func TestUsageRecordsRerating(t *testing.T) {
 			t.Fatal(err)
 		}
 		if len(rows) != len(records) {
-			t.Fatalf("got %d URs, want %d", len(rows), len(records))
+			t.Fatalf("got %v URs, \nwant %v", utils.ToJSON(rows), records)
 		}
 		urs := make(map[string]usageRecord, len(rows))
 		for _, ur := range rows {
@@ -810,6 +830,65 @@ func TestUsageRecordsRerating(t *testing.T) {
 	checkURs(map[string]int64{"1001": 2, "1002": 1})
 	checkBalance("1001", 6)
 	checkBalance("1002", 8)
+	// make sure cost is 1 for the urs that will be left over
+	urs := getURs()
+	if ur, has := urs["usage-record-1002-1"]; has {
+		if ur.cost == nil || ur.cost.Compare(utils.NewDecimal(1, 0)) != 0 {
+			t.Errorf("expected <%v>, received <%v>", utils.NewDecimal(2, 0), utils.ToJSON(ur.cost))
+		}
+	} else {
+		t.Errorf("expected 1002 UR, received <%v>", urs)
+	}
+	if ur, has := urs["usage-record-1002-2"]; has {
+		if ur.cost == nil || ur.cost.Compare(utils.NewDecimal(1, 0)) != 0 {
+			t.Errorf("expected <%v>, received <%v>", utils.NewDecimal(2, 0), utils.ToJSON(ur.cost))
+		}
+	} else {
+		t.Errorf("expected 1002 UR, received <%v>", urs)
+	}
+	// remove UsageRecords matching event.Account:1001 using ProcessReaderEvents
+	var rows []*sessions.V1ProcessEventReply
+	if err := client.Call(context.Background(), utils.ErSv1ProcessReaderEvents,
+		&ers.V1RunReaderParams{
+			ReaderID: "RemoveURs", // call reader that gets urs and deletes them without refunding/rerating
+			Filters:  []string{"*string:~*req.event.Account:1001"},
+		}, &rows); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 {
+		t.Fatalf("got %d URs, want %d", len(rows), 2)
+	}
+	records = records[2:]
+	urs = getURs()
+	if ur, has := urs["usage-record-1002-1"]; has {
+		if ur.cost == nil || ur.cost.Compare(utils.NewDecimal(1, 0)) != 0 {
+			t.Errorf("expected <%v>, received <%v>", utils.NewDecimal(2, 0), utils.ToJSON(ur.cost))
+		}
+	} else {
+		t.Errorf("expected 1002 UR, received <%v>", urs)
+	}
+	if ur, has := urs["usage-record-1002-2"]; has {
+		if ur.cost == nil || ur.cost.Compare(utils.NewDecimal(1, 0)) != 0 {
+			t.Errorf("expected <%v>, received <%v>", utils.NewDecimal(2, 0), utils.ToJSON(ur.cost))
+		}
+	} else {
+		t.Errorf("expected 1002 UR, received <%v>", urs)
+	}
+
+	// remove UsageRecords matching event.Account:1002 using RunReader
+	var reply string
+	if err := client.Call(context.Background(), utils.ErSv1RunReader,
+		&ers.V1RunReaderParams{
+			ReaderID: "RemoveURs", // call reader that gets urs and deletes them without refunding/rerating
+			Filters:  []string{"*string:~*req.event.Account:1002"},
+		}, &reply); err != nil {
+		t.Fatal(err)
+	}
+	records = []struct{ account, urID string }{}
+	urs = getURs()
+	if len(urs) != 0 {
+		t.Fatalf("expected 0 UR, got <%v>", urs)
+	}
 }
 
 func TestUsageRecordsGetURsRerating(t *testing.T) {
@@ -892,6 +971,7 @@ func TestUsageRecordsGetURsRerating(t *testing.T) {
 		{
 			"id": "GetURs",
 			"runDelay": "0",
+			"concurrentRequests": 1,
 			"type": "*cgrur",
 			"sourcePath": "*mysql://cgrates:CGRateS.org@127.0.0.1:3306",
 			"processedPath": "",
@@ -902,6 +982,19 @@ func TestUsageRecordsGetURsRerating(t *testing.T) {
 				{"tag": "NoDebit", "path": "*opts.*debit", "type": "*constant", "value": "false"},
 				{"tag": "NoEEs", "path": "*opts.*ees", "type": "*constant", "value": "false"},
 			],
+			"opts": {
+				"sqlDBName": "cgrates",
+				"sqlTableName": "urs"
+			},
+		},
+		{
+			"id": "RemoveURs",
+			"runDelay": "0",
+			"concurrentRequests": 1,
+			"type": "*cgrur",
+			"sourcePath": "*mysql://cgrates:CGRateS.org@127.0.0.1:3306",
+			"processedPath": "*delete", // delete the UR after finding/reading it
+			"flags": ["*dryRun"],
 			"opts": {
 				"sqlDBName": "cgrates",
 				"sqlTableName": "urs"
@@ -1140,4 +1233,17 @@ func TestUsageRecordsGetURsRerating(t *testing.T) {
 	checkURs(map[string]int64{"1001": 2, "1002": 1})
 	checkBalance("1001", 6)
 	checkBalance("1002", 8)
+	// remove all UsageRecords using RunReader
+	var reply string
+	if err := client.Call(context.Background(), utils.ErSv1RunReader,
+		&ers.V1RunReaderParams{
+			ReaderID: "RemoveURs", // call reader that gets urs and deletes them without refunding/rerating
+		}, &reply); err != nil {
+		t.Fatal(err)
+	}
+	records = []struct{ account, urID string }{}
+	urs := getURs()
+	if len(urs) != 0 {
+		t.Fatalf("expected 0 UR, got <%v>", urs)
+	}
 }
