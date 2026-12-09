@@ -61,7 +61,11 @@ func (erS *ERService) V1RunReader(ctx context.Context, params V1RunReaderParams,
 	return nil
 }
 
-// V1ProcessReaderEvents will find all events on the specified reader, based on filters, and process them while returning any replies it gets back
+// V1ProcessReaderEvents will find all events on the specified reader, based on
+// filters, and process them while returning any replies it gets back
+// Only readers with RunDelay set to 0 can be run manually.
+// Note: This API is not safe to call concurrently for the same reader. Ensure the
+// current input finishes being processed before calling again.
 func (erS *ERService) V1ProcessReaderEvents(ctx context.Context, params V1RunReaderParams, reply *[]*sessions.V1ProcessEventReply) (err error) {
 	rdrCfg := erS.cfg.ERsCfg().ReaderCfg(params.ReaderID)
 	er, has := erS.rdrs[params.ReaderID]
