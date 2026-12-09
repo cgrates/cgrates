@@ -163,7 +163,7 @@ func TestSessionSBiRPCv1ProcessEventNotConnected(t *testing.T) {
 					utils.MetaOriginID:   "originAttr",
 				},
 			},
-			expErr: "MANDATORY_IE_MISSING: [Event]",
+			expErr: "ATTRIBUTES_ERROR:NOT_CONNECTED: AttributeS",
 		},
 		{
 			name: "Attributes",

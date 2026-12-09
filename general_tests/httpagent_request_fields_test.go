@@ -18,8 +18,6 @@ import (
 )
 
 func TestHTTPAgentOnlyOpts(t *testing.T) {
-	t.Skip("With *opts only produces empty request")
-
 	switch *utils.DBType {
 	case utils.MetaInternal:
 	case utils.MetaRedis, utils.MetaMySQL, utils.MetaMongo, utils.MetaPostgres:
@@ -184,7 +182,7 @@ func TestHTTPAgentEmptyEvent(t *testing.T) {
 
 	time.Sleep(200 * time.Millisecond)
 
-	if !strings.Contains(logBuf.String(), "MANDATORY_IE_MISSING: [Event]") {
-		t.Error("expected a MANDATORY_IE_MISSING: [Event] error in the engine log")
+	if strings.Contains(logBuf.String(), "MANDATORY_IE_MISSING: [Event]") {
+		t.Error("unexpected MANDATORY_IE_MISSING: [Event] error in the engine log")
 	}
 }
