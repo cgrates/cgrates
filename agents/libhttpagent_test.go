@@ -212,8 +212,7 @@ func TestProcessRequestEmptyEvent(t *testing.T) {
 	if pr {
 		t.Error("expected processed to be false")
 	}
-	expErr := utils.NewErrMandatoryIeMissing(utils.Event)
-	if err == nil || err.Error() != expErr.Error() {
-		t.Errorf("expected error <%v>, received <%v>", expErr, err)
+	if err == nil || err.Error() != utils.ErrUnsupporteServiceMethod.Error() {
+		t.Errorf("expected error <%v>, received <%v>", utils.ErrUnsupporteServiceMethod, err)
 	}
 }

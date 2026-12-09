@@ -30,6 +30,14 @@ func processRequest(ctx context.Context, reqProcessor *config.RequestProcessor,
 		return
 	}
 	cgrEv := utils.NMAsCGREvent(agReq.CGRRequest, agReq.Tenant, utils.NestingSep, agReq.Opts)
+	if cgrEv == nil {
+		cgrEv = &utils.CGREvent{
+			Tenant:  agReq.Tenant,
+			ID:      utils.UUIDSha1Prefix(),
+			Event:   make(map[string]any),
+			APIOpts: agReq.Opts,
+		}
+	}
 	var reqType string
 	for _, typ := range []string{utils.MetaDryRun, utils.MetaSessionS, utils.MetaNone} {
 		if reqProcessor.Flags.Has(typ) {
@@ -58,9 +66,6 @@ func processRequest(ctx context.Context, reqProcessor *config.RequestProcessor,
 	case utils.MetaDryRun: // do nothing on CGRateS side, logging handled above
 
 	case utils.MetaSessionS:
-		if cgrEv == nil {
-			return false, utils.NewErrMandatoryIeMissing(utils.Event)
-		}
 		cgrEv.APIOpts[utils.MetaEventSource] = agentName
 		rply := new(sessions.V1ProcessEventReply)
 		err = connMgr.Call(ctx, sessionsConns, utils.SessionSv1ProcessEvent,
@@ -159,6 +164,14 @@ func processAgRequest(ctx context.Context, reqProcessor *config.RequestProcessor
 		return
 	}
 	cgrEv := utils.NMAsCGREvent(agReq.CGRRequest, agReq.Tenant, utils.NestingSep, agReq.Opts)
+	if cgrEv == nil {
+		cgrEv = &utils.CGREvent{
+			Tenant:  agReq.Tenant,
+			ID:      utils.UUIDSha1Prefix(),
+			Event:   make(map[string]any),
+			APIOpts: agReq.Opts,
+		}
+	}
 	var reqType string
 	for _, typ := range []string{utils.MetaDryRun, utils.MetaSessionS, utils.MetaNone} {
 		if reqProcessor.Flags.Has(typ) {
@@ -186,9 +199,6 @@ func processAgRequest(ctx context.Context, reqProcessor *config.RequestProcessor
 	case utils.MetaDryRun: // do nothing on CGRateS side, logging handled above
 
 	case utils.MetaSessionS:
-		if cgrEv == nil {
-			return false, utils.NewErrMandatoryIeMissing(utils.Event)
-		}
 		cgrEv.APIOpts[utils.MetaEventSource] = agentName
 		rply := new(sessions.V1ProcessEventReply)
 		err = connMgr.Call(ctx, sessionsConns, utils.SessionSv1ProcessEvent,
