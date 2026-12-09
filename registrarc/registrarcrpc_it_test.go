@@ -151,7 +151,6 @@ func testRPCChargerSWithAttr(t *testing.T) {
 				APIOpts: map[string]any{
 					"*chargeID":              "908bd346b2203977a829c917ba25d1cd784842be",
 					"*attributesProcessRuns": 1.,
-					"*eventSource":           "*chargers",
 					"*runID":                 "CustomerCharges",
 				},
 			},

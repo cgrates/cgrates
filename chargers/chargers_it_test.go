@@ -791,7 +791,6 @@ func testChargersProcessEvent(t *testing.T) {
 				},
 				APIOpts: map[string]any{
 					utils.MetaChargeID: utils.UUIDSha1Prefix(),
-					"*eventSource":     "*chargers",
 					utils.MetaRunID:    utils.MetaDefault,
 				},
 			},
