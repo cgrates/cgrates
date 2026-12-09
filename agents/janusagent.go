@@ -175,6 +175,7 @@ func (ja *JanusAgent) acntStopSession(s *janus.Session) (err error) {
 			utils.AnswerTime:   s.Data[utils.AnswerTime],
 			utils.Usage:        s.Data[utils.Usage],
 		},
+		// ToDo: Use templates to populate APIOpts before sending to sessions
 		APIOpts: map[string]any{utils.MetaEventSource: utils.JanusAgent},
 	}
 	tnt := ja.cgrCfg.GeneralCfg().DefaultTenant
@@ -186,32 +187,6 @@ func (ja *JanusAgent) acntStopSession(s *janus.Session) (err error) {
 	err = ja.connMgr.Call(ja.ctx, sessConns,
 		utils.SessionSv1ProcessEvent,
 		terminateArgs, &rply)
-	return
-}
-
-func (ja *JanusAgent) cdrSession(s *janus.Session) (err error) {
-	// unfinished , will be replaced by templates using sessions processevent with ees flags
-	// cgrEv := &utils.CGREvent{
-	// 	Tenant: ja.cgrCfg.GeneralCfg().DefaultTenant,
-	// 	ID:     utils.Sha1(),
-	// 	Event: map[string]any{
-	// 		utils.AccountField: s.Data[utils.AccountField],
-	// 		utils.OriginHost:   s.Data[utils.OriginHost],
-	// 		utils.OriginID:     s.Data[utils.OriginID],
-	// 		utils.Destination:  s.Data[utils.Destination],
-	// 		utils.AnswerTime:   s.Data[utils.AnswerTime],
-	// 		utils.Usage:        s.Data[utils.Usage],
-	// 	},
-	// }
-	// tnt := ja.cgrCfg.GeneralCfg().DefaultTenant
-	// sessConns, err := engine.GetConnIDs(ja.ctx, ja.cgrCfg.JanusAgentCfg().Conns, utils.MetaSessionS, tnt, utils.MapStorage{}, nil, ja.filterS)
-	if err != nil {
-		return
-	}
-	// var rply string
-	// err = ja.connMgr.Call(ja.ctx, sessConns,
-	// 	utils.SessionSv1ProcessCDR,
-	// 	cgrEv, &rply)
 	return
 }
 
@@ -354,7 +329,6 @@ func (ja *JanusAgent) AttachPlugin(w http.ResponseWriter, r *http.Request) {
 
 		go func() {
 			ja.acntStopSession(session)
-			ja.cdrSession(session)
 		}() // CGRateS accounting stop
 		resp, err = session.DestroySession(ctx, msg)
 	} else {
