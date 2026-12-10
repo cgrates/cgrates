@@ -19,7 +19,7 @@ import (
 // Do not use constants in this test to ensure these changes are detected.
 func TestFlags(t *testing.T) {
 	if got := newFlags("/etc/custom").config.path; got != "/etc/custom" {
-		t.Fatalf("config_path = %q, want /etc/custom", got)
+		t.Fatalf("configPath = %q, want /etc/custom", got)
 	}
 	flags := newFlags("")
 	tests := []struct {
@@ -30,8 +30,8 @@ func TestFlags(t *testing.T) {
 		want       any
 	}{
 		{
-			name:       "config_path",
-			flags:      []string{"-config_path", path.Join("/usr", "share", "cgrates", "conf", "samples", "tutorial")},
+			name:       "configPath",
+			flags:      []string{"-configPath", path.Join("/usr", "share", "cgrates", "conf", "samples", "tutorial")},
 			flagVar:    &flags.config.path,
 			defaultVal: "/etc/cgrates/",
 			want:       "/usr/share/cgrates/conf/samples/tutorial",
@@ -114,8 +114,8 @@ func TestFlags(t *testing.T) {
 			want:       "CGRateS.org",
 		},
 		{
-			name:       "log_level",
-			flags:      []string{"-log_level", "7"},
+			name:       "logLevel",
+			flags:      []string{"-logLevel", "7"},
 			flagVar:    &flags.logger.level,
 			defaultVal: -1,
 			want:       7,
@@ -163,7 +163,7 @@ func TestFlags(t *testing.T) {
 func TestRunCGREnginePIDCleanup(t *testing.T) {
 	dir := t.TempDir()
 	pidFile := filepath.Join(dir, "cgr-engine.pid")
-	if err := RunCGREngine([]string{"-pid", pidFile, "-config_path", filepath.Join(dir, "missing")}, config.NewDefaultCGRConfig()); err == nil {
+	if err := RunCGREngine([]string{"-pid", pidFile, "-configPath", filepath.Join(dir, "missing")}, config.NewDefaultCGRConfig()); err == nil {
 		t.Fatal("expected configuration error")
 	}
 	if _, err := os.Stat(pidFile); !errors.Is(err, os.ErrNotExist) {

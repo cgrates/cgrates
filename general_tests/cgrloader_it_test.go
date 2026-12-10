@@ -91,7 +91,7 @@ func testCGRLoaderLoadData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	loader := exec.Command(loaderPath, "-config_path", cgrloaderCfgPath, "-path", "*gapi:1pRFnsFBlKeGnD3wysZ1CXxylZI7r_Zh5iZI99ViOyPM")
+	loader := exec.Command(loaderPath, "-configPath", cgrloaderCfgPath, "-path", "*gapi:1pRFnsFBlKeGnD3wysZ1CXxylZI7r_Zh5iZI99ViOyPM")
 	if err := loader.Start(); err != nil {
 		t.Fatal(err)
 	}

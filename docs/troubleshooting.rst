@@ -245,7 +245,7 @@ There are several ways to use Delve with ``cgrates``:
 
    .. code-block:: console
 
-      dlv exec /path/to/cgr-engine -- --config_path=/etc/cgrates --logger=*stdout
+      dlv exec /path/to/cgr-engine -- --configPath=/etc/cgrates --logger=*stdout
 
 2. Attach to a running instance:
 
@@ -278,7 +278,7 @@ To capture more information when ``cgrates`` crashes:
    .. code-block:: console
 
       ulimit -c unlimited
-      GOTRACEBACK=crash cgr-engine -config_path=/etc/cgrates
+      GOTRACEBACK=crash cgr-engine -configPath=/etc/cgrates
 
 2. Analyze core dumps with Delve:
 

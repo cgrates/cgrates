@@ -38,7 +38,7 @@ func writeDefaultConfig(fileName string) error {
 // used only to generate the commented configuration file
 func main() {
 	generateFlags := flag.NewFlagSet("generate", flag.ContinueOnError)
-	cfgPath := generateFlags.String("config_path", path.Join("/usr", "share", "cgrates", "conf", "cgrates", "cgrates.json"), "The file path for generated configuration.")
+	cfgPath := generateFlags.String("configPath", path.Join("/usr", "share", "cgrates", "conf", "cgrates", "cgrates.json"), "The file path for generated configuration.")
 	if err := generateFlags.Parse(os.Args[1:]); err != nil {
 		log.Fatal(err)
 	}

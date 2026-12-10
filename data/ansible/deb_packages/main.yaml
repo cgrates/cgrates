@@ -100,7 +100,7 @@
       with_items: "{{ chroot_go_version.results }}"
       when:
         - item.rc == 0
-        - go_version not in item.stdout
+        - goVersion not in item.stdout
 
     - name: Install Go in chroots
       become: true
