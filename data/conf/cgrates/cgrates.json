@@ -614,6 +614,7 @@
 // 	"channelSyncInterval": "0",		// sync channels to detect stale sessions (0 to disable)
 // 	"channelSyncTimeout": "60s",		// max time to wait for a client's active sessions during sync (0 for unlimited)
 // 	"terminateAttempts": 5,		// attempts to get the session before terminating it
+// 	"ttlRequestFields": [],		// templates for ttl terminate
 // 	"stir": {
 // 		"allowedAttest": ["*any"],	// the default attest for stir/shaken authentication <*any|A|B|C>
 // 		"payloadMaxduration": "-1", 	// the duration that stir header is valid after it was created

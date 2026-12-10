@@ -126,7 +126,40 @@ func TestConfigSanitySessionS(t *testing.T) {
 	if err := cfg.checkConfigSanity(); err == nil || err.Error() != expected {
 		t.Errorf("Expecting: %+q  received: %+q", expected, err)
 	}
+	cfg.cacheCfg.Partitions[utils.CacheClosedSessions].Limit = -1
 
+	cfg.sessionSCfg.TTLRequestFields = []*FCTemplate{
+		{Tag: "Usage", Path: utils.EmptyString, Type: utils.MetaVariable,
+			Value: utils.NewRSRParsersMustCompile("~*sRuns.*primary.Opts.*usage", utils.InfieldSep)},
+	}
+	expected = "<SessionS> MANDATORY_IE_MISSING: [Path] for ttlRequestFields at Usage"
+	if err := cfg.checkConfigSanity(); err == nil || err.Error() != expected {
+		t.Errorf("Expecting: %+q  received: %+q", expected, err)
+	}
+
+	cfg.sessionSCfg.TTLRequestFields[0].Path = "~*cgreq."
+	expected = "<SessionS> Empty field path  for ~*cgreq. at Path"
+	if err := cfg.checkConfigSanity(); err == nil || err.Error() != expected {
+		t.Errorf("Expecting: %+q  received: %+q", expected, err)
+	}
+	cfg.sessionSCfg.TTLRequestFields[0].Path = "*cgreq.Account"
+
+	cfg.sessionSCfg.TTLRequestFields[0].Value[0].Path = "~*sRuns."
+	expected = "<SessionS> Empty field path  for ~*sRuns. at Values of ttlRequestFields"
+	if err := cfg.checkConfigSanity(); err == nil || err.Error() != expected {
+		t.Errorf("Expecting: %+q  received: %+q", expected, err)
+	}
+	cfg.sessionSCfg.TTLRequestFields[0].Value[0].Path = "~*sRuns.*primary.Event.Account"
+
+	cfg.sessionSCfg.TTLRequestFields[0].Filters = []string{"*string:~*sRuns.*primary.Event..Account"}
+	expected = "<SessionS> inline parse error for string: <*string:~*sRuns.*primary.Event..Account> for [*string:~*sRuns.*primary.Event..Account] at ttlRequestFields"
+	if err := cfg.checkConfigSanity(); err == nil || err.Error() != expected {
+		t.Errorf("Expecting: %+q  received: %+q", expected, err)
+	}
+	cfg.sessionSCfg.TTLRequestFields[0].Filters = []string{"*string:~*sRuns.*primary.Event.Account:1001"}
+	if err := cfg.checkConfigSanity(); err != nil {
+		t.Error(err)
+	}
 }
 
 func TestConfigSanityFreeSWITCHAgent(t *testing.T) {
