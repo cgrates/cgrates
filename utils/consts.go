@@ -877,7 +877,7 @@ const (
 	// condensed result fields
 	PID            = "pid"
 	NodeID         = "nodeID"
-	GoVersion      = "go_version"
+	GoVersion      = "goVersion"
 	OSThreadsInUse = "osThreadsInUse"
 	RunningSince   = "runningSince"
 	OpenFiles      = "openFiles"
@@ -1064,7 +1064,7 @@ const (
 
 // Migrator Metas
 const (
-	MetaSetVersions         = "*set_versions"
+	MetaSetVersions         = "*setVersions"
 	MetaEnsureIndexes       = "*ensureIndexes"
 	MetaDurationSeconds     = "*durationSeconds"
 	MetaDurationNanoseconds = "*durationNanoseconds"
@@ -1845,7 +1845,7 @@ var (
 const (
 	NodeIDCfg               = "nodeID"
 	LoggerCfg               = "logger"
-	LogLevelCfg             = "log_level"
+	LogLevelCfg             = "logLevel"
 	RoundingDecimalsCfg     = "roundingDecimals"
 	DBDataEncodingCfg       = "dbDataEncoding"
 	TpExportPathCfg         = "tpExportDir"
@@ -2691,7 +2691,7 @@ const (
 	ExitCgr         = "exit"
 	ByeCgr          = "bye"
 	CloseCgr        = "close"
-	CfgPathCgr      = "config_path"
+	CfgPathCgr      = "configPath"
 	DataDBTypeCgr   = "dataDBType"
 	DataDBHostCgr   = "dataDBHost"
 	DataDBPortCgr   = "dataDBPort"
@@ -2725,8 +2725,8 @@ const (
 	ImportIDCgr       = "importID"
 	DisableReverseCgr = "disableReverseMappings"
 	RemoveCgr         = "remove"
-	CacheSAddress     = "caches_address"
-	SchedulerAddress  = "scheduler_address"
+	CacheSAddress     = "cachesAddress"
+	SchedulerAddress  = "schedulerAddress"
 	//Cgr migrator
 	CgrMigrator = "cgr-migrator"
 	ExecCgr     = "exec"

@@ -42,7 +42,7 @@ ansible all -i server, -u admin -m ansible.builtin.import_role -a 'name=cgrates.
 ```
 
 CGRateS installs from source by default.
-The Go role checks `/usr/local/go/bin/go`. If its version matches `go_version`,
+The Go role checks `/usr/local/go/bin/go`. If its version matches `goVersion`,
 it is reused. Otherwise the role installs the requested version.
 Set `install_go=false` to skip installing Go.
 CGRateS source builds and Go cache cleanup need environment facts. Playbooks

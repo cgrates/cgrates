@@ -84,7 +84,7 @@ func StartEngine(cfgPath string, waitEngine int) (*exec.Cmd, error) {
 	if err != nil {
 		return nil, err
 	}
-	engine := exec.Command(enginePath, "-config_path", cfgPath)
+	engine := exec.Command(enginePath, "-configPath", cfgPath)
 	if err := engine.Start(); err != nil {
 		return nil, err
 	}
@@ -132,7 +132,7 @@ func StartEngineFromString(cfgJSON string, waitEngine int, t testing.TB) (*exec.
 	if err != nil {
 		return nil, err
 	}
-	flags := []string{"-config_path", cfg.ConfigPath}
+	flags := []string{"-configPath", cfg.ConfigPath}
 	engine := exec.Command(binPath, flags...)
 	if err := engine.Start(); err != nil {
 		return nil, fmt.Errorf("cgr-engine command failed: %v", err)
@@ -485,7 +485,7 @@ func (ng *TestEngine) start(t testing.TB) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	flags := []string{"-config_path", ng.cfg.ConfigPath, "-logger", utils.MetaStdLog}
+	flags := []string{"-configPath", ng.cfg.ConfigPath, "-logger", utils.MetaStdLog}
 	flags = append(flags, ng.extraFlags...)
 	ng.cmd = exec.Command(binPath, flags...)
 	w := ng.logWriter()
@@ -905,7 +905,7 @@ func LoadCSVsWithCGRLoader(t testing.TB, cfgPath, tpPath string, logBuffer io.Wr
 	}
 
 	for _, path := range paths {
-		flags := []string{"-config_path", cfgPath, "-path", path}
+		flags := []string{"-configPath", cfgPath, "-path", path}
 		flags = append(flags, extraFlags...)
 		loader := exec.Command("cgr-loader", flags...)
 		output := new(bytes.Buffer)

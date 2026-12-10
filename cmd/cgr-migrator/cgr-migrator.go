@@ -30,7 +30,7 @@ var (
 		"Configuration directory path.")
 	printConfig = cgrMigratorFlags.Bool(utils.PrintCfgCgr, false, "Print the configuration object in JSON format")
 	exec        = cgrMigratorFlags.String(utils.ExecCgr, utils.EmptyString, "fire up automatic migration "+
-		"<*set_versions|*ensure_indexes|*stats|*filters|*accounts|*chargers|*loadIDs|*datadb>")
+		"<*setVersions|*ensureIndexes|*stats|*filters|*accounts|*chargers|*loadIDs|*datadb>")
 	version = cgrMigratorFlags.Bool(utils.VersionCgr, false, "prints the application version")
 
 	inDBDataEncoding = cgrMigratorFlags.String(utils.DBDataEncodingCfg, dfltCfg.GeneralCfg().DBDataEncoding,

@@ -118,8 +118,8 @@ func testtrendAuQFromFolder(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	loader := exec.CommandContext(ctx, loaderPath, "-config_path", trendAuQCfgPath,
-		"-path", path.Join(*utils.DataDir, "tariffplans", "tuttrends"), "-caches_address=")
+	loader := exec.CommandContext(ctx, loaderPath, "-configPath", trendAuQCfgPath,
+		"-path", path.Join(*utils.DataDir, "tariffplans", "tuttrends"), "-cachesAddress=")
 	if output, err := loader.CombinedOutput(); err != nil {
 		t.Fatalf("cgr-loader failed: %v\n%s", err, output)
 	}
