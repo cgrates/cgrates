@@ -27,7 +27,7 @@ type reqDetails struct {
 	URL         string
 }
 
-// newActHTTPGeneric creates a new action that performs HTTP requests
+// newActHTTP creates an HTTP action from the matching diktats.
 func newActHTTP(ctx context.Context, tnt string, cgrEv *utils.CGREvent,
 	_ *engine.CacheS, fltrS *engine.FilterS, cfg *config.CGRConfig, aCfg *utils.APAction) (aL *actHTTP, err error) {
 	data := cgrEv.AsDataProvider()
@@ -47,13 +47,12 @@ func newActHTTP(ctx context.Context, tnt string, cgrEv *utils.CGREvent,
 
 	dP := cgrEv.AsDataProvider() // convert event to data provider
 	for _, actD := range diktats {
-		// get value of opts *httpURL and parse it
 		urlOpts, err := engine.GetStringOpts(ctx, tnt, dP, actD.Opts, fltrS, cfg.ActionSCfg().Opts.HttpURL,
 			utils.MetaHTTPurl)
 		if err != nil {
 			return nil, err
 		}
-		processedURL, err := utils.ParseParamForDataProvider(urlOpts, data, false)
+		urls, err := httpDiktatURLs(urlOpts, data, actD.Opts)
 		if err != nil {
 			return nil, err
 		}
@@ -117,14 +116,17 @@ func newActHTTP(ctx context.Context, tnt string, cgrEv *utils.CGREvent,
 		} else {
 			return nil, fmt.Errorf("failed to cast body <%#v> of type <%T>", staticBodyAny, staticBodyAny)
 		}
-		// populate request details
-		aL.reqDetails = append(aL.reqDetails, &reqDetails{
-			StaticBody:  staticBody,
-			ContentType: contentType,
-			Method:      strings.ToUpper(method),
-			Headers:     h,
-			URL:         processedURL,
-		})
+		// An async request may still be reading its headers when execute
+		// sets Content-Type for the next URL.
+		for _, url := range urls {
+			aL.reqDetails = append(aL.reqDetails, &reqDetails{
+				StaticBody:  staticBody,
+				ContentType: contentType,
+				Method:      strings.ToUpper(method),
+				Headers:     h.Clone(),
+				URL:         url,
+			})
+		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, actD.Blockers, aL.fltrS, aL.config.GeneralCfg().DefaultTenant, data); err != nil {
 			return nil, err
 		} else if blocker {
@@ -132,6 +134,56 @@ func newActHTTP(ctx context.Context, tnt string, cgrEv *utils.CGREvent,
 		}
 	}
 	return aL, nil
+}
+
+// httpDiktatURLs returns one URL per item from *iterationValues.
+// Set a value directly or use a field path starting with ~ to read the value
+// from data. It uses the items from a []any or []string in order (no URLs for
+// an empty list) and treats any other value as one item.
+// In the URL, use <~*iter> for the current item or a field path such as
+// <~*iter.ID> to read one of its fields.
+// Without the option, it returns one URL and does not set *iter.
+func httpDiktatURLs(template string, data utils.MapStorage, opts map[string]any) ([]string, error) {
+	input, hasIteration := opts[utils.MetaIterationValues]
+	urlCount := 1
+	var values []any
+	if hasIteration {
+		// DPDynamicInterface can convert literal strings, so only pass paths.
+		if path, ok := input.(string); ok && strings.HasPrefix(path, utils.DynamicDataPrefix) {
+			value, err := utils.DPDynamicInterface(path, data)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", utils.MetaIterationValues, err)
+			}
+			input = value
+		}
+
+		switch value := input.(type) {
+		case []any:
+			values = value
+		case []string:
+			values = utils.SliceStringToIface(value)
+		default:
+			values = []any{value}
+		}
+		urlCount = len(values)
+	}
+
+	if len(values) != 0 {
+		// Keep *iter out of headers, blockers and later diktats.
+		data = data.Clone()
+	}
+	urls := make([]string, urlCount)
+	for i := range urls {
+		if hasIteration {
+			data[utils.MetaIter] = values[i]
+		}
+		url, err := utils.ParseParamForDataProvider(template, data, false)
+		if err != nil {
+			return nil, err
+		}
+		urls[i] = url
+	}
+	return urls, nil
 }
 
 // execute implements actioner interface
