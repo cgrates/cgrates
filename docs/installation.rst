@@ -182,4 +182,4 @@ Sample usage for MySQL:
 
 .. code-block:: bash
 
-   cgr-migrator -stordb_passwd="CGRateS.org" -exec="*set_versions"
+   cgr-migrator -stordb_passwd="CGRateS.org" -exec="*setVersions"

@@ -113,7 +113,7 @@ func testPreloadITStartEngine(t *testing.T) {
 	if err != nil {
 		t.Error(err)
 	}
-	engine := exec.Command(enginePath, "-config_path", preloadCfgPath, "-preload",
+	engine := exec.Command(enginePath, "-configPath", preloadCfgPath, "-preload",
 		"Rates_Loader,Accounts_Loader,Actions_Loader")
 	if err := engine.Start(); err != nil {
 		t.Error(err)

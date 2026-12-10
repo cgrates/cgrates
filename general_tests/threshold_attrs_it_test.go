@@ -29,7 +29,7 @@ func TestThresholdProcessEventWithAttributes(t *testing.T) {
 
 	content := `{
 "general": {
-	"log_level": 7
+	"logLevel": 7
 },
 "thresholds": {
 	"enabled": true,

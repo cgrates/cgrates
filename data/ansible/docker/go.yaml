@@ -14,7 +14,7 @@
 - name: Register the current Go version (if any)
   command: /usr/local/go/bin/go version
   ignore_errors: yes
-  register: go_version
+  register: goVersion
   changed_when: false
 
 - name: Remove old installation of Go
@@ -22,7 +22,7 @@
   file:
     path: /usr/local/go
     state: absent
-  when: go_version is failed or go_version.stdout != go_version_target
+  when: goVersion is failed or goVersion.stdout != go_version_target
 
 - name: download Go language SDK
   get_url:

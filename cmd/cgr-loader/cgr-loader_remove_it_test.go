@@ -213,7 +213,7 @@ func checkCGRLoaderTenant(t *testing.T, cfgPath string) {
 
 	engine.LoadCSVsWithCGRLoader(t, cfgPath, "", nil, map[string]string{
 		utils.AttributesCsv: "cgrates.org,ATTR_TENANT_TEST,,,,,,,,\n",
-	}, "-caches_address="+listener.Addr().String(), "-tenant=tenant.com")
+	}, "-cachesAddress="+listener.Addr().String(), "-tenant=tenant.com")
 	select {
 	case tenant := <-recorder.tenant:
 		if tenant != "tenant.com" {

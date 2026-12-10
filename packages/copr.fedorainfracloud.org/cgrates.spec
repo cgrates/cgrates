@@ -1,5 +1,5 @@
 %global version 1.0~dev
-%global go_version 1.27.2
+%global goVersion 1.27.2
 %global git_commit {{{git_commit}}}
 
 %define debug_package  %{nil}
@@ -27,8 +27,8 @@ CGRateS is a very fast and easy scalable real-time charging system for Telecom e
 %setup -q -n %{name}-%{version} -c
 mkdir -p src/github.com/cgrates
 ln -sf ../../../%{name}-%{git_commit} src/github.com/cgrates/cgrates
-curl -LO https://dl.google.com/go/go%{go_version}.linux-amd64.tar.gz
-tar -xzf go%{go_version}.linux-amd64.tar.gz -C %{_builddir}
+curl -LO https://dl.google.com/go/go%{goVersion}.linux-amd64.tar.gz
+tar -xzf go%{goVersion}.linux-amd64.tar.gz -C %{_builddir}
 
 %pre
 getent group %{name} >/dev/null || groupadd -r %{name}

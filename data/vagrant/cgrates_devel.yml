@@ -45,14 +45,14 @@
 - hosts: all
   vars:
     root_db_password: CGRateS.org
-    go_version: 1.6
+    goVersion: 1.6
 
   tasks:
     - name: create cgrates path
       file: path=/home/vagrant/code/src/github.com/cgrates state=directory
 
     - name: get golang
-      unarchive: src=https://storage.googleapis.com/golang/go{{ go_version }}.linux-amd64.tar.gz dest=~/ creates=~/go copy=no
+      unarchive: src=https://storage.googleapis.com/golang/go{{ goVersion }}.linux-amd64.tar.gz dest=~/ creates=~/go copy=no
 
     - name: add variables to variables /etc/profile
       copy: src=golang.sh dest=/etc/profile.d/golang.sh

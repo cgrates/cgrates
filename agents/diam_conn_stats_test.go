@@ -28,7 +28,7 @@ func TestDiamConnStats(t *testing.T) {
 	ng := engine.TestEngine{
 		ConfigJSON: `{
 "general": {
-	"log_level": 7
+	"logLevel": 7
 },
 "admins": {
 	"enabled": true,

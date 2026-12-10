@@ -9,7 +9,7 @@ import (
 )
 
 func TestCGRLoaderFlags(t *testing.T) {
-	if err := cgrLoaderFlags.Parse([]string{"-config_path", "/etc/cgrates"}); err != nil {
+	if err := cgrLoaderFlags.Parse([]string{"-configPath", "/etc/cgrates"}); err != nil {
 		t.Error(err)
 	} else if *cfgPath != "/etc/cgrates" {
 		t.Errorf("Expected /etc/cgrates, received %+v", *cfgPath)
@@ -193,13 +193,13 @@ func TestCGRLoaderFlags(t *testing.T) {
 		t.Errorf("Expected route_idss, received %+v", *routeID)
 	}
 
-	if err := cgrLoaderFlags.Parse([]string{"-caches_address", "*internal"}); err != nil {
+	if err := cgrLoaderFlags.Parse([]string{"-cachesAddress", "*internal"}); err != nil {
 		t.Error(err)
 	} else if *cacheSAddress != "*internal" {
 		t.Errorf("Expected *internal, received %+v", *cacheSAddress)
 	}
 
-	if err := cgrLoaderFlags.Parse([]string{"-scheduler_address", "*internal"}); err != nil {
+	if err := cgrLoaderFlags.Parse([]string{"-schedulerAddress", "*internal"}); err != nil {
 		t.Error(err)
 	} else if *schedulerAddress != "*internal" {
 		t.Errorf("Expected *internal, received %+v", *schedulerAddress)
