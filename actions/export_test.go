@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -102,7 +103,7 @@ func TestACHTTPExecuteDiktats(t *testing.T) {
 		path string
 		body map[string]any
 	}
-	received := make(chan request, 2)
+	received := make(chan request, 3)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -117,7 +118,13 @@ func TestACHTTPExecuteDiktats(t *testing.T) {
 	filters := engine.NewFilterS(cfg, nil, nil)
 	event := &utils.CGREvent{
 		Tenant: "cgrates.org",
-		Event:  map[string]any{utils.AccountField: "1001"},
+		Event: map[string]any{
+			utils.AccountField: "1001",
+			"SIMs": []any{
+				map[string]any{"ICCID": "001"},
+				map[string]any{"ICCID": "002"},
+			},
+		},
 	}
 	action := &utils.APAction{
 		ID:   "http",
@@ -127,9 +134,10 @@ func TestACHTTPExecuteDiktats(t *testing.T) {
 				ID:      "second",
 				Weights: utils.DynamicWeights{{Weight: 10}},
 				Opts: map[string]any{
-					utils.MetaHTTPurl:    server.URL + "/second",
-					utils.MetaHTTPMethod: http.MethodPost,
-					utils.MetaHTTPBody:   map[string]any{"Second": "~*req.Account"},
+					utils.MetaHTTPurl:         server.URL + "/sims/<~*iter.ICCID>",
+					utils.MetaIterationValues: "~*req.SIMs",
+					utils.MetaHTTPMethod:      http.MethodPost,
+					utils.MetaHTTPBody:        map[string]any{"Second": "~*req.Account"},
 				},
 			},
 			{
@@ -148,19 +156,88 @@ func TestACHTTPExecuteDiktats(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(act.reqDetails) != 2 {
-		t.Fatalf("expected two requests, received %d", len(act.reqDetails))
+	if len(act.reqDetails) != 3 {
+		t.Fatalf("expected three requests, received %d", len(act.reqDetails))
 	}
 	if err := act.execute(ctx, event.AsDataProvider(), ""); err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []request{
 		{path: "/first", body: map[string]any{"First": "1001"}},
-		{path: "/second", body: map[string]any{"Second": "1001"}},
+		{path: "/sims/001", body: map[string]any{"Second": "1001"}},
+		{path: "/sims/002", body: map[string]any{"Second": "1001"}},
 	} {
 		if got := <-received; !reflect.DeepEqual(got, want) {
 			t.Errorf("expected %v, received %v", want, got)
 		}
+	}
+}
+
+func TestHTTPDiktatURLs(t *testing.T) {
+	const (
+		template       = "https://example.net/sims/<~*iter>"
+		objectTemplate = "https://example.net/sims/<~*iter.ICCID>"
+	)
+	data := utils.MapStorage{
+		utils.MetaReq: map[string]any{
+			"ICCID":  "003",
+			"ICCIDs": []any{"002", "003"},
+		},
+	}
+	if urls, err := httpDiktatURLs("https://example.net/sims/<~*req.ICCID>", data, nil); err != nil {
+		t.Fatal(err)
+	} else if want := []string{"https://example.net/sims/003"}; !reflect.DeepEqual(urls, want) {
+		t.Errorf("expected %v, received %v", want, urls)
+	}
+
+	opts := map[string]any{utils.MetaIterationValues: "001"}
+	if urls, err := httpDiktatURLs(template, data, opts); err != nil {
+		t.Fatal(err)
+	} else if want := []string{"https://example.net/sims/001"}; !reflect.DeepEqual(urls, want) {
+		t.Errorf("expected %v, received %v", want, urls)
+	}
+
+	opts[utils.MetaIterationValues] = []string{"001", "002"}
+	if urls, err := httpDiktatURLs(template, data, opts); err != nil {
+		t.Fatal(err)
+	} else if want := []string{"https://example.net/sims/001", "https://example.net/sims/002"}; !reflect.DeepEqual(urls, want) {
+		t.Errorf("expected %v, received %v", want, urls)
+	}
+
+	opts[utils.MetaIterationValues] = []any{
+		map[string]any{"ICCID": "001"},
+		map[string]any{"ICCID": "002"},
+	}
+	if urls, err := httpDiktatURLs(objectTemplate, data, opts); err != nil {
+		t.Fatal(err)
+	} else if want := []string{"https://example.net/sims/001", "https://example.net/sims/002"}; !reflect.DeepEqual(urls, want) {
+		t.Errorf("expected %v, received %v", want, urls)
+	}
+
+	opts[utils.MetaIterationValues] = "~*req.ICCIDs"
+	if urls, err := httpDiktatURLs(template, data, opts); err != nil {
+		t.Fatal(err)
+	} else if want := []string{"https://example.net/sims/002", "https://example.net/sims/003"}; !reflect.DeepEqual(urls, want) {
+		t.Errorf("expected %v, received %v", want, urls)
+	}
+
+	opts[utils.MetaIterationValues] = "~*req.ICCID"
+	if urls, err := httpDiktatURLs(template, data, opts); err != nil {
+		t.Fatal(err)
+	} else if want := []string{"https://example.net/sims/003"}; !reflect.DeepEqual(urls, want) {
+		t.Errorf("expected %v, received %v", want, urls)
+	}
+
+	opts[utils.MetaIterationValues] = []any{}
+	if urls, err := httpDiktatURLs(template, data, opts); err != nil {
+		t.Fatal(err)
+	} else if len(urls) != 0 {
+		t.Errorf("expected no URLs for an empty list, received %v", urls)
+	}
+
+	opts[utils.MetaIterationValues] = map[string]any{"IMSI": "001"}
+	if _, err := httpDiktatURLs(objectTemplate, data, opts); !errors.Is(err, utils.ErrNotFound) {
+		t.Errorf("expected NOT_FOUND for a missing ICCID, received %v", err)
 	}
 }
 
