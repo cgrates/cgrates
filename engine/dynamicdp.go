@@ -55,7 +55,7 @@ var initialDPPrefixes = utils.NewStringSet([]string{
 	utils.MetaCgrep, utils.MetaRep, utils.MetaAct,
 	utils.MetaEC, utils.MetaUCH, utils.MetaOpts,
 	utils.MetaHdr, utils.MetaTrl, utils.MetaCfg,
-	utils.MetaTenant, utils.MetaTmp})
+	utils.MetaTenant, utils.MetaTmp, utils.MetaSRuns})
 
 func (dDP *DynamicDP) FieldAsInterface(fldPath []string) (val any, err error) {
 	if len(fldPath) == 0 {
