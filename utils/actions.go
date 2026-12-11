@@ -19,7 +19,11 @@ type ActionProfile struct {
 	Weights   DynamicWeights
 	Blockers  DynamicBlockers
 	Schedule  string
-	Targets   map[string]StringSet
+
+	// Targets holds configured IDs by type. For *thresholds, *filters selects
+	// stored ThresholdProfiles using ~*thresholds fields. With *dynamicFilter,
+	// *filters holds configured filter IDs.
+	Targets map[string]StringSet
 
 	Actions []*APAction
 }

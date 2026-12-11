@@ -218,6 +218,60 @@ func TestActionTarget(t *testing.T) {
 	}
 }
 
+func TestMatchThresholdTargets(t *testing.T) {
+	ctx := t.Context()
+	const tenant = "cgrates.org"
+	cfg := config.NewDefaultCGRConfig()
+	locker := engine.NewLocker(cfg)
+	db, err := engine.NewInternalDB(nil, cfg.DbCfg().Items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dbCM := engine.NewDBConnManager(map[string]engine.DataDB{utils.MetaDefault: db}, cfg.DbCfg())
+	dm := engine.NewDataManager(dbCM, cfg, nil, locker)
+	cache := engine.NewCacheS(cfg, nil, nil, nil, locker)
+	dm.SetCache(cache)
+	aS := NewActionS(cfg, cache, engine.NewFilterS(cfg, nil, dm), dm, nil)
+	t.Cleanup(aS.Shutdown)
+
+	// Store profiles without creating runtime thresholds.
+	for _, id := range []string{
+		"THD_1001_DATA_1",
+		"THD_1001_DATA_2",
+		"THD_1002_DATA_1",
+	} {
+		if err := db.SetThresholdProfileDrv(ctx, &utils.ThresholdProfile{Tenant: tenant, ID: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	data := utils.MapStorage{
+		utils.MetaReq: map[string]any{
+			utils.AccountField: "1001",
+			utils.BalanceID:    "DATA",
+		},
+	}
+	profile := &utils.ActionProfile{
+		Tenant: tenant,
+		Targets: map[string]utils.StringSet{
+			utils.MetaFilters: {
+				"*prefix:~*thresholds.ID:THD_<~*req.Account>_<~*req.BalanceID>_": {},
+			},
+		},
+	}
+	got, err := aS.matchThresholdTargets(ctx, profile, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := utils.StringSet{
+		"THD_1001_DATA_1": {},
+		"THD_1001_DATA_2": {},
+	}
+	if !got.Equals(want) {
+		t.Errorf("matchThresholdTargets returned %v, want %v", got, want)
+	}
+}
+
 func TestNewActioner(t *testing.T) {
 	cfg := config.NewDefaultCGRConfig()
 	locker := engine.NewLocker(cfg)

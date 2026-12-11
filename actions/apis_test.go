@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -80,94 +81,138 @@ func TestActionsAPIs(t *testing.T) {
 }
 
 func TestActionsExecuteActionsResetTH(t *testing.T) {
+	ctx := context.Background()
+	const tenant, profileID = "cgrates.org", "ACTP_RESET_THRESHOLDS"
 	cfg := config.NewDefaultCGRConfig()
-	locker := engine.NewLocker(cfg)
 	cfg.GeneralCfg().DefaultCaching = utils.MetaNone
-	cfg.ActionSCfg().Conns[utils.MetaThresholds] = []*config.DynamicConns{{ConnIDs: []string{utils.ConcatenatedKey(utils.MetaInternal, utils.MetaThresholds)}}}
-	dataDB, _ := engine.NewInternalDB(nil, cfg.DbCfg().Items)
+	thresholdConn := utils.ConcatenatedKey(utils.MetaInternal, utils.MetaThresholds)
+	cfg.ActionSCfg().Conns[utils.MetaThresholds] = []*config.DynamicConns{{ConnIDs: []string{thresholdConn}}}
+	locker := engine.NewLocker(cfg)
+	dataDB, err := engine.NewInternalDB(nil, cfg.DbCfg().Items)
+	if err != nil {
+		t.Fatal(err)
+	}
 	dbCM := engine.NewDBConnManager(map[string]engine.DataDB{utils.MetaDefault: dataDB}, cfg.DbCfg())
 	dm := engine.NewDataManager(dbCM, cfg, nil, locker)
 	cacheS := engine.NewCacheS(cfg, nil, nil, nil, locker)
 	dm.SetCache(cacheS)
 	fltrs := engine.NewFilterS(cfg, nil, dm)
 
-	expArgs := &utils.TenantIDWithAPIOpts{
-		TenantID: &utils.TenantID{
-			Tenant: "cgrates.org",
-			ID:     "THD_ID",
-		},
-		APIOpts: map[string]any{
-			utils.OptsActionsProfileIDs: []string{"actPrfID"},
-			utils.MetaEventSource:       utils.MetaActions,
-		},
+	wantOpts := map[string]any{
+		utils.OptsActionsProfileIDs: []string{profileID},
+		utils.MetaEventSource:       utils.MetaActions,
 	}
-	var executed bool
-
-	cc := &mockClientConn{
-		calls: map[string]func(ctx context.Context, args any, reply any) error{
-			utils.ThresholdSv1ResetThreshold: func(ctx context.Context, args, reply any) error {
-				if !reflect.DeepEqual(args, expArgs) {
-					return fmt.Errorf("expected: <%+v>,\nreceived: <%+v>",
-						utils.ToJSON(expArgs), utils.ToJSON(args))
-				}
-				executed = true
-				return nil
-			},
-		},
-	}
+	var resetIDs []string
 	rpcInternal := make(chan birpc.ClientConnector, 1)
-	rpcInternal <- cc
+	rpcInternal <- &mockClientConn{calls: map[string]func(context.Context, any, any) error{
+		utils.ThresholdSv1ResetThreshold: func(_ context.Context, args, _ any) error {
+			req := args.(*utils.TenantIDWithAPIOpts)
+			if req.Tenant != tenant || !reflect.DeepEqual(req.APIOpts, wantOpts) {
+				return fmt.Errorf("unexpected reset request: %s", utils.ToJSON(req))
+			}
+			resetIDs = append(resetIDs, req.ID)
+			return nil
+		},
+	}}
 	cM := engine.NewConnManager(cfg)
 	cM.SetCache(cacheS)
-	cM.AddInternalConn(utils.ConcatenatedKey(utils.MetaInternal, utils.MetaThresholds), utils.ThresholdSv1, rpcInternal)
-
+	cM.AddInternalConn(thresholdConn, utils.ThresholdSv1, rpcInternal)
 	aS := NewActionS(cfg, cacheS, fltrs, dm, cM)
+	t.Cleanup(aS.Shutdown)
 
-	// Set ActionProfile
+	for _, id := range []string{
+		"THD_1001_1",
+		"THD_1001_DAILY_1",
+		"THD_1001_DAILY_2",
+		"THD_1001_MONTHLY_1",
+		"THD_1001:EXTRA",
+	} {
+		if err := dm.SetThresholdProfile(ctx, &utils.ThresholdProfile{Tenant: tenant, ID: id, MinHits: 1}, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, id := range []string{
+		"THD_1001_DAILY_0",
+		"THD_1001_MONTHLY_0",
+	} {
+		if err := dm.SetThresholdProfile(ctx, &utils.ThresholdProfile{Tenant: tenant, ID: id}, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	minHitsFilter := &engine.Filter{
+		Tenant: tenant,
+		ID:     "FLTR_MIN_HITS",
+		Rules: []*engine.FilterRule{{
+			Type:    utils.MetaGreaterOrEqual,
+			Element: "~*thresholds.MinHits",
+			Values:  []string{"1"},
+		}},
+	}
+	if err := dm.SetFilter(ctx, minHitsFilter, true); err != nil {
+		t.Fatal(err)
+	}
 	actPrf := &utils.ActionProfile{
-		Tenant: "cgrates.org",
-		ID:     "actPrfID",
+		Tenant: tenant,
+		ID:     profileID,
 		Actions: []*utils.APAction{
-			{
-				ID:   "actID",
-				Type: utils.MetaResetThreshold,
-			},
+			{ID: "ACT_RESET", Type: utils.MetaResetThreshold},
 		},
 		Targets: map[string]utils.StringSet{
 			utils.MetaThresholds: {
-				"THD_ID": struct{}{},
+				"THD_1001_1":       {},
+				"THD_1001_DAILY_0": {},
+			},
+			utils.MetaFilters: {
+				minHitsFilter.ID: {},
+				"*prefix:~*thresholds.ID:THD_<~*req.Account>_<~*req.Period>_|~*req.LinkedThreshold": {},
 			},
 		},
 	}
-	if err := dm.SetActionProfile(context.Background(), actPrf, true); err != nil {
-		t.Error(err)
+	if err := dm.SetActionProfile(ctx, actPrf, true); err != nil {
+		t.Fatal(err)
 	}
 
-	// ExecuteActions with ResetThreshold
+	// THD_1001_1 is configured and also matches *filters, so it should only reset once
 	ev := &utils.CGREvent{
-		Tenant: "cgrates.org",
-		ID:     "EventExecuteActions",
+		Tenant: tenant,
+		ID:     "reset-thresholds",
 		Event: map[string]any{
 			utils.AccountField: "1001",
+			"Period":           "DAILY",
+			"LinkedThreshold":  "THD_1001_1",
 		},
-		APIOpts: map[string]any{
-			utils.OptsActionsProfileIDs: []string{"actPrfID"},
-		},
+		APIOpts: map[string]any{utils.OptsActionsProfileIDs: []string{profileID}},
 	}
-
 	var reply string
-	if err := aS.V1ExecuteActions(context.Background(), ev,
-		&reply); err != nil {
-		t.Error(err)
-	} else if reply != utils.OK {
-		t.Error("Unexpected reply returned:", reply)
+	if err := aS.V1ExecuteActions(ctx, ev, &reply); err != nil || reply != utils.OK {
+		t.Fatalf("ExecuteActions: reply %q, err %v", reply, err)
+	}
+	slices.Sort(resetIDs)
+	want := []string{
+		"THD_1001_1",
+		"THD_1001_DAILY_0",
+		"THD_1001_DAILY_1",
+		"THD_1001_DAILY_2",
+	}
+	if !slices.Equal(resetIDs, want) {
+		t.Errorf("first reset: got %v, want %v", resetIDs, want)
 	}
 
-	if !executed {
-		t.Errorf("ResetThreshold hasn't been executed")
+	// configured targets were removed on the first run
+	resetIDs = nil
+	ev.Event["Period"] = "MONTHLY"
+	ev.Event["LinkedThreshold"] = "THD_1001:EXTRA"
+	if err := aS.V1ExecuteActions(ctx, ev, &reply); err != nil || reply != utils.OK {
+		t.Fatalf("ExecuteActions: reply %q, err %v", reply, err)
 	}
-
-	dm.DB()[utils.MetaDefault].Flush(utils.EmptyString)
+	slices.Sort(resetIDs)
+	want = []string{
+		"THD_1001:EXTRA",
+		"THD_1001_MONTHLY_1",
+	}
+	if !slices.Equal(resetIDs, want) {
+		t.Errorf("second reset: got %v, want %v", resetIDs, want)
+	}
 }
 
 func TestActionsExecuteActionsResetSQ(t *testing.T) {

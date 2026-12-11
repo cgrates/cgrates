@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/engine"
@@ -69,6 +70,115 @@ func actionTarget(act string) string {
 	}
 }
 
+// targetIDsFromFilters returns target IDs matched by *filters that are not
+// already configured on the profile.
+func (aS *ActionS) targetIDsFromFilters(ctx context.Context, profile *utils.ActionProfile,
+	evNm utils.MapStorage, targetType string) (utils.StringSet, error) {
+	var ids utils.StringSet
+	var err error
+	switch targetType {
+	case utils.MetaThresholds:
+		ids, err = aS.matchThresholdTargets(ctx, profile, evNm)
+	default:
+		return nil, nil
+	}
+	if err != nil || len(ids) == 0 {
+		return ids, err
+	}
+
+	// Configured targets have already been scheduled, so remove them to avoid running twice.
+	for id := range profile.Targets[targetType] {
+		target := utils.NewTenantID(id)
+		// Targets without a tenant prefix belong to profile.Tenant.
+		if target.Tenant != "" && target.Tenant != profile.Tenant {
+			continue
+		}
+		delete(ids, target.ID)
+	}
+	if len(ids) == 0 {
+		return nil, nil
+	}
+
+	// Reset actions split tenant:ID at the first ':', so prefix the tenant
+	// to keep IDs containing ':' intact.
+	tntIDs := make(utils.StringSet, len(ids))
+	for id := range ids {
+		tntIDs.Add(utils.ConcatenatedKey(profile.Tenant, id))
+	}
+	return tntIDs, nil
+}
+
+// matchThresholdTargets returns the IDs of stored threshold profiles matching the target filters.
+func (aS *ActionS) matchThresholdTargets(ctx context.Context, profile *utils.ActionProfile,
+	evNm utils.MapStorage) (utils.StringSet, error) {
+	filterIDs := profile.Targets[utils.MetaFilters].AsOrderedSlice()
+	if len(filterIDs) == 0 {
+		return nil, nil
+	}
+	db, _, err := aS.dm.DBConns().GetConn(utils.MetaThresholdProfiles)
+	if err != nil {
+		return nil, err
+	}
+	prefix := utils.ThresholdProfilePrefix + profile.Tenant + utils.ConcatenatedKeySep
+	keys, err := db.GetKeysForPrefix(ctx, prefix, "")
+	if err != nil {
+		return nil, err
+	}
+
+	dp := &targetDP{
+		DynamicDP: engine.NewDynamicDP(ctx, aS.cfg, profile.Tenant, evNm, aS.fltrS),
+		prefix:    utils.MetaThresholds,
+	}
+	ids := make(utils.StringSet)
+	for _, key := range keys {
+		thresholdProfile, err := aS.dm.GetThresholdProfile(ctx, profile.Tenant, strings.TrimPrefix(key, prefix),
+			true, true, utils.NonTransactional)
+		if err == utils.ErrNotFound {
+			// Profile may have been deleted after listing keys.
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		dp.target = thresholdProfile
+		pass, err := aS.fltrS.PassWithDP(ctx, profile.Tenant, filterIDs, dp)
+		if err != nil {
+			return nil, err
+		}
+		if pass {
+			ids.Add(thresholdProfile.ID)
+		}
+	}
+	return ids, nil
+}
+
+// targetDP reads fields under prefix from target and everything else from DynamicDP
+type targetDP struct {
+	*engine.DynamicDP
+	prefix string
+	target utils.DataProvider
+}
+
+func (dp *targetDP) FieldAsInterface(fldPath []string) (any, error) {
+	if len(fldPath) > 0 && fldPath[0] == dp.prefix {
+		if len(fldPath) == 1 {
+			return dp.target, nil
+		}
+		return dp.target.FieldAsInterface(fldPath[1:])
+	}
+	return dp.DynamicDP.FieldAsInterface(fldPath)
+}
+
+func (dp *targetDP) FieldAsString(fldPath []string) (string, error) {
+	if len(fldPath) > 0 && fldPath[0] == dp.prefix {
+		if len(fldPath) == 1 {
+			return dp.target.String(), nil
+		}
+		return dp.target.FieldAsString(fldPath[1:])
+	}
+	return dp.DynamicDP.FieldAsString(fldPath)
+}
+
 func newScheduledActs(ctx context.Context, tenant, apID, trgTyp, trgID string,
 	ignFilters bool, data utils.MapStorage, acts []actioner) (sActs *scheduledActs) {
 	return &scheduledActs{
@@ -82,15 +192,16 @@ func newScheduledActs(ctx context.Context, tenant, apID, trgTyp, trgID string,
 	}
 }
 
-// scheduled is a set of actions which will be executed directly or by the cron.schedule
+// scheduledActs holds actions that run together, either directly or by cron.
 type scheduledActs struct {
-	tenant     string
-	apID       string
-	trgTyp     string
-	trgID      string
-	ignFilters bool
-	data       utils.MapStorage
-	acts       []actioner
+	tenant           string
+	apID             string
+	trgTyp           string
+	trgID            string
+	targetFromFilter bool
+	ignFilters       bool
+	data             utils.MapStorage
+	acts             []actioner
 }
 
 // Execute notifies possible errors on execution
