@@ -277,12 +277,28 @@ func (aS *ActionS) scheduledActionsForProfile(ctx context.Context, tnt string, c
 			schedActs = append(schedActs, newScheduledActs(ctx, profile.Tenant, profile.ID, trg, trgID,
 				ignoreFilters, evNm, acts))
 		}
+		// *dynamicFilter uses *filters for configured target IDs.
+		if _, hasFilterActions := trgActs[utils.MetaFilters]; hasFilterActions {
+			continue
+		}
+		// Cron reuses these IDs until the profile is rescheduled.
+		extraIDs, err := aS.targetIDsFromFilters(ctx, profile, evNm, trg)
+		if err != nil {
+			utils.Logger.Warning(fmt.Sprintf("<%s> getting targets for ActionProfile <%s:%s>, error: <%s>",
+				utils.ActionS, profile.Tenant, profile.ID, err))
+			return nil, err
+		}
+		for trgID := range extraIDs {
+			sActs := newScheduledActs(ctx, profile.Tenant, profile.ID, trg, trgID, ignoreFilters, evNm, acts)
+			sActs.targetFromFilter = true
+			schedActs = append(schedActs, sActs)
+		}
 	}
 	return schedActs, nil
 }
 
-// asapExecuteActions executes the scheduledActs and removes the executed from database
-// uses locks to avoid concurrent access
+// asapExecuteActions runs the batch under the profile lock. On success it
+// removes the target if its ID was configured in the profile.
 func (aS *ActionS) asapExecuteActions(ctx context.Context, sActs *scheduledActs) error {
 	return aS.dm.Guard(ctx, func(ctx context.Context) (err error) {
 		var ap *utils.ActionProfile
@@ -294,6 +310,9 @@ func (aS *ActionS) asapExecuteActions(ctx context.Context, sActs *scheduledActs)
 			return
 		}
 		if err = sActs.Execute(ctx); err != nil { // cannot remove due to errors on execution
+			return
+		}
+		if sActs.targetFromFilter {
 			return
 		}
 		delete(ap.Targets[sActs.trgTyp], sActs.trgID)
