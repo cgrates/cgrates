@@ -111,6 +111,22 @@ func (cfg *CGRConfig) checkConfigSanity() error {
 				}
 			}
 		}
+		for _, field := range cfg.sessionSCfg.TTLRequestFields {
+			if field.Path == utils.EmptyString {
+				return fmt.Errorf("<%s> %s for %s at %s", utils.SessionS, utils.NewErrMandatoryIeMissing(utils.Path), utils.TTLRequestFieldsCfg, field.Tag)
+			}
+			if err := utils.IsPathValidForExporters(field.Path); err != nil {
+				return fmt.Errorf("<%s> %s for %s at %s", utils.SessionS, err, field.Path, utils.Path)
+			}
+			for _, val := range field.Value {
+				if err := utils.IsPathValidForExporters(val.Path); err != nil {
+					return fmt.Errorf("<%s> %s for %s at %s of %s", utils.SessionS, err, val.Path, utils.Values, utils.TTLRequestFieldsCfg)
+				}
+			}
+			if err := utils.CheckInLineFilter(field.Filters); err != nil {
+				return fmt.Errorf("<%s> %s for %s at %s", utils.SessionS, err, field.Filters, utils.TTLRequestFieldsCfg)
+			}
+		}
 	}
 
 	// FreeSWITCHAgent checks

@@ -116,18 +116,19 @@ type SessionSCfg struct {
 	ChannelSyncInterval time.Duration
 	ChannelSyncTimeout  time.Duration
 	TerminateAttempts   int
+	TTLRequestFields    []*FCTemplate
 	Conns               map[string][]*DynamicConns
 	STIRCfg             *STIRcfg
 	Opts                *SessionsOpts
 }
 
 // loadSessionSCfg loads the SessionS section of the configuration
-func (scfg *SessionSCfg) Load(ctx context.Context, jsnCfg ConfigDB, _ *CGRConfig) (err error) {
+func (scfg *SessionSCfg) Load(ctx context.Context, jsnCfg ConfigDB, cfg *CGRConfig) (err error) {
 	jsnSessionSCfg := new(SessionSJsonCfg)
 	if err = jsnCfg.GetSection(ctx, SessionSJSON, jsnSessionSCfg); err != nil {
 		return
 	}
-	return scfg.loadFromJSONCfg(jsnSessionSCfg)
+	return scfg.loadFromJSONCfg(jsnSessionSCfg, cfg.templates)
 }
 
 func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
@@ -532,7 +533,7 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 	return nil
 }
 
-func (scfg *SessionSCfg) loadFromJSONCfg(jsnCfg *SessionSJsonCfg) (err error) {
+func (scfg *SessionSCfg) loadFromJSONCfg(jsnCfg *SessionSJsonCfg, msgTemplates map[string][]*FCTemplate) (err error) {
 	if jsnCfg == nil {
 		return nil
 	}
@@ -563,6 +564,16 @@ func (scfg *SessionSCfg) loadFromJSONCfg(jsnCfg *SessionSJsonCfg) (err error) {
 	}
 	if jsnCfg.TerminateAttempts != nil {
 		scfg.TerminateAttempts = *jsnCfg.TerminateAttempts
+	}
+	if jsnCfg.TTLRequestFields != nil {
+		if scfg.TTLRequestFields, err = FCTemplatesFromFCTemplatesJSONCfg(*jsnCfg.TTLRequestFields); err != nil {
+			return
+		}
+		if tpls, err := InflateTemplates(scfg.TTLRequestFields, msgTemplates); err != nil {
+			return err
+		} else if tpls != nil {
+			scfg.TTLRequestFields = tpls
+		}
 	}
 	if jsnCfg.Stir != nil {
 		if err = scfg.STIRCfg.loadFromJSONCfg(jsnCfg.Stir); err != nil {
@@ -663,6 +674,13 @@ func (scfg SessionSCfg) AsMapInterface() any {
 	if scfg.ChannelSyncTimeout != 0 {
 		mp[utils.ChannelSyncTimeoutCfg] = scfg.ChannelSyncTimeout.String()
 	}
+	if scfg.TTLRequestFields != nil {
+		ttlRequestFields := make([]map[string]any, len(scfg.TTLRequestFields))
+		for i, item := range scfg.TTLRequestFields {
+			ttlRequestFields[i] = item.AsMapInterface()
+		}
+		mp[utils.TTLRequestFieldsCfg] = ttlRequestFields
+	}
 	return mp
 }
 
@@ -745,6 +763,12 @@ func (scfg SessionSCfg) Clone() (cln *SessionSCfg) {
 		SessionIndexes:      scfg.SessionIndexes.Clone(),
 		STIRCfg:             scfg.STIRCfg.Clone(),
 		Opts:                scfg.Opts.Clone(),
+	}
+	if scfg.TTLRequestFields != nil {
+		cln.TTLRequestFields = make([]*FCTemplate, len(scfg.TTLRequestFields))
+		for i, fld := range scfg.TTLRequestFields {
+			cln.TTLRequestFields[i] = fld.Clone()
+		}
 	}
 	return
 }
@@ -913,6 +937,7 @@ type SessionSJsonCfg struct {
 	ChannelSyncInterval *string                    `json:"channelSyncInterval"`
 	ChannelSyncTimeout  *string                    `json:"channelSyncTimeout"`
 	TerminateAttempts   *int                       `json:"terminateAttempts"`
+	TTLRequestFields    *[]*FcTemplateJsonCfg      `json:"ttlRequestFields"`
 	Stir                *STIRJsonCfg               `json:"stir"`
 	Conns               map[string][]*DynamicConns `json:"conns,omitempty"`
 	Opts                *SessionsOptsJson          `json:"opts"`
@@ -1123,6 +1148,14 @@ func diffSessionSJsonCfg(d *SessionSJsonCfg, v1, v2 *SessionSCfg) *SessionSJsonC
 	}
 	if v1.TerminateAttempts != v2.TerminateAttempts {
 		d.TerminateAttempts = utils.IntPointer(v2.TerminateAttempts)
+	}
+	var ttlReqFlds []*FcTemplateJsonCfg
+	if d.TTLRequestFields != nil {
+		ttlReqFlds = *d.TTLRequestFields
+	}
+	ttlReqFlds = diffFcTemplateJsonCfg(ttlReqFlds, v1.TTLRequestFields, v2.TTLRequestFields)
+	if ttlReqFlds != nil {
+		d.TTLRequestFields = &ttlReqFlds
 	}
 	d.Stir = diffSTIRJsonCfg(d.Stir, v1.STIRCfg, v2.STIRCfg)
 	if !ConnsMapEqual(v1.Conns, v2.Conns) {

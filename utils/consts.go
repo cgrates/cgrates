@@ -537,6 +537,7 @@ const (
 	Error               = "Error"
 	MetaCgreq           = "*cgreq"
 	MetaCgrep           = "*cgrep"
+	MetaSRuns           = "*sRuns"
 	MaxHits             = "MaxHits"
 	MinHits             = "MinHits"
 	Async               = "Async"
@@ -2038,6 +2039,7 @@ const (
 	ChannelSyncIntervalCfg = "channelSyncInterval"
 	ChannelSyncTimeoutCfg  = "channelSyncTimeout"
 	TerminateAttemptsCfg   = "terminateAttempts"
+	TTLRequestFieldsCfg    = "ttlRequestFields"
 	STIRCfg                = "stir"
 
 	AllowedAtestCfg       = "allowedAttest"

@@ -14,6 +14,7 @@ import (
 
 	"github.com/cgrates/birpc"
 	"github.com/cgrates/cgrates/config"
+	"github.com/cgrates/cgrates/ees"
 	"github.com/cgrates/cgrates/engine"
 
 	"github.com/cgrates/cgrates/utils"
@@ -278,6 +279,11 @@ func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.
 	go func(endChan chan struct{}, timer *time.Timer) {
 		select {
 		case <-timer.C:
+			if err := sS.ttlTemplateEvent(s, sS.cfg.SessionSCfg().TTLRequestFields); err != nil {
+				utils.Logger.Warning(
+					fmt.Sprintf("<%s> failed processing ttl event for session <%s>, err: <%s>",
+						utils.SessionS, s.ID, err.Error()))
+			}
 			s.lk.Lock()
 			lastUsage := s.sTerminator.ttl
 			if s.sTerminator.ttlLastUsage != nil {
@@ -295,10 +301,41 @@ func (sS *SessionS) setSTerminator(ctx context.Context, s *session, opts engine.
 	runtime.Gosched() // force context switching
 }
 
+// ttlTemplateEvent generates CGREvent using ttlRequestFields from existing session sRuns
+// and uses as argument to call ProcessEvent
+func (sS *SessionS) ttlTemplateEvent(s *session, tpl []*config.FCTemplate) (err error) {
+	if len(tpl) == 0 || !sS.isSessionRegistered(s.ID, false) {
+		return nil
+	}
+	sRuns := make(utils.MapStorage)
+	s.lk.RLock()
+	for runID, sr := range s.SRuns {
+		sRuns[runID] = utils.MapStorage{
+			utils.Event: utils.MapStorage(sr.CGREvent.Event).Clone(),
+			utils.Opts:  utils.MapStorage(sr.CGREvent.APIOpts).Clone(),
+		}
+	}
+	s.lk.RUnlock()
+	opts := make(utils.MapStorage)
+	processReq := map[string]*utils.OrderedNavigableMap{utils.MetaCgreq: utils.NewOrderedNavigableMap()}
+	expReq := ees.NewExportRequest(map[string]utils.DataStorage{
+		utils.MetaSRuns: sRuns,
+		utils.MetaOpts:  opts,
+	}, s.OriginCGREvent.Tenant, sS.cache, sS.fltrS, processReq,
+		sS.cfg.GeneralCfg().RoundingDecimals, sS.cfg.GeneralCfg().DefaultTimezone)
+	if err = expReq.SetFields(context.Background(), tpl); err != nil {
+		return err
+	}
+	ev := utils.NMAsCGREvent(expReq.ExpData[utils.MetaCgreq], s.OriginCGREvent.Tenant, utils.NestingSep, opts)
+	var evRpl V1ProcessEventReply
+	return sS.BiRPCv1ProcessEvent(context.Background(), ev, &evRpl)
+}
+
 // forceSTerminate is called when a session times-out or it is forced from CGRateS side
 // not thread safe
 func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage time.Duration, tUsage, lastUsed *time.Duration,
 	apiOpts, event map[string]any) (err error) {
+	sess := sS.isSessionRegistered(s.ID, false)
 	if extraUsage != 0 {
 		// for i := range s.SRuns {
 		// 	if _, err = sS.debitSession(ctx, s, i, extraUsage, lastUsed); err != nil {
@@ -318,63 +355,65 @@ func (sS *SessionS) forceSTerminate(ctx context.Context, s *session, extraUsage 
 	}
 	tenant := s.OriginCGREvent.Tenant
 	dP := s.OriginCGREvent.AsDataProvider()
-	// post the URs using ees
-	if ees, errEEs := engine.GetBoolOpts(ctx, tenant, dP, nil,
-		sS.fltrS, sS.cfg.SessionSCfg().Opts.EEs,
-		utils.MetaEEs); errEEs != nil {
-		utils.Logger.Warning(
-			fmt.Sprintf("<%s> error: %s processing event: %+v flag for %s",
-				utils.SessionS, errEEs.Error(), s.asCGREventsMap(), utils.EEs))
-	} else if ees {
-		for _, cgrEv := range s.asCGREventsMap() {
-			if cgrEv.APIOpts == nil {
-				cgrEv.APIOpts = make(map[string]any)
+	if sess {
+		// post the URs using ees
+		if ees, errEEs := engine.GetBoolOpts(ctx, tenant, dP, nil,
+			sS.fltrS, sS.cfg.SessionSCfg().Opts.EEs,
+			utils.MetaEEs); errEEs != nil {
+			utils.Logger.Warning(
+				fmt.Sprintf("<%s> error: %s processing event: %+v flag for %s",
+					utils.SessionS, errEEs.Error(), s.asCGREventsMap(), utils.EEs))
+		} else if ees {
+			for _, cgrEv := range s.asCGREventsMap() {
+				if cgrEv.APIOpts == nil {
+					cgrEv.APIOpts = make(map[string]any)
+				}
+				cgrEv.APIOpts[utils.MetaAttributes] = false
+				cgrEv.APIOpts[utils.MetaChargers] = false
+				cgrEv.SetCloneable(true)
+				if _, err = sS.eesProcessEvent(ctx, cgrEv); err != nil {
+					utils.Logger.Warning(
+						fmt.Sprintf("<%s> error: %s processing event: %+v with %s",
+							utils.SessionS, err.Error(), cgrEv, utils.EEs))
+				}
 			}
-			cgrEv.APIOpts[utils.MetaAttributes] = false
-			cgrEv.APIOpts[utils.MetaChargers] = false
-			cgrEv.SetCloneable(true)
-			if _, err = sS.eesProcessEvent(ctx, cgrEv); err != nil {
+		}
+		// release the resources for the session
+		if resSConns, errR := engine.GetConnIDs(ctx, sS.cfg.SessionSCfg().Conns, utils.MetaResources, tenant, dP, nil, sS.fltrS); errR != nil {
+			utils.Logger.Warning(
+				fmt.Sprintf("<%s> error resolving ResourceS connections: %s", utils.SessionS, errR.Error()))
+		} else if len(resSConns) != 0 {
+			var reply string
+			args := s.OriginCGREvent.Clone()
+			args.ID = utils.UUIDSha1Prefix()
+			args.APIOpts[utils.OptsResourcesUsageID] = s.ID
+			args.APIOpts[utils.OptsResourcesUnits] = 1
+			args.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
+			if err := sS.connMgr.Call(ctx, resSConns,
+				utils.ResourceSv1ReleaseResources,
+				args, &reply); err != nil {
 				utils.Logger.Warning(
-					fmt.Sprintf("<%s> error: %s processing event: %+v with %s",
-						utils.SessionS, err.Error(), cgrEv, utils.EEs))
+					fmt.Sprintf("<%s> error: %s could not release resource with resourceID: %s",
+						utils.SessionS, err.Error(), s.ID))
 			}
 		}
-	}
-	// release the resources for the session
-	if resSConns, errR := engine.GetConnIDs(ctx, sS.cfg.SessionSCfg().Conns, utils.MetaResources, tenant, dP, nil, sS.fltrS); errR != nil {
-		utils.Logger.Warning(
-			fmt.Sprintf("<%s> error resolving ResourceS connections: %s", utils.SessionS, errR.Error()))
-	} else if len(resSConns) != 0 {
-		var reply string
-		args := s.OriginCGREvent.Clone()
-		args.ID = utils.UUIDSha1Prefix()
-		args.APIOpts[utils.OptsResourcesUsageID] = s.ID
-		args.APIOpts[utils.OptsResourcesUnits] = 1
-		args.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
-		if err := sS.connMgr.Call(ctx, resSConns,
-			utils.ResourceSv1ReleaseResources,
-			args, &reply); err != nil {
+		// release the ips for the session
+		if ipsConns, errI := engine.GetConnIDs(ctx, sS.cfg.SessionSCfg().Conns, utils.MetaIPs, tenant, dP, nil, sS.fltrS); errI != nil {
 			utils.Logger.Warning(
-				fmt.Sprintf("<%s> error: %s could not release resource with resourceID: %s",
-					utils.SessionS, err.Error(), s.ID))
-		}
-	}
-	// release the ips for the session
-	if ipsConns, errI := engine.GetConnIDs(ctx, sS.cfg.SessionSCfg().Conns, utils.MetaIPs, tenant, dP, nil, sS.fltrS); errI != nil {
-		utils.Logger.Warning(
-			fmt.Sprintf("<%s> error resolving IPs connections: %s", utils.SessionS, errI.Error()))
-	} else if len(ipsConns) != 0 {
-		var reply string
-		args := s.OriginCGREvent.Clone()
-		args.ID = utils.UUIDSha1Prefix()
-		args.APIOpts[utils.OptsIPsAllocationID] = s.ID
-		args.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
-		if err := sS.connMgr.Call(ctx, ipsConns,
-			utils.IPsV1ReleaseIP,
-			args, &reply); err != nil {
-			utils.Logger.Warning(
-				fmt.Sprintf("<%s> error: %s could not release IP %q",
-					utils.SessionS, err.Error(), s.ID))
+				fmt.Sprintf("<%s> error resolving IPs connections: %s", utils.SessionS, errI.Error()))
+		} else if len(ipsConns) != 0 {
+			var reply string
+			args := s.OriginCGREvent.Clone()
+			args.ID = utils.UUIDSha1Prefix()
+			args.APIOpts[utils.OptsIPsAllocationID] = s.ID
+			args.APIOpts[utils.MetaEventSource] = utils.MetaSessionS
+			if err := sS.connMgr.Call(ctx, ipsConns,
+				utils.IPsV1ReleaseIP,
+				args, &reply); err != nil {
+				utils.Logger.Warning(
+					fmt.Sprintf("<%s> error: %s could not release IP %q",
+						utils.SessionS, err.Error(), s.ID))
+			}
 		}
 	}
 	if errRpl := sS.replicateSessions(ctx, s.ID, false); errRpl != nil {

@@ -828,6 +828,7 @@ func testCGRConfigReloadConfigFromJSONSessionS(t *testing.T) {
 		ClientProtocol:     1,
 		ChannelSyncTimeout: time.Minute,
 		TerminateAttempts:  5,
+		TTLRequestFields:   []*FCTemplate{},
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.NewStringSet([]string{utils.MetaAny}),
 			PayloadMaxduration: -1,
@@ -935,6 +936,7 @@ func testCGRConfigReloadConfigFromStringSessionS(t *testing.T) {
 		ClientProtocol:     1,
 		ChannelSyncTimeout: time.Minute,
 		TerminateAttempts:  5,
+		TTLRequestFields:   []*FCTemplate{},
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.NewStringSet([]string{utils.MetaAny}),
 			PayloadMaxduration: -1,
@@ -1041,6 +1043,7 @@ func testCGRConfigReloadAll(t *testing.T) {
 		ClientProtocol:     1,
 		ChannelSyncTimeout: time.Minute,
 		TerminateAttempts:  5,
+		TTLRequestFields:   []*FCTemplate{},
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.NewStringSet([]string{utils.MetaAny}),
 			PayloadMaxduration: -1,

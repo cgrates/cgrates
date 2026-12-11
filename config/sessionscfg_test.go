@@ -54,6 +54,14 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 		ClientProtocol:      utils.Float64Pointer(2.5),
 		ChannelSyncInterval: utils.StringPointer("10"),
 		TerminateAttempts:   utils.IntPointer(6),
+		TTLRequestFields: &[]*FcTemplateJsonCfg{
+			{
+				Tag:   utils.StringPointer("Account"),
+				Path:  utils.StringPointer("*cgreq.Account"),
+				Type:  utils.StringPointer(utils.MetaVariable),
+				Value: utils.StringPointer("~*sRuns.*primary.Event.Account"),
+			},
+		},
 		Conns: map[string][]*DynamicConns{
 			utils.MetaChargers:    {{ConnIDs: []string{utils.MetaInternal, "*conn1"}}},
 			utils.MetaResources:   {{ConnIDs: []string{utils.MetaInternal, "*conn1"}}},
@@ -331,6 +339,15 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 		ChannelSyncInterval: 10,
 		ChannelSyncTimeout:  60 * time.Second,
 		TerminateAttempts:   6,
+		TTLRequestFields: []*FCTemplate{
+			{
+				Tag:    "Account",
+				Path:   "*cgreq.Account",
+				Type:   utils.MetaVariable,
+				Value:  utils.NewRSRParsersMustCompile("~*sRuns.*primary.Event.Account", utils.InfieldSep),
+				Layout: time.RFC3339,
+			},
+		},
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.StringSet{utils.MetaAny: {}},
 			PayloadMaxduration: -1,
@@ -646,13 +663,13 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 		},
 	}
 	jsonCfg := NewDefaultCGRConfig()
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err != nil {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err != nil {
 		t.Error(err)
 	} else if !reflect.DeepEqual(utils.ToJSON(expected), utils.ToJSON(jsonCfg.sessionSCfg)) {
 		t.Errorf("Expected %+v \n, received %+v", utils.ToJSON(expected), utils.ToJSON(jsonCfg.sessionSCfg))
 	}
 	cfgJSON = nil
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err != nil {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err != nil {
 		t.Error(err)
 	}
 
@@ -678,7 +695,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 	}
 	errExpect := `time: unknown unit "c" in duration "1c"`
 	jsonCfg := NewDefaultCGRConfig()
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.TTL = nil
@@ -690,7 +707,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 			Value:  "1c",
 		},
 	}
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.AutoChargeInterval = nil
@@ -702,7 +719,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 			Value:  "1c",
 		},
 	}
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.TTLLastUsage = nil
@@ -714,7 +731,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 			Value:  "1c",
 		},
 	}
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.TTLLastUsed = nil
@@ -726,7 +743,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 			Value:  "1c",
 		},
 	}
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.TTLUsage = nil
@@ -738,7 +755,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 			Value:  "1c",
 		},
 	}
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.TTLMaxDelay = nil
@@ -751,7 +768,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Accounts = nil
@@ -764,7 +781,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Attributes = nil
@@ -777,7 +794,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Chargers = nil
@@ -790,7 +807,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.ForceUsage = nil
@@ -803,7 +820,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.IPs = nil
@@ -816,7 +833,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.IPsAuthorize = nil
@@ -829,7 +846,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.IPsRelease = nil
@@ -842,7 +859,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.IPsAllocate = nil
@@ -855,7 +872,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Resources = nil
@@ -868,7 +885,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Routes = nil
@@ -881,7 +898,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Stats = nil
@@ -894,7 +911,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Thresholds = nil
@@ -907,7 +924,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Debit = nil
@@ -920,7 +937,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Refund = nil
@@ -933,7 +950,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Initiate = nil
@@ -946,7 +963,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Update = nil
@@ -959,7 +976,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Terminate = nil
@@ -972,7 +989,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Message = nil
@@ -985,7 +1002,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.AttributesDerivedReply = nil
@@ -998,7 +1015,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.BlockerError = nil
@@ -1011,7 +1028,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Rates = nil
@@ -1024,7 +1041,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.ResourcesAuthorize = nil
@@ -1037,7 +1054,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.ResourcesAllocate = nil
@@ -1050,7 +1067,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.ResourcesRelease = nil
@@ -1063,7 +1080,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.ResourcesDerivedReply = nil
@@ -1076,7 +1093,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.RoutesDerivedReply = nil
@@ -1089,7 +1106,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.StatsDerivedReply = nil
@@ -1102,7 +1119,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.ThresholdsDerivedReply = nil
@@ -1115,7 +1132,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.MaxUsage = nil
@@ -1128,7 +1145,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Chargeable = nil
@@ -1141,7 +1158,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.AccountsForceUsage = nil
@@ -1154,7 +1171,7 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.EEs = nil
@@ -1167,10 +1184,34 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		},
 	}
 	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.UR = nil
+
+	/////
+	cfgJSON.TTLRequestFields = &[]*FcTemplateJsonCfg{
+		{
+			Value: utils.StringPointer("a{*"),
+		},
+	}
+	errExpect = "invalid converter terminator in rule: <a{*>"
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
+		t.Errorf("Expected %v \n but received \n %v", errExpect, err)
+	}
+
+	/////
+	cfgJSON.TTLRequestFields = &[]*FcTemplateJsonCfg{
+		{
+			Type:  utils.StringPointer(utils.MetaTemplate),
+			Value: utils.StringPointer("*noTemplate"),
+		},
+	}
+	errExpect = "no template with id: <*noTemplate>"
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != errExpect {
+		t.Errorf("Expected %v \n but received \n %v", errExpect, err)
+	}
+	cfgJSON.TTLRequestFields = nil
 }
 
 func TestSessionSCfgloadFromJsonCfgCase2(t *testing.T) {
@@ -1185,7 +1226,7 @@ func TestSessionSCfgloadFromJsonCfgCase2(t *testing.T) {
 		},
 	}
 	jsonCfg := NewDefaultCGRConfig()
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err != nil {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err != nil {
 		t.Error(err)
 	}
 }
@@ -1196,7 +1237,7 @@ func TestSessionSCfgloadFromJsonCfgCase7(t *testing.T) {
 	}
 	expected := "time: unknown unit \"ss\" in duration \"1ss\""
 	jsonCfg := NewDefaultCGRConfig()
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != expected {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}
 }
@@ -1234,6 +1275,7 @@ func TestSessionSCfgloadFromJsonCfgCase10(t *testing.T) {
 		ChannelSyncInterval: 0,
 		ChannelSyncTimeout:  60 * time.Second,
 		TerminateAttempts:   5,
+		TTLRequestFields:    []*FCTemplate{},
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      utils.StringSet{utils.MetaAny: {}},
 			PayloadMaxduration: -1,
@@ -1322,7 +1364,7 @@ func TestSessionSCfgloadFromJsonCfgCase10(t *testing.T) {
 		},
 	}
 	jsonCfg := NewDefaultCGRConfig()
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err != nil {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err != nil {
 		t.Error(err)
 	} else if !reflect.DeepEqual(jsonCfg.sessionSCfg, expected) {
 		t.Errorf("Expected %+v \n, received %+v", utils.ToJSON(expected), utils.ToJSON(jsonCfg.sessionSCfg))
@@ -1337,7 +1379,7 @@ func TestSessionSCfgloadFromJsonCfgCase11(t *testing.T) {
 	}
 	expected := "time: unknown unit \"ss\" in duration \"1ss\""
 	jsonCfg := NewDefaultCGRConfig()
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != expected {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}
 }
@@ -1363,6 +1405,7 @@ func TestSessionSCfgAsMapInterfaceCase1(t *testing.T) {
 		utils.ChannelSyncIntervalCfg: "1s",
 		utils.ChannelSyncTimeoutCfg:  "1m0s",
 		utils.TerminateAttemptsCfg:   5,
+		utils.TTLRequestFieldsCfg:    []map[string]any{},
 		utils.STIRCfg: map[string]any{
 			utils.AllowedAtestCfg:       []string{"*any"},
 			utils.PayloadMaxdurationCfg: "-1",
@@ -1457,6 +1500,9 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 			},
 			"clientProtocol": 2.0,
 			"terminateAttempts": 10,
+			"ttlRequestFields": [
+				{"tag": "Account", "path": "*cgreq.Account", "type": "*variable", "value": "~*sRuns.*primary.Event.Account"}
+			],
 			"stir": {
 				"allowedAttest": ["any1","any2"],
 				"payloadMaxduration": "1s",
@@ -1500,6 +1546,14 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 		utils.ChannelSyncIntervalCfg: "0",
 		utils.ChannelSyncTimeoutCfg:  "1m0s",
 		utils.TerminateAttemptsCfg:   10,
+		utils.TTLRequestFieldsCfg: []map[string]any{
+			{
+				utils.TagCfg:   "Account",
+				utils.PathCfg:  "*cgreq.Account",
+				utils.TypeCf:   utils.MetaVariable,
+				utils.ValueCfg: "~*sRuns.*primary.Event.Account",
+			},
+		},
 		utils.STIRCfg: map[string]any{
 			utils.AllowedAtestCfg:       []string{"any1", "any2"},
 			utils.PayloadMaxdurationCfg: "1s",
@@ -2517,6 +2571,15 @@ func TestDiffSessionSJsonCfg(t *testing.T) {
 		ClientProtocol:      12.2,
 		ChannelSyncInterval: 1 * time.Second,
 		TerminateAttempts:   3,
+		TTLRequestFields: []*FCTemplate{
+			{
+				Tag:    "Account",
+				Path:   "*cgreq.Account",
+				Type:   utils.MetaVariable,
+				Value:  utils.NewRSRParsersMustCompile("~*sRuns.*primary.Event.Account", utils.InfieldSep),
+				Layout: time.RFC3339,
+			},
+		},
 		STIRCfg: &STIRcfg{
 			AllowedAttest: utils.StringSet{
 				"A_TEST1": {},
@@ -2577,6 +2640,15 @@ func TestDiffSessionSJsonCfg(t *testing.T) {
 		ClientProtocol:      13.2,
 		ChannelSyncInterval: 2 * time.Second,
 		TerminateAttempts:   5,
+		TTLRequestFields: []*FCTemplate{
+			{
+				Tag:    "Terminate",
+				Path:   "*opts.*terminate",
+				Type:   utils.MetaConstant,
+				Value:  utils.NewRSRParsersMustCompile("true", utils.InfieldSep),
+				Layout: time.RFC3339,
+			},
+		},
 		STIRCfg: &STIRcfg{
 			AllowedAttest:      nil,
 			PayloadMaxduration: 4 * time.Second,
@@ -2639,6 +2711,14 @@ func TestDiffSessionSJsonCfg(t *testing.T) {
 		ClientProtocol:      utils.Float64Pointer(13.2),
 		ChannelSyncInterval: utils.StringPointer("2s"),
 		TerminateAttempts:   utils.IntPointer(5),
+		TTLRequestFields: &[]*FcTemplateJsonCfg{
+			{
+				Tag:   utils.StringPointer("Terminate"),
+				Path:  utils.StringPointer("*opts.*terminate"),
+				Type:  utils.StringPointer(utils.MetaConstant),
+				Value: utils.StringPointer("true"),
+			},
+		},
 		Stir: &STIRJsonCfg{
 			Allowed_attest:      nil,
 			Payload_maxduration: utils.StringPointer("4s"),
@@ -2723,6 +2803,15 @@ func TestSessionSCloneSection(t *testing.T) {
 		ClientProtocol:      12.2,
 		ChannelSyncInterval: 1 * time.Second,
 		TerminateAttempts:   3,
+		TTLRequestFields: []*FCTemplate{
+			{
+				Tag:    "Usage",
+				Path:   "*cgreq.Usage",
+				Type:   utils.MetaVariable,
+				Value:  utils.NewRSRParsersMustCompile("~*sRuns.*primary.Opts.*usage", utils.InfieldSep),
+				Layout: time.RFC3339,
+			},
+		},
 		STIRCfg: &STIRcfg{
 			AllowedAttest: utils.StringSet{
 				"A_TEST1": {},
@@ -2769,6 +2858,15 @@ func TestSessionSCloneSection(t *testing.T) {
 		ClientProtocol:      12.2,
 		ChannelSyncInterval: 1 * time.Second,
 		TerminateAttempts:   3,
+		TTLRequestFields: []*FCTemplate{
+			{
+				Tag:    "Usage",
+				Path:   "*cgreq.Usage",
+				Type:   utils.MetaVariable,
+				Value:  utils.NewRSRParsersMustCompile("~*sRuns.*primary.Opts.*usage", utils.InfieldSep),
+				Layout: time.RFC3339,
+			},
+		},
 		STIRCfg: &STIRcfg{
 			AllowedAttest: utils.StringSet{
 				"A_TEST1": {},
@@ -3582,7 +3680,7 @@ func TestSessionSCfgloadFromJsonCfg(t *testing.T) {
 		},
 	}
 	jsonCfg := NewDefaultCGRConfig()
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err != nil {
+	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON, jsonCfg.templates); err != nil {
 		t.Fatal(err)
 	}
 	opts := jsonCfg.sessionSCfg.Opts

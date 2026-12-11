@@ -601,6 +601,7 @@ func TestSmgJsonCfg(t *testing.T) {
 		ChannelSyncInterval: utils.StringPointer("0"),
 		ChannelSyncTimeout:  utils.StringPointer("60s"),
 		TerminateAttempts:   utils.IntPointer(5),
+		TTLRequestFields:    &[]*FcTemplateJsonCfg{},
 		Conns:               map[string][]*DynamicConns{},
 		Stir: &STIRJsonCfg{
 			Allowed_attest:      &[]string{utils.MetaAny},

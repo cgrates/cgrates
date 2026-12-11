@@ -8,6 +8,10 @@ package sessions
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"slices"
 	"sort"
@@ -4245,6 +4249,153 @@ func TestSessionSv1ProcessEventResources(t *testing.T) {
 		}
 		if usage := rs.TotalUsage(); usage != 0 {
 			t.Errorf("RES_1002 usage after cleanup = %v, want 0", usage)
+		}
+	})
+}
+
+func TestSessionSv1ProcessEventTTLTemplate(t *testing.T) {
+	exports := make(chan map[string]any, 10)
+	exportServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var event map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&event); err != nil {
+			t.Errorf("decoding export body: %v", err)
+			return
+		}
+		exports <- event
+	}))
+	defer exportServer.Close()
+
+	ng := engine.TestEngine{
+		ConfigJSON: fmt.Sprintf(`{
+"sessions": {
+	"enabled": true,
+	"conns": {
+		"*rates": [{"connIDs": ["*localhost"]}],
+		"*ees": [{"connIDs": ["*localhost"]}]
+	},
+	"ttlRequestFields": [
+		{"tag": "Account", "path": "*cgreq.Account", "type": "*variable", "value": "~*sRuns.*primary.Event.Account"},
+		{"tag": "Category", "path": "*cgreq.Category", "type": "*variable", "value": "~*sRuns.*primary.Event.Category"},
+		{"tag": "OriginID", "path": "*opts.*originID", "type": "*variable", "value": "~*sRuns.*primary.Opts.*originID"},
+		{"tag": "Usage", "path": "*opts.*usage", "type": "*variable", "value": "~*sRuns.*primary.Opts.*usage"},
+		{"tag": "Session", "path": "*opts.*session", "type": "*constant", "value": "true"},
+		{"tag": "Rates", "path": "*opts.*rates", "type": "*constant", "value": "true"},
+		{"tag": "EEs", "path": "*opts.*ees", "type": "*constant", "value": "true"},
+		{"tag": "Terminate", "path": "*opts.*terminate", "type": "*constant", "value": "true"}
+	]
+},
+"rates": {
+	"enabled": true
+},
+"ees": {
+	"enabled": true,
+	"exporters": [
+		{
+			"id": "ttl_terminate",
+			"type": "*httpJSONMap",
+			"exportPath": "%s",
+			"synchronous": true,
+			"fields": [
+				{"tag": "Account", "path": "*exp.Account", "type": "*variable", "value": "~*req.Account"},
+				{"tag": "Category", "path": "*exp.Category", "type": "*variable", "value": "~*req.Category"},
+				{"tag": "Usage", "path": "*exp.Usage", "type": "*variable", "value": "~*opts.*usage{*duration}"},
+				{"tag": "OriginID", "path": "*exp.OriginID", "type": "*variable", "value": "~*opts.*originID"},
+				{"tag": "Rates", "path": "*exp.Rates", "type": "*variable", "value": "~*opts.*rates"},
+				{"tag": "Terminate", "path": "*exp.Terminate", "type": "*variable", "value": "~*opts.*terminate"},
+				{"tag": "RatesCost", "path": "*exp.RatesCost", "type": "*variable", "value": "~*opts.*ratesCost.Cost"}
+			]
+		}
+	]
+},
+"admins": {
+	"enabled": true
+}
+}`, exportServer.URL),
+		DBCfg:    engine.InternalDBCfg,
+		Encoding: *utils.Encoding,
+	}
+	client, _ := ng.Run(t)
+	engine.WaitForServiceStart(t, client, utils.AdminS, time.Second)
+
+	var reply string
+	if err := client.Call(context.Background(), utils.AdminSv1SetRateProfile,
+		&utils.RateProfileWithAPIOpts{
+			RateProfile: &utils.RateProfile{
+				Tenant:          "cgrates.org",
+				ID:              "RP_1001",
+				FilterIDs:       []string{"*string:~*req.Account:1001"},
+				Weights:         utils.DynamicWeights{{Weight: 0}},
+				MaxCostStrategy: utils.MetaMaxCostDisconnect,
+				Rates: map[string]*utils.Rate{
+					"RT_DEFAULT": {
+						ID:              "RT_DEFAULT",
+						Weights:         utils.DynamicWeights{{Weight: 0}},
+						ActivationTimes: "* * * * *",
+						IntervalRates: []*utils.IntervalRate{
+							{
+								IntervalStart: utils.NewDecimalFromFloat64(0),
+								RecurrentFee:  utils.NewDecimalFromFloat64(0.01),
+								Unit:          utils.NewDecimalFromFloat64(float64(time.Minute)),
+								Increment:     utils.NewDecimalFromFloat64(float64(time.Minute)),
+							},
+						},
+					},
+				},
+			},
+		}, &reply); err != nil {
+		t.Fatalf("AdminSv1SetRateProfile failed: %v", err)
+	}
+
+	t.Run("SessionStart", func(t *testing.T) {
+		var rply V1ProcessEventReply
+		if err := client.Call(context.Background(), utils.SessionSv1ProcessEvent,
+			&utils.CGREvent{
+				Tenant: "cgrates.org",
+				ID:     "TTLTemplateStart",
+				APIOpts: map[string]any{
+					utils.MetaSession:  true,
+					utils.MetaOriginID: "sessionTerminateTTL",
+					utils.OptsSesTTL:   "300ms",
+					utils.MetaUsage:    "60s",
+				},
+				Event: map[string]any{
+					utils.AccountField: "1001",
+					utils.Category:     "call",
+				},
+			}, &rply); err != nil {
+			t.Fatalf("ProcessEvent(*session start) failed: %v", err)
+		}
+		var sessions []*ExternalSession
+		if err := client.Call(context.Background(), utils.SessionSv1GetActiveSessions,
+			new(utils.SessionFilter), &sessions); err != nil {
+			t.Fatal(err)
+		} else if len(sessions) != 1 {
+			t.Fatalf("expected 1 active session, received: %s", utils.ToJSON(sessions))
+		}
+	})
+
+	t.Run("SessionTTLExpired", func(t *testing.T) {
+		exp := map[string]any{
+			"Account":   "1001",
+			"Category":  "call",
+			"Usage":     "1m0s",
+			"OriginID":  "sessionTerminateTTL",
+			"Rates":     "true",
+			"Terminate": "true",
+			"RatesCost": "0.01",
+		}
+		select {
+		case rcv := <-exports:
+			if !reflect.DeepEqual(rcv, exp) {
+				t.Errorf("expected export %s, received %s", utils.ToJSON(exp), utils.ToJSON(rcv))
+			}
+		case <-time.After(2 * time.Second):
+			t.Fatal("no export received for the ttl terminate")
+		}
+		var sessions []*ExternalSession
+		if err := client.Call(context.Background(), utils.SessionSv1GetActiveSessions,
+			new(utils.SessionFilter), &sessions); err == nil || err.Error() != utils.ErrNotFound.Error() {
+			t.Fatalf("expected %v error got %v", utils.ErrNotFound, err)
 		}
 	})
 }
