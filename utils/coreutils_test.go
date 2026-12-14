@@ -2107,7 +2107,6 @@ func TestParseBinarySize(t *testing.T) {
 }
 
 func TestRoundUpNegative(t *testing.T) {
-	t.Skip("Negative should be round the same as positive")
 
 	if rcv := Round(5.123451, 5, MetaRoundingUp); rcv != 5.12346 {
 		t.Errorf("Expecting: %v, received: %v", 5.12346, rcv)
@@ -2136,7 +2135,6 @@ func TestRoundUpNegative(t *testing.T) {
 }
 
 func TestRoundDownNegative(t *testing.T) {
-	t.Skip("Negative should be round the same as positive")
 
 	if rcv := Round(5.123451, 5, MetaRoundingDown); rcv != 5.12345 {
 		t.Errorf("Expecting: %v, received: %v", 5.12345, rcv)

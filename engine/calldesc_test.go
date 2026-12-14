@@ -1866,7 +1866,7 @@ func TestCDDebitBalanceSubjectWithFallback(t *testing.T) {
 		t.Errorf("Account: %v", resAcnt)
 	} else if len(resAcnt.BalanceMap[utils.MetaMonetary]) == 0 ||
 		resAcnt.BalanceMap[utils.MetaMonetary][0].ID != utils.MetaDefault ||
-		resAcnt.BalanceMap[utils.MetaMonetary][0].Value != -0.600013 { // rounding issue
+		resAcnt.BalanceMap[utils.MetaMonetary][0].Value != -0.6 {
 		t.Errorf("Account: %s", utils.ToIJSON(resAcnt))
 	}
 }
