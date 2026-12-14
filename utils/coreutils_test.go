@@ -2105,3 +2105,52 @@ func TestParseBinarySize(t *testing.T) {
 		})
 	}
 }
+
+func TestRoundUpNegative(t *testing.T) {
+
+	if rcv := Round(5.123451, 5, MetaRoundingUp); rcv != 5.12346 {
+		t.Errorf("Expecting: %v, received: %v", 5.12346, rcv)
+	}
+	if rcv := Round(5.123459, 5, MetaRoundingUp); rcv != 5.12346 {
+		t.Errorf("Expecting: %v, received: %v", 5.12346, rcv)
+	}
+
+	if rcv := Round(-5.123451, 5, MetaRoundingUp); rcv != -5.12346 {
+		t.Errorf("Expecting: %v, received: %v", -5.12346, rcv)
+	}
+	if rcv := Round(-5.123459, 5, MetaRoundingUp); rcv != -5.12346 {
+		t.Errorf("Expecting: %v, received: %v", -5.12346, rcv)
+	}
+
+	if rcv := Round(-5.4-0.4, 5, MetaRoundingUp); rcv != -5.8 {
+		t.Errorf("Expecting: %v, received: %v", -5.8, rcv)
+	}
+	if rcv := Round(5.4+0.4, 5, MetaRoundingUp); rcv != 5.8 {
+		t.Errorf("Expecting: %v, received: %v", 5.8, rcv)
+	}
+
+	if rcv := Round(-5.4, 5, MetaRoundingUp); rcv != -5.4 {
+		t.Errorf("Expecting: %v, received: %v", -5.4, rcv)
+	}
+}
+
+func TestRoundDownNegative(t *testing.T) {
+
+	if rcv := Round(5.123451, 5, MetaRoundingDown); rcv != 5.12345 {
+		t.Errorf("Expecting: %v, received: %v", 5.12345, rcv)
+	}
+	if rcv := Round(5.123459, 5, MetaRoundingDown); rcv != 5.12345 {
+		t.Errorf("Expecting: %v, received: %v", 5.12345, rcv)
+	}
+
+	if rcv := Round(-5.123451, 5, MetaRoundingDown); rcv != -5.12345 {
+		t.Errorf("Expecting: %v, received: %v", -5.12345, rcv)
+	}
+	if rcv := Round(-5.123459, 5, MetaRoundingDown); rcv != -5.12345 {
+		t.Errorf("Expecting: %v, received: %v", -5.12345, rcv)
+	}
+
+	if rcv := Round(-5.4, 5, MetaRoundingDown); rcv != -5.4 {
+		t.Errorf("Expecting: %v, received: %v", -5.4, rcv)
+	}
+}
