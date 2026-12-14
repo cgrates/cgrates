@@ -148,6 +148,13 @@ func UUIDSha1Prefix() string {
 //	Round(±Inf) = ±Inf
 //	Round(NaN) = NaN
 func Round(x float64, prec int, method string) float64 {
+	if x < 0 {
+		rounded := Round(-x, prec, method)
+		if rounded == 0 {
+			return 0
+		}
+		return -rounded
+	}
 	var rounder float64
 	maxPrec := 7 // define a max precision to cut float errors
 	if maxPrec < prec {
