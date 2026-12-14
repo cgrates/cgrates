@@ -4248,3 +4248,57 @@ func TestSessionSv1ProcessEventResources(t *testing.T) {
 		}
 	})
 }
+
+func TestSessionSv1ProcessEventNilEvent(t *testing.T) {
+	switch *utils.DBType {
+	case utils.MetaInternal:
+	case utils.MetaRedis, utils.MetaMySQL, utils.MetaMongo, utils.MetaPostgres:
+		t.SkipNow()
+	default:
+		t.Fatal("unsupported dbtype value")
+	}
+
+	ng := engine.TestEngine{
+		ConfigJSON: `{
+"sessions": {
+    "enabled": true
+}
+}`,
+		DBCfg:    engine.InternalDBCfg,
+		Encoding: *utils.Encoding,
+	}
+	client, _ := ng.Run(t)
+
+	nilEventErr := "MANDATORY_IE_MISSING: [Event]"
+
+	var rply V1ProcessEventReply
+	err := client.Call(context.Background(), utils.SessionSv1ProcessEvent,
+		&utils.CGREvent{
+			Tenant: "cgrates.org",
+			ID:     "nilEvent",
+			Event:  nil,
+			APIOpts: map[string]any{
+				utils.MetaOriginID: "nilEventOrigin",
+			},
+		}, &rply)
+	if err != nil && err.Error() == nilEventErr {
+		t.Errorf("nil Event must not be rejected with <%s>", nilEventErr)
+	} else if err != nil {
+		t.Errorf("nil Event with APIOpts: unexpected error: %v", err)
+	}
+
+	var rply2 V1ProcessEventReply
+	err = client.Call(context.Background(), utils.SessionSv1ProcessEvent,
+		&utils.CGREvent{
+			Tenant:  "cgrates.org",
+			ID:      "nilEventNilOpts",
+			Event:   nil,
+			APIOpts: nil,
+		}, &rply2)
+	expErr := "MANDATORY_IE_MISSING: [*originID]"
+	if err != nil && err.Error() == nilEventErr {
+		t.Errorf("nil Event and nil APIOpts must not be rejected with <%s>", nilEventErr)
+	} else if err == nil || err.Error() != expErr {
+		t.Errorf("nil Event and nil APIOpts: expected <%s>, received <%v>", expErr, err)
+	}
+}
