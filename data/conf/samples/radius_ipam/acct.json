@@ -164,7 +164,7 @@
             "tag": "RemoteAddr",
             "path": "*cgreq.RemoteAddr",
             "type": "*variable",
-            "value": "~*vars.RemoteHost:s/(.*):\\d+/${1}/"
+            "value": "~*vars.*remoteAddress:s/(.*):\\d+/${1}/"
           }
         ],
         "replyFields": [

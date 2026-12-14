@@ -82,7 +82,7 @@ func TestProcessRequest(t *testing.T) {
 				Value: utils.NewRSRParsersMustCompile("~*req.SessionId", utils.InfieldSep), Mandatory: true},
 			{Tag: utils.OriginHost,
 				Type: utils.MetaVariable, Path: utils.MetaCgreq + utils.NestingSep + utils.OriginHost,
-				Value: utils.NewRSRParsersMustCompile("~*vars.RemoteHost", utils.InfieldSep), Mandatory: true},
+				Value: utils.NewRSRParsersMustCompile("~*vars.*remoteAddress", utils.InfieldSep), Mandatory: true},
 			{Tag: utils.Category,
 				Type: utils.MetaConstant, Path: utils.MetaCgreq + utils.NestingSep + utils.Category,
 				Value: utils.NewRSRParsersMustCompile(utils.Call, utils.InfieldSep)},
@@ -113,13 +113,13 @@ func TestProcessRequest(t *testing.T) {
 		v.ComputePath()
 	}
 	reqVars := &utils.DataNode{Type: utils.NMMapType, Map: map[string]*utils.DataNode{
-		utils.OriginHost:  utils.NewLeafNode(cfg.DiameterAgentCfg().OriginHost),
-		utils.OriginRealm: utils.NewLeafNode(cfg.DiameterAgentCfg().OriginRealm),
-		utils.ProductName: utils.NewLeafNode(cfg.DiameterAgentCfg().ProductName),
-		utils.MetaApp:     utils.NewLeafNode("appName"),
-		utils.MetaAppID:   utils.NewLeafNode("appID"),
-		utils.MetaCmd:     utils.NewLeafNode("cmdR"),
-		utils.RemoteHost:  utils.NewLeafNode(utils.LocalAddr().String()),
+		utils.OriginHost:        utils.NewLeafNode(cfg.DiameterAgentCfg().OriginHost),
+		utils.OriginRealm:       utils.NewLeafNode(cfg.DiameterAgentCfg().OriginRealm),
+		utils.ProductName:       utils.NewLeafNode(cfg.DiameterAgentCfg().ProductName),
+		utils.MetaApp:           utils.NewLeafNode("appName"),
+		utils.MetaAppID:         utils.NewLeafNode("appID"),
+		utils.MetaCmd:           utils.NewLeafNode("cmdR"),
+		utils.MetaRemoteAddress: utils.NewLeafNode(utils.LocalAddr().String()),
 	}}
 
 	expAPIOpts := map[string]any{

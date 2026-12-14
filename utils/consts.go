@@ -645,7 +645,7 @@ const (
 	IdxCombination         = "]["
 
 	MetaMemory           = "*memory"
-	RemoteHost           = "RemoteHost"
+	MetaRemoteAddress    = "*remoteAddress"
 	Local                = "local"
 	TCP                  = "tcp"
 	UDP                  = "udp"

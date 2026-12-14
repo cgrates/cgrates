@@ -284,7 +284,7 @@ func (sa *SIPAgent) answerMessage(messageStr, addr string, write func(ans []byte
 	return
 }
 
-func (sa *SIPAgent) handleMessage(sipMessage sipingo.Message, remoteHost string) (sipAnswer sipingo.Message) {
+func (sa *SIPAgent) handleMessage(sipMessage sipingo.Message, remoteAddress string) (sipAnswer sipingo.Message) {
 	if sa.caps.IsLimited() {
 		if err := sa.caps.Allocate(); err != nil {
 			return bareSipErr(sipMessage, "SIP/2.0 503 Service Unavailable")
@@ -306,8 +306,8 @@ func (sa *SIPAgent) handleMessage(sipMessage sipingo.Message, remoteHost string)
 	reqVars := &utils.DataNode{
 		Type: utils.NMMapType,
 		Map: map[string]*utils.DataNode{
-			utils.RemoteHost: utils.NewLeafNode(remoteHost),
-			method:           utils.NewLeafNode(sipMessage.MethodFrom(requestHeader)),
+			utils.MetaRemoteAddress: utils.NewLeafNode(remoteAddress),
+			method:                  utils.NewLeafNode(sipMessage.MethodFrom(requestHeader)),
 		},
 	}
 	// build the negative error answer
@@ -348,13 +348,13 @@ func (sa *SIPAgent) handleMessage(sipMessage sipingo.Message, remoteHost string)
 	if err != nil { // write err message on conection 500 Server Error
 		utils.Logger.Warning(
 			fmt.Sprintf("<%s> error: %s processing message: %s from %s",
-				utils.SIPAgent, err.Error(), sipMessage, remoteHost))
+				utils.SIPAgent, err.Error(), sipMessage, remoteAddress))
 		return sErr
 	}
 	if !processed {
 		utils.Logger.Warning(
 			fmt.Sprintf("<%s> no request processor enabled, ignoring message %s from %s",
-				utils.SIPAgent, sipMessage, remoteHost))
+				utils.SIPAgent, sipMessage, remoteAddress))
 		return
 	}
 	if rplyNM.Empty() { // if we do not populate the reply with any field we do not send any reply back
