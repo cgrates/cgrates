@@ -42,11 +42,14 @@ func parseParamStringToMap(paramStr string, targetMap map[string]any) error {
 //	 4 MaxHits: integer
 //	 5 MinHits: integer
 //	 6 MinSleep: duration
-//	 7 Blocker: bool, should always be true
-//	 8 ActionProfileIDs: strings separated by "&".
-//	 9 Async: bool
-//	10 EeIDs: strings separated by "&".
-//	11 APIOpts: set of key-value pairs (separated by "&").
+//	 7 Opts: set of key-value pairs (separated by "&").
+//	 8 Message: string
+//	 9 Blocker: bool, should always be true
+//	10 AttributeIDs: strings separated by "&".
+//	11 ActionProfileIDs: strings separated by "&".
+//	12 Async: bool
+//	13 EeIDs: strings separated by "&".
+//	14 APIOpts: set of key-value pairs (separated by "&").
 //
 // Parameters are separated by ";" and must be provided in the specified order.
 type actDynamicThreshold struct {
@@ -89,8 +92,8 @@ func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorag
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
-		if len(params) != 13 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 12", len(params))
+		if len(params) != 15 {
+			return fmt.Errorf("invalid number of parameters <%d> expected 15", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
@@ -141,37 +144,46 @@ func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorag
 				return err
 			}
 		}
-		// populate Threshold's Blocker
+		// populate Threshold's Opts
 		if params[7] != utils.EmptyString {
-			args.Blocker, err = strconv.ParseBool(params[7])
+			args.Opts = make(map[string]any)
+			if err := parseParamStringToMap(params[7], args.Opts); err != nil {
+				return err
+			}
+		}
+		// populate Threshold's Message
+		args.Message = params[8]
+		// populate Threshold's Blocker
+		if params[9] != utils.EmptyString {
+			args.Blocker, err = strconv.ParseBool(params[9])
 			if err != nil {
 				return err
 			}
 		}
 		// populate Threshold's AttributeIDs
-		if params[8] != utils.EmptyString {
-			args.AttributeIDs = strings.Split(params[8], utils.ANDSep)
+		if params[10] != utils.EmptyString {
+			args.AttributeIDs = strings.Split(params[10], utils.ANDSep)
 		}
 		// populate Threshold's ActionProfileIDs
-		if params[9] != utils.EmptyString {
-			args.ActionProfileIDs = strings.Split(params[9], utils.ANDSep)
+		if params[11] != utils.EmptyString {
+			args.ActionProfileIDs = strings.Split(params[11], utils.ANDSep)
 		}
 		// populate Threshold's Async bool
-		if params[10] != utils.EmptyString {
-			args.Async, err = strconv.ParseBool(params[10])
+		if params[12] != utils.EmptyString {
+			args.Async, err = strconv.ParseBool(params[12])
 			if err != nil {
 				return err
 			}
 		}
 		// populate Threshold's EeIDs
-		if params[11] != utils.EmptyString {
-			args.EeIDs = strings.Split(params[11], utils.ANDSep)
+		if params[13] != utils.EmptyString {
+			args.EeIDs = strings.Split(params[13], utils.ANDSep)
 			utils.Logger.Crit(args.EeIDs[0])
 
 		}
 		// populate Threshold's APIOpts
-		if params[12] != utils.EmptyString {
-			if err := parseParamStringToMap(params[12], args.APIOpts); err != nil {
+		if params[14] != utils.EmptyString {
+			if err := parseParamStringToMap(params[14], args.APIOpts); err != nil {
 				return err
 			}
 		}

@@ -241,6 +241,8 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 					MaxHits:   1,
 					MinHits:   1,
 					MinSleep:  1 * time.Second,
+					Opts:      map[string]any{"key0": "conn1", "key2": "val2"},
+					Message:   "credit:low",
 					Blocker:   true,
 					Weights: utils.DynamicWeights{
 						&utils.DynamicWeight{Weight: 20.0},
@@ -262,7 +264,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_1001;*string:~*req.Account:1001;&20;1;1;1s;true;;ACT_LOG_WARNING;true;eeID1&eeID2;key:value",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_1001;*string:~*req.Account:1001;&20;1;1;1s;key0:conn1&key2:val2;credit:low;true;;ACT_LOG_WARNING;true;eeID1&eeID2;key:value",
 					},
 				},
 			},
@@ -299,7 +301,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_<~*req.Account>;*string:~*req.Account:<~*req.Account>;&20;1;1;1s;true;;ACT_LOG_WARNING;true;eeID1&eeID2;key:value",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_<~*req.Account>;*string:~*req.Account:<~*req.Account>;&20;1;1;1s;;;true;;ACT_LOG_WARNING;true;eeID1&eeID2;key:value",
 					},
 				},
 			},
@@ -333,7 +335,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_1001;;;;;;;;;;;",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_1001;;;;;;;;;;;;;",
 					},
 				},
 			},
@@ -355,7 +357,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 			diktats: []*utils.APDiktat{{
 				ID: "d1",
 				Opts: map[string]any{
-					utils.MetaTemplate: "cgrates.org;THD_ACNT_1001;;;;;;;;ACT_LOG_WARNING;;eeID1&eeID2;",
+					utils.MetaTemplate: "cgrates.org;THD_ACNT_1001;;;;;;;;;;ACT_LOG_WARNING;;eeID1&eeID2;",
 				},
 			}},
 		},
@@ -375,7 +377,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 			diktats: []*utils.APDiktat{{
 				ID: "d1",
 				Opts: map[string]any{
-					utils.MetaTemplate: "cgrates.org;THD_ACNT_1001;;;;;;;;;true;;key:value",
+					utils.MetaTemplate: "cgrates.org;THD_ACNT_1001;;;;;;;;;;;true;;key:value",
 				},
 			}},
 		},
@@ -408,7 +410,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_1005;*string:~*req.Account:1005;;invalid;1;1s;true;;ACT_LOG_WARNING;true;eeID5;key:value",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_1005;*string:~*req.Account:1005;;invalid;1;1s;;;true;;ACT_LOG_WARNING;true;eeID5;key:value",
 					},
 				},
 			},
@@ -423,7 +425,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_1006;*string:~*req.Account:1006;&20;1;1;invalid;true;;ACT_LOG_WARNING;true;eeID6;key:value",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_1006;*string:~*req.Account:1006;&20;1;1;invalid;;;true;;ACT_LOG_WARNING;true;eeID6;key:value",
 					},
 				},
 			},
@@ -438,7 +440,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_1010;;&20&&30;1;1;1s;true;;ACT_LOG_WARNING;true;eeID10;key:value",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_1010;;&20&&30;1;1;1s;;;true;;ACT_LOG_WARNING;true;eeID10;key:value",
 					},
 				},
 			},
@@ -453,7 +455,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_1011;;w1&invalid;1;1;1s;true;;ACT_LOG_WARNING;true;eeID11;key:value",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_1011;;w1&invalid;1;1;1s;;;true;;ACT_LOG_WARNING;true;eeID11;key:value",
 					},
 				},
 			},
@@ -468,7 +470,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_1012;;;;1;1;1s;true;;ACT_LOG_WARNING;true;eeID12;keyvalue",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_1012;;;;1;1;1s;;true;;ACT_LOG_WARNING;true;eeID12;keyvalue",
 					},
 				},
 			},
@@ -483,7 +485,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;THD_ACNT_1014;*string:~*req.Account:1014;;1;1;1s;notbool;;ACT_LOG_WARNING;true;eeID14;key:value",
+						utils.MetaTemplate: "cgrates.org;THD_ACNT_1014;*string:~*req.Account:1014;;1;1;1s;;;notbool;;ACT_LOG_WARNING;true;eeID14;key:value",
 					},
 				},
 			},

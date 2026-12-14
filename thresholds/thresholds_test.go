@@ -7,13 +7,16 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"maps"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
 
+	"github.com/cgrates/birpc"
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/engine"
 	"github.com/cgrates/cgrates/utils"
@@ -1393,5 +1396,113 @@ func TestThresholdSmatchingThresholdsForEventWeightErr(t *testing.T) {
 	expErr := "Unsupported filter Type: *stirng"
 	if _, _, err := tS.matchingThresholdsForEvent(context.Background(), args.Tenant, args); err.Error() != expErr || err == nil {
 		t.Errorf("Expected error <%v>, Received <%v>", expErr, err)
+	}
+}
+
+// thdTestActionS mocks ActionSv1.ExecuteActions, keeping the options of the received events
+type thdTestActionS struct {
+	mu   sync.Mutex       // protects opts, the asynchronous thresholds calling concurrently
+	opts []map[string]any // options of the events received by ActionS
+}
+
+func (aS *thdTestActionS) Call(_ context.Context, serviceMethod string, args, reply any) error {
+	if serviceMethod != utils.ActionSv1ExecuteActions {
+		return utils.ErrNotImplemented
+	}
+	aS.mu.Lock()
+	aS.opts = append(aS.opts, maps.Clone(args.(*utils.CGREvent).APIOpts))
+	aS.mu.Unlock()
+	*reply.(*string) = utils.OK
+	return nil
+}
+
+func TestThresholdsProcessEventMessage(t *testing.T) {
+	for _, async := range []bool{false, true} {
+		t.Run(fmt.Sprintf("Async%t", async), func(t *testing.T) {
+			testThresholdsProcessEventMessage(t, async)
+		})
+	}
+}
+
+// testThresholdsProcessEventMessage checks the options ThresholdS passes to ActionS for every triggered threshold,
+// including the Opts of the profile, which must not reach the actions of the next threshold
+func testThresholdsProcessEventMessage(t *testing.T, async bool) {
+	cfg := config.NewDefaultCGRConfig()
+	cfg.ThresholdSCfg().Conns = map[string][]*config.DynamicConns{
+		utils.MetaActions: {{ConnIDs: []string{utils.ConcatenatedKey(utils.MetaInternal, utils.MetaActions)}}},
+	}
+	locker := engine.NewLocker(cfg)
+	data, _ := engine.NewInternalDB(nil, cfg.DbCfg().Items)
+	dm := engine.NewDataManager(engine.NewDBConnManager(map[string]engine.DataDB{utils.MetaDefault: data}, cfg.DbCfg()), cfg, nil, locker)
+	cacheS := engine.NewCacheS(cfg, nil, nil, nil, locker)
+	dm.SetCache(cacheS)
+	aS := new(thdTestActionS) // ActionS receiving the triggered thresholds
+	aSCh := make(chan birpc.ClientConnector, 1)
+	aSCh <- aS
+	cM := engine.NewConnManager(cfg)
+	cM.SetCache(cacheS)
+	cM.AddInternalConn(utils.ConcatenatedKey(utils.MetaInternal, utils.MetaActions), utils.ActionSv1, aSCh)
+	tS := NewThresholdService(cfg, dm, cacheS, engine.NewFilterS(cfg, cM, dm), cM)
+	for _, thPrf := range []*utils.ThresholdProfile{
+		{
+			Tenant:           "cgrates.org",
+			ID:               "TH_DATA_EXHAUSTED",
+			FilterIDs:        []string{"*string:~*req.Account:1001"},
+			MaxHits:          -1,
+			Weights:          utils.DynamicWeights{{Weight: 20}},
+			ActionProfileIDs: []string{"ACT_SY_PUBLISH"},
+			Opts:             map[string]any{"key0": "conn1", "custom": "th"},
+			Message:          "data_quota:exhausted",
+			Async:            async,
+		},
+		{
+			Tenant:           "cgrates.org",
+			ID:               "TH_NO_MESSAGE",
+			FilterIDs:        []string{"*string:~*req.Account:1001"},
+			MaxHits:          -1,
+			Weights:          utils.DynamicWeights{{Weight: 10}},
+			ActionProfileIDs: []string{"ACT_LOG"},
+			Async:            async,
+		},
+	} {
+		if err := dm.SetThresholdProfile(context.Background(), thPrf, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := tS.processEvent(context.Background(), "cgrates.org", &utils.CGREvent{
+		Tenant:  "cgrates.org",
+		ID:      "ThdProcessEventMessage",
+		Event:   map[string]any{utils.AccountField: "1001"},
+		APIOpts: map[string]any{"custom": "ev"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var opts []map[string]any // options received by ActionS
+	for range 100 {
+		aS.mu.Lock()
+		opts = slices.Clone(aS.opts)
+		aS.mu.Unlock()
+		if len(opts) == 2 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if len(opts) != 2 {
+		t.Fatalf("expected 2 executions, received: %s", utils.ToJSON(opts))
+	}
+	if _, has := opts[0][utils.OptsThresholdMessage]; !has { // asynchronous calls arrive in any order
+		opts[0], opts[1] = opts[1], opts[0]
+	}
+	if msg := opts[0][utils.OptsThresholdMessage]; msg != "data_quota:exhausted" {
+		t.Errorf("expected the message of the threshold, received: %v", msg)
+	}
+	if msg, has := opts[1][utils.OptsThresholdMessage]; has {
+		t.Errorf("message of the other threshold passed further: %v", msg)
+	}
+	if opts[0]["key0"] != "conn1" || opts[0]["custom"] != "th" {
+		t.Errorf("expected the opts of the threshold, received: %s", utils.ToJSON(opts[0]))
+	}
+	if _, has := opts[1]["key0"]; has || opts[1]["custom"] != "ev" {
+		t.Errorf("expected the opts of the event, received: %s", utils.ToJSON(opts[1]))
 	}
 }

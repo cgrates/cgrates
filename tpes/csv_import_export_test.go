@@ -356,6 +356,7 @@ func TestCSVImportExport(t *testing.T) {
 				utils.MaxHits:          "10",
 				utils.MinHits:          "1",
 				utils.MinSleep:         "1s",
+				utils.Opts:             "*agentConnIDs:conn1",
 				utils.Blocker:          "true",
 				utils.AttributeIDs:     "attr1;attr2",
 				utils.ActionProfileIDs: "ap1",
