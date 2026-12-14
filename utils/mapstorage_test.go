@@ -903,3 +903,33 @@ func TestMSgetPathFromValue(t *testing.T) {
 		)
 	}
 }
+
+func TestMapStorageAppend(t *testing.T) {
+	ms := MapStorage{"single": "a", "map": map[string]any{}}
+	for _, fld := range [][]string{
+		{"new"},              // creates the slice
+		{"new"},              // appends to the slice
+		{"single"},           // promotes the existing value to a slice
+		{"nested", "a", "b"}, // creates the maps on the path
+		{"map", "c"},         // goes through a map[string]any
+	} {
+		if err := ms.Append(fld, "v"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exp := MapStorage{
+		"single": []any{"a", "v"},
+		"map":    map[string]any{"c": []any{"v"}},
+		"new":    []any{"v", "v"},
+		"nested": MapStorage{"a": MapStorage{"b": []any{"v"}}},
+	}
+	if !reflect.DeepEqual(exp, ms) {
+		t.Errorf("expected %s, received %s", ToJSON(exp), ToJSON(ms))
+	}
+	if err := ms.Append(nil, "v"); err != ErrWrongPath {
+		t.Errorf("expected %v, received %v", ErrWrongPath, err)
+	}
+	if err := ms.Append([]string{"single", "x"}, "v"); err != ErrWrongPath {
+		t.Errorf("expected %v, received %v", ErrWrongPath, err)
+	}
+}
