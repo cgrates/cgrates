@@ -633,7 +633,7 @@ const CGRATES_CFG_JSON = `
 	},																		
   "opts": {
 
-        // "*accounts": [
+        // "*accounts": [               // enable AccountS processing, together with *authorize or *debit
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -641,7 +641,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*accountsAuthorize": [
+        // "*accountsAuthorize": [      // authorize usage with AccountS and return the maximum usage
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -649,7 +649,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*accountsDebit": [
+        // "*accountsDebit": [           // debit the usage through AccountS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -665,7 +665,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*accountsRefund": [
+        // "*accountsRefund": [          // refund the charges found in *accountsCost through AccountS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -673,7 +673,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-		// "*alterableFields": [
+		// "*alterableFields": [         // event fields that can be overwritten when updating an existing session run, none by default
 		//  {
 		//      "tenant": "*any",
         //      "filterIDs": [],
@@ -993,7 +993,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*terminate": [
+        // "*terminate": [                // terminate the session
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1001,7 +1001,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*thresholds": [
+        // "*thresholds": [                // process the event with ThresholdS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1081,7 +1081,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ur": [
+        // "*ur": [                       // include the usage records in the reply
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1443,7 +1443,7 @@ const CGRATES_CFG_JSON = `
 		// 		"value": "1"
 		// 	}
 		// ],	
-		// "*profileIDs": [
+		// "*profileIDs": [             // select the attribute profiles processing the event
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
@@ -1544,21 +1544,21 @@ const CGRATES_CFG_JSON = `
     "notExistsIndexedFields": [],	// query indexes based on these fields for faster processing
     "nestedFields": false,		// determines which field is checked when matching indexed filters(true: all; false: only the one on the first level)
     "opts":{
-	// "*allocationID": [
+	// "*allocationID": [       // ID identifying the IP allocation
 	//     {
 	// 		"tenant": "*any",
 	// 		"filterIDs": [],
 	// 		"value": ""
 	//     }
 	// ],
-	// "*ttl": [
+	// "*ttl": [                 // time after which the IP allocation expires
 	//     {
 	// 		"tenant": "*any",
 	// 		"filterIDs": [],
 	// 		"value": "72h"
 	//     }
 	// ],
-	// "*units": [
+	// "*units": [                // number of IP units requested
 	//     {
 	// 		"tenant": "*any",
 	// 		"filterIDs": [],
@@ -1598,7 +1598,7 @@ const CGRATES_CFG_JSON = `
 	"notExistsIndexedFields": [],	// query indexes based on these fields for faster processing
 	"nestedFields": false,		// determines which field is checked when matching indexed filters(true: all; false: only the one on the first level)
 	"opts": {
-		// "*profileIDs": [
+		// "*profileIDs": [             // select the stat queue profiles processing the event
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
@@ -1612,7 +1612,7 @@ const CGRATES_CFG_JSON = `
 		// 		"value": false
 		// 	}
 		// ],	
-		// "*roundingDecimals": [	// ignore the filters for statIDs
+		// "*roundingDecimals": [	// number of decimals used for rounding metric values
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
@@ -1665,7 +1665,7 @@ const CGRATES_CFG_JSON = `
 		// 		"value": false
 		// 	}
 		// ],	
-		// "*thresholdsIDs": [
+		// "*thresholdsIDs": [          // select the threshold profiles processing the event 
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
@@ -1787,56 +1787,56 @@ const CGRATES_CFG_JSON = `
 	},		
 	"defaultRatio":1,		// default ratio used in case of *load strategy
 	"opts":{
-		// "*context": [
+		// "*context": [             // context sent to AttributeS when altering the event before route queries
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": "*routes"
 		// 	}
 		// ],
-		// "*ignoreErrors": [
+		// "*ignoreErrors": [        // skip and log routes that return errors instead of failing the request
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": "false"
 		// 	}
 		// ],
-		// "*limit": [
+		// "*limit": [               // maximum number of routes returned
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": 1
 		// 	}
 		// ],		
-		// "*maxCost": [
+		// "*maxCost": [             // exclude routes with a cost above this value
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": ""
 		// 	}
 		// ],
-		// "*maxItems": [
+		// "*maxItems": [            // fail the request if offset plus the number of routes exceeds this value
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": 1
 		// 	}
 		// ],
-		// "*offset": [
+		// "*offset": [              // number of routes skipped from the start of the result
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": 1
 		// 	}
 		// ],
-		// "*profileCount": [
+		// "*profileCount": [        // maximum number of matching route profiles to process
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": "1"
 		// 	}
 		// ],
-		// "*usage": [
+		// "*usage": [               // usage used for route cost calculation
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
@@ -2200,7 +2200,7 @@ const CGRATES_CFG_JSON = `
 	},				
 	"cleanupInterval": "1h",			// the interval we clean the db
 	"opts":{
-		// "*exporterIDs": [
+		// "*exporterIDs": [            // select the exporters processing the event
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
@@ -2663,7 +2663,7 @@ const CGRATES_CFG_JSON = `
 		// 		"value": 1
 		// 	}
 		// ],
-		// "*profileIDs": [
+		// "*profileIDs": [          // select the action profiles to execute 
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
@@ -2716,7 +2716,7 @@ const CGRATES_CFG_JSON = `
 	"maxIterations": 1000,		// maximum number of iterations
 	"maxUsage": "72h",		// maximum time of usage
 	"opts":{
-		// "*profileIDs": [
+		// "*profileIDs": [            // select the account profiles used for processing
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
