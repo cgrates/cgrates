@@ -681,7 +681,7 @@ const CGRATES_CFG_JSON = `
 		//  }
 		// ],
 
-        // "*attributes": [
+        // "*attributes": [              // enable AttributeS processing for the event
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -697,7 +697,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*authorize": [
+        // "*authorize": [                      // authorize the event with the enabled subsystems
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -705,7 +705,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*autoChargeInterval": [
+        // "*autoChargeInterval": [             // interval of automatic charging, 0 disables it
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -713,7 +713,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*autoChargeMinGranted": [
+        // "*autoChargeMinGranted": [           // disconnect the session if the usage granted on auto charge is below this value
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -721,7 +721,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*autoChargeUsage": [
+        // "*autoChargeUsage": [                // usage charged on each auto charge, defaults to *autoChargeInterval
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -729,7 +729,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*blockerError": [
+        // "*blockerError": [                   // abort on subsystem errors instead of continuing
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -745,7 +745,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*chargers": [
+        // "*chargers": [                   // process the event with ChargerS, which multiplies it into one event per run
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -753,7 +753,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*cgrID": [
+        // "*cgrID": [                      // CGRID of the event
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -761,7 +761,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*debit": [
+        // "*debit": [                      // debit the event through AccountS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -769,7 +769,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ees": [
+        // "*ees": [                         // export the event through EEs
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -793,7 +793,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*hostID": [
+        // "*hostID": [                    // used to compute the CGRID of the event
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -809,7 +809,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*interimConsumed": [
+        // "*interimConsumed": [           // usage actually consumed from the previous interim usage, used to correct it
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -817,7 +817,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*interimUsage": [
+        // "*interimUsage": [              // usage to debit for the current update, defaults to the event's *usage
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -825,7 +825,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ips": [
+        // "*ips": [                        // enable IPs processing, together with *authorize
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -833,7 +833,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ipsAllocate": [
+        // "*ipsAllocate": [                 // allocate the IP through IPs
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -841,7 +841,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ipsAuthorize": [
+        // "*ipsAuthorize": [                // authorize IP allocation through IPs
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -849,7 +849,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ipsRelease": [
+        // "*ipsRelease": [                  // release the IP allocation through IPs
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -873,7 +873,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*originID": [
+        // "*originID": [                    // used to compute the CGRID of the event
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -881,7 +881,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*rates": [
+        // "*rates": [                       // enable RateS processing, returning the cost of the event
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -889,7 +889,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*refund": [
+        // "*refund": [                      // refund the event, together with *accounts
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -897,7 +897,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*resources": [
+        // "*resources": [                   // enable ResourceS processing, together with *authorize
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -905,7 +905,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*resourcesAllocate": [
+        // "*resourcesAllocate": [           // allocate resources through ResourceS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -913,7 +913,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*resourcesAuthorize": [
+        // "*resourcesAuthorize": [          // authorize resource usage through ResourceS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -929,7 +929,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*resourcesRelease": [
+        // "*resourcesRelease": [              // release resource usage through ResourceS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -937,7 +937,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*resourcesUnits": [
+        // "*resourcesUnits": [                // number of resource units requested
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -945,7 +945,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*resourcesUsageID": [
+        // "*resourcesUsageID": [               // ID under which the resource usage is recorded
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -953,7 +953,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*routes": [
+        // "*routes": [                         // enable RouteS processing, returning the routes for the event
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -969,7 +969,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*session": [
+        // "*session": [                        // create or update a session for the event
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -977,7 +977,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*stats": [
+        // "*stats": [                           // process the event with StatS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -993,7 +993,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*terminate": [                // terminate the session
+        // "*terminate": [                       // terminate the session
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1001,7 +1001,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*thresholds": [                // process the event with ThresholdS
+        // "*thresholds": [                      // process the event with ThresholdS
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1017,7 +1017,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*totalUsage": [
+        // "*totalUsage": [                     // total usage of the session so far, used to compute the next debit
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1025,7 +1025,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ttl": [
+        // "*ttl": [                            // terminate the session if not updated within this period, 0 disables it
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1033,7 +1033,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ttlLastUsage": [
+        // "*ttlLastUsage": [                   // last usage on TTL termination, defaults to *ttl
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1041,7 +1041,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ttlLastUsed": [
+        // "*ttlLastUsed": [                    // last used value applied to the session on TTL termination
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1049,7 +1049,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ttlMaxDelay": [
+        // "*ttlMaxDelay": [                   // maximum random delay added to *ttl
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1057,7 +1057,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*ttlUsage": [
+        // "*ttlUsage": [                      // total usage to end the session with on TTL termination
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1073,7 +1073,7 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*usage": [
+        // "*usage": [                         // usage of the event, also the default for *interimUsage
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1509,21 +1509,21 @@ const CGRATES_CFG_JSON = `
 	"notExistsIndexedFields": [],	// query indexes based on these fields for faster processing
 	"nestedFields": false,		// determines which field is checked when matching indexed filters(true: all; false: only the one on the first level)
 	"opts":{
-		// "*units": [
+		// "*units": [               // number of resource units requested
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": 1
 		// 	}
 		// ]	
-		// "*usageID": [
+		// "*usageID": [              // ID identifying the resource usage
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": ""
 		// 	}
 		// ],
-		// "*usageTTL": [
+		// "*usageTTL": [             // time after which the resource usage expires
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
@@ -2730,21 +2730,21 @@ const CGRATES_CFG_JSON = `
 		// 		"value": "false"
 		// 	}
 		// ],		
-		// "*usage": [
+		// "*usage": [                   // usage used for account operations
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"value": "72h"
 		// 	}
 		// ],
-		// "*thresholdIDs": [
+		// "*thresholdIDs": [            // threshold profiles notified on account updates
 		// 	{
 		// 		"tenant": "*any",
 		// 		"filterIDs": [],
 		// 		"values": []
 		// 	}
 		// ],
-		// "*thresholds": [
+		// "*thresholds": [              // send account updates to ThresholdS 
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
