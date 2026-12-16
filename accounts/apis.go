@@ -366,15 +366,5 @@ func (aS *AccountS) V1GetAccount(ctx context.Context, arg *utils.TenantIDWithAPI
 		return err
 	}
 	*reply = *ap
-
-	// Process ThresholdS here
-	cgrEv := &utils.CGREvent{Tenant: arg.Tenant, ID: utils.UUIDSha1Prefix(), APIOpts: arg.APIOpts, Event: make(map[string]any)}
-	if _, errThds := aS.processThresholds(ctx, cgrEv, ap); errThds != nil {
-		utils.Logger.Warning(
-			fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
-				utils.AccountS, errThds.Error(), ap, utils.ThresholdS))
-		return utils.ErrPartiallyExecuted
-	}
-
 	return nil
 }

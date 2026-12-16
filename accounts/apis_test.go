@@ -1531,7 +1531,7 @@ func TestAccountSV1ActionRemoveBalanceThresholdError(t *testing.T) {
 	}
 }
 
-func TestV1GetAccountThresholdError(t *testing.T) {
+func TestV1GetAccountNoThresholds(t *testing.T) {
 	cfg := config.NewDefaultCGRConfig()
 	locker := engine.NewLocker(cfg)
 	data, _ := engine.NewInternalDB(nil, cfg.DbCfg().Items)
@@ -1577,9 +1577,11 @@ func TestV1GetAccountThresholdError(t *testing.T) {
 	}
 
 	var reply utils.Account
-	err := accnts.V1GetAccount(ctx, arg, &reply)
-	if err != utils.ErrPartiallyExecuted {
-		t.Errorf("expected %v, recieved %v", utils.ErrPartiallyExecuted, err)
+	if err := accnts.V1GetAccount(ctx, arg, &reply); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(reply, *acc) {
+		t.Errorf("expected %s, received %s", utils.ToJSON(acc), utils.ToJSON(reply))
 	}
 }
 
