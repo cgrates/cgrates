@@ -657,14 +657,6 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*accountsForceUsage": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": ""
-        //  }
-        // ],
-
         // "*accountsRefund": [          // refund the charges found in *accountsCost through AccountS
         //  {
         //      "tenant": "*any",
@@ -682,14 +674,6 @@ const CGRATES_CFG_JSON = `
 		// ],
 
         // "*attributes": [              // enable AttributeS processing for the event
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
-        // "*attributesDerivedReply": [
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -921,14 +905,6 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*resourcesDerivedReply": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
         // "*resourcesRelease": [              // release resource usage through ResourceS
         //  {
         //      "tenant": "*any",
@@ -961,14 +937,6 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*routesDerivedReply": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
         // "*session": [                        // create or update a session for the event
         //  {
         //      "tenant": "*any",
@@ -985,14 +953,6 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*statsDerivedReply": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
         // "*terminate": [                       // terminate the session
         //  {
         //      "tenant": "*any",
@@ -1002,14 +962,6 @@ const CGRATES_CFG_JSON = `
         // ],
 
         // "*thresholds": [                      // process the event with ThresholdS
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
-        // "*thresholdsDerivedReply": [
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],

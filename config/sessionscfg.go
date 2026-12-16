@@ -11,99 +11,88 @@ import (
 )
 
 const (
-	SessionsAccountsDftOpt               = false
-	SessionsRatesDftOpt                  = false
-	SessionsAttributesDftOpt             = false
-	SessionsEEsDftOpt                    = false
-	SessionsChargersDftOpt               = false
-	SessionsResourcesDftOpt              = false
-	SessionsIPsDftOpt                    = false
-	SessionsRoutesDftOpt                 = false
-	SessionsStatsDftOpt                  = false
-	SessionsThresholdsDftOpt             = false
-	SessionsInitiateDftOpt               = false
-	SessionsUpdateDftOpt                 = false
-	SessionsTerminateDftOpt              = false
-	SessionsMessageDftOpt                = false
-	SessionsAttributesDerivedReplyDftOpt = false
-	SessionsBlockerErrorDftOpt           = false
-	SessionsResourcesAuthorizeDftOpt     = false
-	SessionsResourcesAllocateDftOpt      = false
-	SessionsResourcesReleaseDftOpt       = false
-	SessionsResourcesDerivedReplyDftOpt  = false
-	SessionsIPsAuthorizeDftOpt           = false
-	SessionsIPsAllocateDftOpt            = false
-	SessionsIPsReleaseDftOpt             = false
-	SessionsRoutesDerivedReplyDftOpt     = false
-	SessionsStatsDerivedReplyDftOpt      = false
-	SessionsThresholdsDerivedReplyDftOpt = false
-	SessionsMaxUsageDftOpt               = false
-	SessionsTTLDftOpt                    = 0
-	SessionsChargeableDftOpt             = true
-	SessionsTTLMaxDelayDftOpt            = 0
-	SessionsAutoChargeIntervalDftOpt     = 0
+	SessionsAccountsDftOpt           = false
+	SessionsRatesDftOpt              = false
+	SessionsAttributesDftOpt         = false
+	SessionsEEsDftOpt                = false
+	SessionsChargersDftOpt           = false
+	SessionsResourcesDftOpt          = false
+	SessionsIPsDftOpt                = false
+	SessionsRoutesDftOpt             = false
+	SessionsStatsDftOpt              = false
+	SessionsThresholdsDftOpt         = false
+	SessionsInitiateDftOpt           = false
+	SessionsUpdateDftOpt             = false
+	SessionsTerminateDftOpt          = false
+	SessionsMessageDftOpt            = false
+	SessionsBlockerErrorDftOpt       = false
+	SessionsResourcesAuthorizeDftOpt = false
+	SessionsResourcesAllocateDftOpt  = false
+	SessionsResourcesReleaseDftOpt   = false
+	SessionsIPsAuthorizeDftOpt       = false
+	SessionsIPsAllocateDftOpt        = false
+	SessionsIPsReleaseDftOpt         = false
+	SessionsMaxUsageDftOpt           = false
+	SessionsTTLDftOpt                = 0
+	SessionsChargeableDftOpt         = true
+	SessionsTTLMaxDelayDftOpt        = 0
+	SessionsAutoChargeIntervalDftOpt = 0
 )
 
 var SessionsAlterableFieldsDftOpt = []string{}
 
 type SessionsOpts struct {
-	Accounts               []*DynamicBoolOpt
-	Rates                  []*DynamicBoolOpt
-	Attributes             []*DynamicBoolOpt
-	Chargers               []*DynamicBoolOpt
-	Resources              []*DynamicBoolOpt
-	IPs                    []*DynamicBoolOpt
-	Routes                 []*DynamicBoolOpt
-	Stats                  []*DynamicBoolOpt
-	Thresholds             []*DynamicBoolOpt
-	Authorize              []*DynamicBoolOpt
-	Debit                  []*DynamicBoolOpt
-	Refund                 []*DynamicBoolOpt
-	Initiate               []*DynamicBoolOpt
-	Update                 []*DynamicBoolOpt
-	Terminate              []*DynamicBoolOpt
-	Message                []*DynamicBoolOpt
-	AttributesDerivedReply []*DynamicBoolOpt
-	BlockerError           []*DynamicBoolOpt
-	ResourcesAuthorize     []*DynamicBoolOpt
-	ResourcesAllocate      []*DynamicBoolOpt
-	ResourcesRelease       []*DynamicBoolOpt
-	ResourcesDerivedReply  []*DynamicBoolOpt
-	ResourcesUsageID       []*DynamicStringOpt
-	ResourcesUnits         []*DynamicIntOpt
-	IPsAuthorize           []*DynamicBoolOpt
-	IPsAllocate            []*DynamicBoolOpt
-	IPsRelease             []*DynamicBoolOpt
-	RoutesDerivedReply     []*DynamicBoolOpt
-	StatsDerivedReply      []*DynamicBoolOpt
-	ThresholdsDerivedReply []*DynamicBoolOpt
-	MaxUsage               []*DynamicBoolOpt
-	InterimConsumed        []*DynamicDecimalOpt
-	InterimUsage           []*DynamicDecimalOpt
-	TotalUsage             []*DynamicDecimalOpt
-	Usage                  []*DynamicDecimalOpt
-	ForceUsage             []*DynamicBoolOpt
-	TTL                    []*DynamicDurationOpt
-	Chargeable             []*DynamicBoolOpt
-	TTLLastUsage           []*DynamicDurationPointerOpt
-	TTLLastUsed            []*DynamicDurationPointerOpt
-	TTLMaxDelay            []*DynamicDurationOpt
-	TTLUsage               []*DynamicDurationPointerOpt
-	CGRid                  []*DynamicStringOpt
-	OriginID               []*DynamicStringOpt
-	HostID                 []*DynamicStringOpt
-	AccountsForceUsage     []*DynamicBoolOpt
-	AccountsAuthorize      []*DynamicBoolOpt
-	AccountsDebit          []*DynamicBoolOpt
-	AccountsRefund         []*DynamicBoolOpt
-	Session                []*DynamicBoolOpt
-	AutoChargeInterval     []*DynamicDurationOpt
-	AutoChargeUsage        []*DynamicDecimalOpt
-	AutoChargeMinGranted   []*DynamicDecimalOpt
-	EEs                    []*DynamicBoolOpt
-	EEsIDs                 []*DynamicStringOpt
-	UR                     []*DynamicBoolOpt // UsageRecord generation
-	AlterableFields        []*DynamicStringSliceOpt
+	Accounts             []*DynamicBoolOpt
+	Rates                []*DynamicBoolOpt
+	Attributes           []*DynamicBoolOpt
+	Chargers             []*DynamicBoolOpt
+	Resources            []*DynamicBoolOpt
+	IPs                  []*DynamicBoolOpt
+	Routes               []*DynamicBoolOpt
+	Stats                []*DynamicBoolOpt
+	Thresholds           []*DynamicBoolOpt
+	Authorize            []*DynamicBoolOpt
+	Debit                []*DynamicBoolOpt
+	Refund               []*DynamicBoolOpt
+	Initiate             []*DynamicBoolOpt
+	Update               []*DynamicBoolOpt
+	Terminate            []*DynamicBoolOpt
+	Message              []*DynamicBoolOpt
+	BlockerError         []*DynamicBoolOpt
+	ResourcesAuthorize   []*DynamicBoolOpt
+	ResourcesAllocate    []*DynamicBoolOpt
+	ResourcesRelease     []*DynamicBoolOpt
+	ResourcesUsageID     []*DynamicStringOpt
+	ResourcesUnits       []*DynamicIntOpt
+	IPsAuthorize         []*DynamicBoolOpt
+	IPsAllocate          []*DynamicBoolOpt
+	IPsRelease           []*DynamicBoolOpt
+	MaxUsage             []*DynamicBoolOpt
+	InterimConsumed      []*DynamicDecimalOpt
+	InterimUsage         []*DynamicDecimalOpt
+	TotalUsage           []*DynamicDecimalOpt
+	Usage                []*DynamicDecimalOpt
+	ForceUsage           []*DynamicBoolOpt
+	TTL                  []*DynamicDurationOpt
+	Chargeable           []*DynamicBoolOpt
+	TTLLastUsage         []*DynamicDurationPointerOpt
+	TTLLastUsed          []*DynamicDurationPointerOpt
+	TTLMaxDelay          []*DynamicDurationOpt
+	TTLUsage             []*DynamicDurationPointerOpt
+	CGRid                []*DynamicStringOpt
+	OriginID             []*DynamicStringOpt
+	HostID               []*DynamicStringOpt
+	AccountsAuthorize    []*DynamicBoolOpt
+	AccountsDebit        []*DynamicBoolOpt
+	AccountsRefund       []*DynamicBoolOpt
+	Session              []*DynamicBoolOpt
+	AutoChargeInterval   []*DynamicDurationOpt
+	AutoChargeUsage      []*DynamicDecimalOpt
+	AutoChargeMinGranted []*DynamicDecimalOpt
+	EEs                  []*DynamicBoolOpt
+	EEsIDs               []*DynamicStringOpt
+	UR                   []*DynamicBoolOpt // UsageRecord generation
+	AlterableFields      []*DynamicStringSliceOpt
 }
 
 // SessionSCfg is the config section for SessionS
@@ -247,13 +236,6 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 		}
 		sesOpts.Message = append(opts, sesOpts.Message...)
 	}
-	if jsnCfg.AttributesDerivedReply != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.AttributesDerivedReply)
-		if err != nil {
-			return err
-		}
-		sesOpts.AttributesDerivedReply = append(opts, sesOpts.AttributesDerivedReply...)
-	}
 	if jsnCfg.BlockerError != nil {
 		opts, err := IfaceToBoolDynamicOpts(jsnCfg.BlockerError)
 		if err != nil {
@@ -281,13 +263,6 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 			return err
 		}
 		sesOpts.ResourcesRelease = append(opts, sesOpts.ResourcesRelease...)
-	}
-	if jsnCfg.ResourcesDerivedReply != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.ResourcesDerivedReply)
-		if err != nil {
-			return err
-		}
-		sesOpts.ResourcesDerivedReply = append(opts, sesOpts.ResourcesDerivedReply...)
 	}
 	if jsnCfg.ResourcesUsageID != nil {
 		opts, err := InterfaceToDynamicStringOpts(jsnCfg.ResourcesUsageID)
@@ -323,27 +298,6 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 			return err
 		}
 		sesOpts.IPsRelease = append(opts, sesOpts.IPsRelease...)
-	}
-	if jsnCfg.RoutesDerivedReply != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.RoutesDerivedReply)
-		if err != nil {
-			return err
-		}
-		sesOpts.RoutesDerivedReply = append(opts, sesOpts.RoutesDerivedReply...)
-	}
-	if jsnCfg.StatsDerivedReply != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.StatsDerivedReply)
-		if err != nil {
-			return err
-		}
-		sesOpts.StatsDerivedReply = append(opts, sesOpts.StatsDerivedReply...)
-	}
-	if jsnCfg.ThresholdsDerivedReply != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.ThresholdsDerivedReply)
-		if err != nil {
-			return err
-		}
-		sesOpts.ThresholdsDerivedReply = append(opts, sesOpts.ThresholdsDerivedReply...)
 	}
 	if jsnCfg.MaxUsage != nil {
 		opts, err := IfaceToBoolDynamicOpts(jsnCfg.MaxUsage)
@@ -449,13 +403,6 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 			return err
 		}
 		sesOpts.HostID = append(opts, sesOpts.HostID...)
-	}
-	if jsnCfg.AccountsForceUsage != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.AccountsForceUsage)
-		if err != nil {
-			return err
-		}
-		sesOpts.AccountsForceUsage = append(opts, sesOpts.AccountsForceUsage...)
 	}
 	if jsnCfg.AccountsAuthorize != nil {
 		opts, err := IfaceToBoolDynamicOpts(jsnCfg.AccountsAuthorize)
@@ -592,63 +539,57 @@ func (scfg *SessionSCfg) loadFromJSONCfg(jsnCfg *SessionSJsonCfg) (err error) {
 // AsMapInterface returns the config as a map[string]any
 func (scfg SessionSCfg) AsMapInterface() any {
 	opts := map[string]any{
-		utils.MetaAccounts:                  scfg.Opts.Accounts,
-		utils.MetaRates:                     scfg.Opts.Rates,
-		utils.MetaAttributes:                scfg.Opts.Attributes,
-		utils.MetaChargers:                  scfg.Opts.Chargers,
-		utils.MetaResources:                 scfg.Opts.Resources,
-		utils.MetaIPs:                       scfg.Opts.IPs,
-		utils.MetaRoutes:                    scfg.Opts.Routes,
-		utils.MetaStats:                     scfg.Opts.Stats,
-		utils.MetaThresholds:                scfg.Opts.Thresholds,
-		utils.MetaAuthorize:                 scfg.Opts.Authorize,
-		utils.MetaDebit:                     scfg.Opts.Debit,
-		utils.MetaRefund:                    scfg.Opts.Refund,
-		utils.MetaInitiate:                  scfg.Opts.Initiate,
-		utils.MetaUpdate:                    scfg.Opts.Update,
-		utils.MetaTerminate:                 scfg.Opts.Terminate,
-		utils.MetaMessage:                   scfg.Opts.Message,
-		utils.MetaAttributesDerivedReplyCfg: scfg.Opts.AttributesDerivedReply,
-		utils.MetaBlockerErrorCfg:           scfg.Opts.BlockerError,
-		utils.MetaResourcesAuthorizeCfg:     scfg.Opts.ResourcesAuthorize,
-		utils.MetaResourcesAllocateCfg:      scfg.Opts.ResourcesAllocate,
-		utils.MetaResourcesReleaseCfg:       scfg.Opts.ResourcesRelease,
-		utils.MetaResourcesDerivedReplyCfg:  scfg.Opts.ResourcesDerivedReply,
-		utils.OptsResourcesUsageID:          scfg.Opts.ResourcesUsageID,
-		utils.OptsResourcesUnits:            scfg.Opts.ResourcesUnits,
-		utils.MetaIPsAuthorizeCfg:           scfg.Opts.IPsAuthorize,
-		utils.MetaIPsAllocateCfg:            scfg.Opts.IPsAllocate,
-		utils.MetaIPsReleaseCfg:             scfg.Opts.IPsRelease,
-		utils.MetaRoutesDerivedReplyCfg:     scfg.Opts.RoutesDerivedReply,
-		utils.MetaStatsDerivedReplyCfg:      scfg.Opts.StatsDerivedReply,
-		utils.MetaThresholdsDerivedReplyCfg: scfg.Opts.ThresholdsDerivedReply,
-		utils.MetaMaxUsageCfg:               scfg.Opts.MaxUsage,
-		utils.MetaInterimConsumed:           scfg.Opts.InterimConsumed,
-		utils.MetaInterimUsage:              scfg.Opts.InterimUsage,
-		utils.MetaTotalUsage:                scfg.Opts.TotalUsage,
-		utils.MetaUsage:                     scfg.Opts.Usage,
-		utils.MetaForceUsageCfg:             scfg.Opts.ForceUsage,
-		utils.MetaTTLCfg:                    scfg.Opts.TTL,
-		utils.MetaChargeableCfg:             scfg.Opts.Chargeable,
-		utils.MetaTTLLastUsageCfg:           scfg.Opts.TTLLastUsage,
-		utils.MetaTTLLastUsedCfg:            scfg.Opts.TTLLastUsed,
-		utils.MetaTTLMaxDelayCfg:            scfg.Opts.TTLMaxDelay,
-		utils.MetaTTLUsageCfg:               scfg.Opts.TTLUsage,
-		utils.MetaCGRid:                     scfg.Opts.CGRid,
-		utils.MetaOriginID:                  scfg.Opts.OriginID,
-		utils.MetaHostID:                    scfg.Opts.HostID,
-		utils.MetaAccountsForceUsage:        scfg.Opts.AccountsForceUsage,
-		utils.MetaAccountsAuthorizeCfg:      scfg.Opts.AccountsAuthorize,
-		utils.MetaAccountsDebitCfg:          scfg.Opts.AccountsDebit,
-		utils.MetaAccountsRefundCfg:         scfg.Opts.AccountsRefund,
-		utils.MetaSession:                   scfg.Opts.Session,
-		utils.MetaAutoChargeIntervalCfg:     scfg.Opts.AutoChargeInterval,
-		utils.MetaAutoChargeUsageCfg:        scfg.Opts.AutoChargeUsage,
-		utils.MetaAutoChargeMinGranted:      scfg.Opts.AutoChargeMinGranted,
-		utils.MetaEEs:                       scfg.Opts.EEs,
-		utils.MetaEEsIDs:                    scfg.Opts.EEsIDs,
-		utils.MetaUR:                        scfg.Opts.UR,
-		utils.MetaAlterableFields:           scfg.Opts.AlterableFields,
+		utils.MetaAccounts:              scfg.Opts.Accounts,
+		utils.MetaRates:                 scfg.Opts.Rates,
+		utils.MetaAttributes:            scfg.Opts.Attributes,
+		utils.MetaChargers:              scfg.Opts.Chargers,
+		utils.MetaResources:             scfg.Opts.Resources,
+		utils.MetaIPs:                   scfg.Opts.IPs,
+		utils.MetaRoutes:                scfg.Opts.Routes,
+		utils.MetaStats:                 scfg.Opts.Stats,
+		utils.MetaThresholds:            scfg.Opts.Thresholds,
+		utils.MetaAuthorize:             scfg.Opts.Authorize,
+		utils.MetaDebit:                 scfg.Opts.Debit,
+		utils.MetaRefund:                scfg.Opts.Refund,
+		utils.MetaInitiate:              scfg.Opts.Initiate,
+		utils.MetaUpdate:                scfg.Opts.Update,
+		utils.MetaTerminate:             scfg.Opts.Terminate,
+		utils.MetaMessage:               scfg.Opts.Message,
+		utils.MetaBlockerErrorCfg:       scfg.Opts.BlockerError,
+		utils.MetaResourcesAuthorizeCfg: scfg.Opts.ResourcesAuthorize,
+		utils.MetaResourcesAllocateCfg:  scfg.Opts.ResourcesAllocate,
+		utils.MetaResourcesReleaseCfg:   scfg.Opts.ResourcesRelease,
+		utils.OptsResourcesUsageID:      scfg.Opts.ResourcesUsageID,
+		utils.OptsResourcesUnits:        scfg.Opts.ResourcesUnits,
+		utils.MetaIPsAuthorizeCfg:       scfg.Opts.IPsAuthorize,
+		utils.MetaIPsAllocateCfg:        scfg.Opts.IPsAllocate,
+		utils.MetaIPsReleaseCfg:         scfg.Opts.IPsRelease,
+		utils.MetaMaxUsageCfg:           scfg.Opts.MaxUsage,
+		utils.MetaInterimConsumed:       scfg.Opts.InterimConsumed,
+		utils.MetaInterimUsage:          scfg.Opts.InterimUsage,
+		utils.MetaTotalUsage:            scfg.Opts.TotalUsage,
+		utils.MetaUsage:                 scfg.Opts.Usage,
+		utils.MetaForceUsageCfg:         scfg.Opts.ForceUsage,
+		utils.MetaTTLCfg:                scfg.Opts.TTL,
+		utils.MetaChargeableCfg:         scfg.Opts.Chargeable,
+		utils.MetaTTLLastUsageCfg:       scfg.Opts.TTLLastUsage,
+		utils.MetaTTLLastUsedCfg:        scfg.Opts.TTLLastUsed,
+		utils.MetaTTLMaxDelayCfg:        scfg.Opts.TTLMaxDelay,
+		utils.MetaTTLUsageCfg:           scfg.Opts.TTLUsage,
+		utils.MetaCGRid:                 scfg.Opts.CGRid,
+		utils.MetaOriginID:              scfg.Opts.OriginID,
+		utils.MetaHostID:                scfg.Opts.HostID,
+		utils.MetaAccountsAuthorizeCfg:  scfg.Opts.AccountsAuthorize,
+		utils.MetaAccountsDebitCfg:      scfg.Opts.AccountsDebit,
+		utils.MetaAccountsRefundCfg:     scfg.Opts.AccountsRefund,
+		utils.MetaSession:               scfg.Opts.Session,
+		utils.MetaAutoChargeIntervalCfg: scfg.Opts.AutoChargeInterval,
+		utils.MetaAutoChargeUsageCfg:    scfg.Opts.AutoChargeUsage,
+		utils.MetaAutoChargeMinGranted:  scfg.Opts.AutoChargeMinGranted,
+		utils.MetaEEs:                   scfg.Opts.EEs,
+		utils.MetaEEsIDs:                scfg.Opts.EEsIDs,
+		utils.MetaUR:                    scfg.Opts.UR,
+		utils.MetaAlterableFields:       scfg.Opts.AlterableFields,
 	}
 	mp := map[string]any{
 		utils.EnabledCfg:             scfg.Enabled,
@@ -681,63 +622,57 @@ func (scfg SessionSCfg) CloneSection() Section { return scfg.Clone() }
 
 func (o *SessionsOpts) Clone() *SessionsOpts {
 	return &SessionsOpts{
-		Accounts:               CloneDynamicBoolOpt(o.Accounts),
-		Rates:                  CloneDynamicBoolOpt(o.Rates),
-		Attributes:             CloneDynamicBoolOpt(o.Attributes),
-		Chargers:               CloneDynamicBoolOpt(o.Chargers),
-		Resources:              CloneDynamicBoolOpt(o.Resources),
-		IPs:                    CloneDynamicBoolOpt(o.IPs),
-		Routes:                 CloneDynamicBoolOpt(o.Routes),
-		Stats:                  CloneDynamicBoolOpt(o.Stats),
-		Thresholds:             CloneDynamicBoolOpt(o.Thresholds),
-		Authorize:              CloneDynamicBoolOpt(o.Authorize),
-		Debit:                  CloneDynamicBoolOpt(o.Debit),
-		Refund:                 CloneDynamicBoolOpt(o.Refund),
-		Initiate:               CloneDynamicBoolOpt(o.Initiate),
-		Update:                 CloneDynamicBoolOpt(o.Update),
-		Terminate:              CloneDynamicBoolOpt(o.Terminate),
-		Message:                CloneDynamicBoolOpt(o.Message),
-		AttributesDerivedReply: CloneDynamicBoolOpt(o.AttributesDerivedReply),
-		BlockerError:           CloneDynamicBoolOpt(o.BlockerError),
-		ResourcesAuthorize:     CloneDynamicBoolOpt(o.ResourcesAuthorize),
-		ResourcesAllocate:      CloneDynamicBoolOpt(o.ResourcesAllocate),
-		ResourcesRelease:       CloneDynamicBoolOpt(o.ResourcesRelease),
-		ResourcesDerivedReply:  CloneDynamicBoolOpt(o.ResourcesDerivedReply),
-		ResourcesUsageID:       CloneDynamicStringOpt(o.ResourcesUsageID),
-		ResourcesUnits:         CloneDynamicIntOpt(o.ResourcesUnits),
-		IPsAuthorize:           CloneDynamicBoolOpt(o.IPsAuthorize),
-		IPsAllocate:            CloneDynamicBoolOpt(o.IPsAllocate),
-		IPsRelease:             CloneDynamicBoolOpt(o.IPsRelease),
-		RoutesDerivedReply:     CloneDynamicBoolOpt(o.RoutesDerivedReply),
-		StatsDerivedReply:      CloneDynamicBoolOpt(o.StatsDerivedReply),
-		ThresholdsDerivedReply: CloneDynamicBoolOpt(o.ThresholdsDerivedReply),
-		MaxUsage:               CloneDynamicBoolOpt(o.MaxUsage),
-		InterimConsumed:        CloneDynamicDecimalOpt(o.InterimConsumed),
-		InterimUsage:           CloneDynamicDecimalOpt(o.InterimUsage),
-		TotalUsage:             CloneDynamicDecimalOpt(o.TotalUsage),
-		Usage:                  CloneDynamicDecimalOpt(o.Usage),
-		ForceUsage:             CloneDynamicBoolOpt(o.ForceUsage),
-		TTL:                    CloneDynamicDurationOpt(o.TTL),
-		Chargeable:             CloneDynamicBoolOpt(o.Chargeable),
-		TTLLastUsage:           CloneDynamicDurationPointerOpt(o.TTLLastUsage),
-		TTLLastUsed:            CloneDynamicDurationPointerOpt(o.TTLLastUsed),
-		TTLMaxDelay:            CloneDynamicDurationOpt(o.TTLMaxDelay),
-		TTLUsage:               CloneDynamicDurationPointerOpt(o.TTLUsage),
-		CGRid:                  CloneDynamicStringOpt(o.CGRid),
-		OriginID:               CloneDynamicStringOpt(o.OriginID),
-		HostID:                 CloneDynamicStringOpt(o.HostID),
-		AccountsForceUsage:     CloneDynamicBoolOpt(o.AccountsForceUsage),
-		AccountsAuthorize:      CloneDynamicBoolOpt(o.AccountsAuthorize),
-		AccountsDebit:          CloneDynamicBoolOpt(o.AccountsDebit),
-		AccountsRefund:         CloneDynamicBoolOpt(o.AccountsRefund),
-		Session:                CloneDynamicBoolOpt(o.Session),
-		AutoChargeInterval:     CloneDynamicDurationOpt(o.AutoChargeInterval),
-		AutoChargeUsage:        CloneDynamicDecimalOpt(o.AutoChargeUsage),
-		AutoChargeMinGranted:   CloneDynamicDecimalOpt(o.AutoChargeMinGranted),
-		EEs:                    CloneDynamicBoolOpt(o.EEs),
-		EEsIDs:                 CloneDynamicStringOpt(o.EEsIDs),
-		UR:                     CloneDynamicBoolOpt(o.UR),
-		AlterableFields:        CloneDynamicStringSliceOpt(o.AlterableFields),
+		Accounts:             CloneDynamicBoolOpt(o.Accounts),
+		Rates:                CloneDynamicBoolOpt(o.Rates),
+		Attributes:           CloneDynamicBoolOpt(o.Attributes),
+		Chargers:             CloneDynamicBoolOpt(o.Chargers),
+		Resources:            CloneDynamicBoolOpt(o.Resources),
+		IPs:                  CloneDynamicBoolOpt(o.IPs),
+		Routes:               CloneDynamicBoolOpt(o.Routes),
+		Stats:                CloneDynamicBoolOpt(o.Stats),
+		Thresholds:           CloneDynamicBoolOpt(o.Thresholds),
+		Authorize:            CloneDynamicBoolOpt(o.Authorize),
+		Debit:                CloneDynamicBoolOpt(o.Debit),
+		Refund:               CloneDynamicBoolOpt(o.Refund),
+		Initiate:             CloneDynamicBoolOpt(o.Initiate),
+		Update:               CloneDynamicBoolOpt(o.Update),
+		Terminate:            CloneDynamicBoolOpt(o.Terminate),
+		Message:              CloneDynamicBoolOpt(o.Message),
+		BlockerError:         CloneDynamicBoolOpt(o.BlockerError),
+		ResourcesAuthorize:   CloneDynamicBoolOpt(o.ResourcesAuthorize),
+		ResourcesAllocate:    CloneDynamicBoolOpt(o.ResourcesAllocate),
+		ResourcesRelease:     CloneDynamicBoolOpt(o.ResourcesRelease),
+		ResourcesUsageID:     CloneDynamicStringOpt(o.ResourcesUsageID),
+		ResourcesUnits:       CloneDynamicIntOpt(o.ResourcesUnits),
+		IPsAuthorize:         CloneDynamicBoolOpt(o.IPsAuthorize),
+		IPsAllocate:          CloneDynamicBoolOpt(o.IPsAllocate),
+		IPsRelease:           CloneDynamicBoolOpt(o.IPsRelease),
+		MaxUsage:             CloneDynamicBoolOpt(o.MaxUsage),
+		InterimConsumed:      CloneDynamicDecimalOpt(o.InterimConsumed),
+		InterimUsage:         CloneDynamicDecimalOpt(o.InterimUsage),
+		TotalUsage:           CloneDynamicDecimalOpt(o.TotalUsage),
+		Usage:                CloneDynamicDecimalOpt(o.Usage),
+		ForceUsage:           CloneDynamicBoolOpt(o.ForceUsage),
+		TTL:                  CloneDynamicDurationOpt(o.TTL),
+		Chargeable:           CloneDynamicBoolOpt(o.Chargeable),
+		TTLLastUsage:         CloneDynamicDurationPointerOpt(o.TTLLastUsage),
+		TTLLastUsed:          CloneDynamicDurationPointerOpt(o.TTLLastUsed),
+		TTLMaxDelay:          CloneDynamicDurationOpt(o.TTLMaxDelay),
+		TTLUsage:             CloneDynamicDurationPointerOpt(o.TTLUsage),
+		CGRid:                CloneDynamicStringOpt(o.CGRid),
+		OriginID:             CloneDynamicStringOpt(o.OriginID),
+		HostID:               CloneDynamicStringOpt(o.HostID),
+		AccountsAuthorize:    CloneDynamicBoolOpt(o.AccountsAuthorize),
+		AccountsDebit:        CloneDynamicBoolOpt(o.AccountsDebit),
+		AccountsRefund:       CloneDynamicBoolOpt(o.AccountsRefund),
+		Session:              CloneDynamicBoolOpt(o.Session),
+		AutoChargeInterval:   CloneDynamicDurationOpt(o.AutoChargeInterval),
+		AutoChargeUsage:      CloneDynamicDecimalOpt(o.AutoChargeUsage),
+		AutoChargeMinGranted: CloneDynamicDecimalOpt(o.AutoChargeMinGranted),
+		EEs:                  CloneDynamicBoolOpt(o.EEs),
+		EEsIDs:               CloneDynamicStringOpt(o.EEsIDs),
+		UR:                   CloneDynamicBoolOpt(o.UR),
+		AlterableFields:      CloneDynamicStringSliceOpt(o.AlterableFields),
 	}
 }
 
@@ -855,63 +790,57 @@ func diffSTIRJsonCfg(d *STIRJsonCfg, v1, v2 *STIRcfg) *STIRJsonCfg {
 }
 
 type SessionsOptsJson struct {
-	Accounts               []*DynamicInterfaceOpt   `json:"*accounts"`
-	Rates                  []*DynamicInterfaceOpt   `json:"*rates"`
-	Attributes             []*DynamicInterfaceOpt   `json:"*attributes"`
-	Chargers               []*DynamicInterfaceOpt   `json:"*chargers"`
-	Resources              []*DynamicInterfaceOpt   `json:"*resources"`
-	IPs                    []*DynamicInterfaceOpt   `json:"*ips"`
-	Routes                 []*DynamicInterfaceOpt   `json:"*routes"`
-	Stats                  []*DynamicInterfaceOpt   `json:"*stats"`
-	Thresholds             []*DynamicInterfaceOpt   `json:"*thresholds"`
-	Authorize              []*DynamicInterfaceOpt   `json:"*authorize"`
-	Debit                  []*DynamicInterfaceOpt   `json:"*debit"`
-	Refund                 []*DynamicInterfaceOpt   `json:"*refund"`
-	Initiate               []*DynamicInterfaceOpt   `json:"*initiate"`
-	Update                 []*DynamicInterfaceOpt   `json:"*update"`
-	Terminate              []*DynamicInterfaceOpt   `json:"*terminate"`
-	Message                []*DynamicInterfaceOpt   `json:"*message"`
-	AttributesDerivedReply []*DynamicInterfaceOpt   `json:"*attributesDerivedReply"`
-	BlockerError           []*DynamicInterfaceOpt   `json:"*blockerError"`
-	ResourcesAuthorize     []*DynamicInterfaceOpt   `json:"*resourcesAuthorize"`
-	ResourcesAllocate      []*DynamicInterfaceOpt   `json:"*resourcesAllocate"`
-	ResourcesRelease       []*DynamicInterfaceOpt   `json:"*resourcesRelease"`
-	ResourcesDerivedReply  []*DynamicInterfaceOpt   `json:"*resourcesDerivedReply"`
-	ResourcesUsageID       []*DynamicInterfaceOpt   `json:"*resourcesUsageID"`
-	ResourcesUnits         []*DynamicInterfaceOpt   `json:"*resourcesUnits"`
-	IPsAuthorize           []*DynamicInterfaceOpt   `json:"*ipsAuthorize"`
-	IPsAllocate            []*DynamicInterfaceOpt   `json:"*ipsAllocate"`
-	IPsRelease             []*DynamicInterfaceOpt   `json:"*ipsRelease"`
-	RoutesDerivedReply     []*DynamicInterfaceOpt   `json:"*routesDerivedReply"`
-	StatsDerivedReply      []*DynamicInterfaceOpt   `json:"*statsDerivedReply"`
-	ThresholdsDerivedReply []*DynamicInterfaceOpt   `json:"*thresholdsDerivedReply"`
-	MaxUsage               []*DynamicInterfaceOpt   `json:"*maxUsage"`
-	InterimConsumed        []*DynamicInterfaceOpt   `json:"*interimConsumed"`
-	InterimUsage           []*DynamicInterfaceOpt   `json:"*interimUsage"`
-	TotalUsage             []*DynamicInterfaceOpt   `json:"*totalUsage"`
-	Usage                  []*DynamicInterfaceOpt   `json:"*usage"`
-	ForceUsage             []*DynamicInterfaceOpt   `json:"*forceUsage"`
-	TTL                    []*DynamicInterfaceOpt   `json:"*ttl"`
-	Chargeable             []*DynamicInterfaceOpt   `json:"*chargeable"`
-	TTLLastUsage           []*DynamicInterfaceOpt   `json:"*ttlLastUsage"`
-	TTLLastUsed            []*DynamicInterfaceOpt   `json:"*ttlLastUsed"`
-	TTLMaxDelay            []*DynamicInterfaceOpt   `json:"*ttlMaxDelay"`
-	TTLUsage               []*DynamicInterfaceOpt   `json:"*ttlUsage"`
-	CGRid                  []*DynamicInterfaceOpt   `json:"*cgrID"`
-	OriginID               []*DynamicInterfaceOpt   `json:"*originID"`
-	HostID                 []*DynamicInterfaceOpt   `json:"*hostID"`
-	AccountsForceUsage     []*DynamicInterfaceOpt   `json:"*accountsForceUsage"`
-	AccountsAuthorize      []*DynamicInterfaceOpt   `json:"*accountsAuthorize"`
-	AccountsDebit          []*DynamicInterfaceOpt   `json:"*accountsDebit"`
-	AccountsRefund         []*DynamicInterfaceOpt   `json:"*accountsRefund"`
-	Session                []*DynamicInterfaceOpt   `json:"*session"`
-	AutoChargeInterval     []*DynamicInterfaceOpt   `json:"*autoChargeInterval"`
-	AutoChargeUsage        []*DynamicInterfaceOpt   `json:"*autoChargeUsage"`
-	AutoChargeMinGranted   []*DynamicInterfaceOpt   `json:"*autoChargeMinGranted"`
-	EEs                    []*DynamicInterfaceOpt   `json:"*ees"`
-	EEsIDs                 []*DynamicInterfaceOpt   `json:"*eesIDs"`
-	UR                     []*DynamicInterfaceOpt   `json:"*ur"`
-	AlterableFields        []*DynamicStringSliceOpt `json:"*alterableFields"`
+	Accounts             []*DynamicInterfaceOpt   `json:"*accounts"`
+	Rates                []*DynamicInterfaceOpt   `json:"*rates"`
+	Attributes           []*DynamicInterfaceOpt   `json:"*attributes"`
+	Chargers             []*DynamicInterfaceOpt   `json:"*chargers"`
+	Resources            []*DynamicInterfaceOpt   `json:"*resources"`
+	IPs                  []*DynamicInterfaceOpt   `json:"*ips"`
+	Routes               []*DynamicInterfaceOpt   `json:"*routes"`
+	Stats                []*DynamicInterfaceOpt   `json:"*stats"`
+	Thresholds           []*DynamicInterfaceOpt   `json:"*thresholds"`
+	Authorize            []*DynamicInterfaceOpt   `json:"*authorize"`
+	Debit                []*DynamicInterfaceOpt   `json:"*debit"`
+	Refund               []*DynamicInterfaceOpt   `json:"*refund"`
+	Initiate             []*DynamicInterfaceOpt   `json:"*initiate"`
+	Update               []*DynamicInterfaceOpt   `json:"*update"`
+	Terminate            []*DynamicInterfaceOpt   `json:"*terminate"`
+	Message              []*DynamicInterfaceOpt   `json:"*message"`
+	BlockerError         []*DynamicInterfaceOpt   `json:"*blockerError"`
+	ResourcesAuthorize   []*DynamicInterfaceOpt   `json:"*resourcesAuthorize"`
+	ResourcesAllocate    []*DynamicInterfaceOpt   `json:"*resourcesAllocate"`
+	ResourcesRelease     []*DynamicInterfaceOpt   `json:"*resourcesRelease"`
+	ResourcesUsageID     []*DynamicInterfaceOpt   `json:"*resourcesUsageID"`
+	ResourcesUnits       []*DynamicInterfaceOpt   `json:"*resourcesUnits"`
+	IPsAuthorize         []*DynamicInterfaceOpt   `json:"*ipsAuthorize"`
+	IPsAllocate          []*DynamicInterfaceOpt   `json:"*ipsAllocate"`
+	IPsRelease           []*DynamicInterfaceOpt   `json:"*ipsRelease"`
+	MaxUsage             []*DynamicInterfaceOpt   `json:"*maxUsage"`
+	InterimConsumed      []*DynamicInterfaceOpt   `json:"*interimConsumed"`
+	InterimUsage         []*DynamicInterfaceOpt   `json:"*interimUsage"`
+	TotalUsage           []*DynamicInterfaceOpt   `json:"*totalUsage"`
+	Usage                []*DynamicInterfaceOpt   `json:"*usage"`
+	ForceUsage           []*DynamicInterfaceOpt   `json:"*forceUsage"`
+	TTL                  []*DynamicInterfaceOpt   `json:"*ttl"`
+	Chargeable           []*DynamicInterfaceOpt   `json:"*chargeable"`
+	TTLLastUsage         []*DynamicInterfaceOpt   `json:"*ttlLastUsage"`
+	TTLLastUsed          []*DynamicInterfaceOpt   `json:"*ttlLastUsed"`
+	TTLMaxDelay          []*DynamicInterfaceOpt   `json:"*ttlMaxDelay"`
+	TTLUsage             []*DynamicInterfaceOpt   `json:"*ttlUsage"`
+	CGRid                []*DynamicInterfaceOpt   `json:"*cgrID"`
+	OriginID             []*DynamicInterfaceOpt   `json:"*originID"`
+	HostID               []*DynamicInterfaceOpt   `json:"*hostID"`
+	AccountsAuthorize    []*DynamicInterfaceOpt   `json:"*accountsAuthorize"`
+	AccountsDebit        []*DynamicInterfaceOpt   `json:"*accountsDebit"`
+	AccountsRefund       []*DynamicInterfaceOpt   `json:"*accountsRefund"`
+	Session              []*DynamicInterfaceOpt   `json:"*session"`
+	AutoChargeInterval   []*DynamicInterfaceOpt   `json:"*autoChargeInterval"`
+	AutoChargeUsage      []*DynamicInterfaceOpt   `json:"*autoChargeUsage"`
+	AutoChargeMinGranted []*DynamicInterfaceOpt   `json:"*autoChargeMinGranted"`
+	EEs                  []*DynamicInterfaceOpt   `json:"*ees"`
+	EEsIDs               []*DynamicInterfaceOpt   `json:"*eesIDs"`
+	UR                   []*DynamicInterfaceOpt   `json:"*ur"`
+	AlterableFields      []*DynamicStringSliceOpt `json:"*alterableFields"`
 }
 
 // SessionSJsonCfg config section
@@ -982,9 +911,6 @@ func diffSessionsOptsJsonCfg(d *SessionsOptsJson, v1, v2 *SessionsOpts) *Session
 	if !DynamicBoolOptEqual(v1.Message, v2.Message) {
 		d.Message = BoolToIfaceDynamicOpts(v2.Message)
 	}
-	if !DynamicBoolOptEqual(v1.AttributesDerivedReply, v2.AttributesDerivedReply) {
-		d.AttributesDerivedReply = BoolToIfaceDynamicOpts(v2.AttributesDerivedReply)
-	}
 	if !DynamicBoolOptEqual(v1.BlockerError, v2.BlockerError) {
 		d.BlockerError = BoolToIfaceDynamicOpts(v2.BlockerError)
 	}
@@ -996,9 +922,6 @@ func diffSessionsOptsJsonCfg(d *SessionsOptsJson, v1, v2 *SessionsOpts) *Session
 	}
 	if !DynamicBoolOptEqual(v1.ResourcesRelease, v2.ResourcesRelease) {
 		d.ResourcesRelease = BoolToIfaceDynamicOpts(v2.ResourcesRelease)
-	}
-	if !DynamicBoolOptEqual(v1.ResourcesDerivedReply, v2.ResourcesDerivedReply) {
-		d.ResourcesDerivedReply = BoolToIfaceDynamicOpts(v2.ResourcesDerivedReply)
 	}
 	if !DynamicStringOptEqual(v1.ResourcesUsageID, v2.ResourcesUsageID) {
 		d.ResourcesUsageID = DynamicStringToInterfaceOpts(v2.ResourcesUsageID)
@@ -1014,15 +937,6 @@ func diffSessionsOptsJsonCfg(d *SessionsOptsJson, v1, v2 *SessionsOpts) *Session
 	}
 	if !DynamicBoolOptEqual(v1.IPsRelease, v2.IPsRelease) {
 		d.IPsRelease = BoolToIfaceDynamicOpts(v2.IPsRelease)
-	}
-	if !DynamicBoolOptEqual(v1.RoutesDerivedReply, v2.RoutesDerivedReply) {
-		d.RoutesDerivedReply = BoolToIfaceDynamicOpts(v2.RoutesDerivedReply)
-	}
-	if !DynamicBoolOptEqual(v1.StatsDerivedReply, v2.StatsDerivedReply) {
-		d.StatsDerivedReply = BoolToIfaceDynamicOpts(v2.StatsDerivedReply)
-	}
-	if !DynamicBoolOptEqual(v1.ThresholdsDerivedReply, v2.ThresholdsDerivedReply) {
-		d.ThresholdsDerivedReply = BoolToIfaceDynamicOpts(v2.ThresholdsDerivedReply)
 	}
 	if !DynamicBoolOptEqual(v1.MaxUsage, v2.MaxUsage) {
 		d.MaxUsage = BoolToIfaceDynamicOpts(v2.MaxUsage)
@@ -1071,9 +985,6 @@ func diffSessionsOptsJsonCfg(d *SessionsOptsJson, v1, v2 *SessionsOpts) *Session
 	}
 	if !DynamicDurationOptEqual(v1.AutoChargeInterval, v2.AutoChargeInterval) {
 		d.AutoChargeInterval = DurationToIfaceDynamicOpts(v2.AutoChargeInterval)
-	}
-	if !DynamicBoolOptEqual(v1.AccountsForceUsage, v2.AccountsForceUsage) {
-		d.AccountsForceUsage = BoolToIfaceDynamicOpts(v2.AccountsForceUsage)
 	}
 	if !DynamicBoolOptEqual(v1.AccountsAuthorize, v2.AccountsAuthorize) {
 		d.AccountsAuthorize = BoolToIfaceDynamicOpts(v2.AccountsAuthorize)

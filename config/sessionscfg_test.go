@@ -81,19 +81,7 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					Value:  true,
 				},
 			},
-			AccountsForceUsage: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  false,
-				},
-			},
 			Attributes: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
-			AttributesDerivedReply: []*DynamicInterfaceOpt{
 				{
 					Tenant: "cgrates.net",
 					Value:  true,
@@ -231,12 +219,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					Value:  true,
 				},
 			},
-			ResourcesDerivedReply: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
 			ResourcesRelease: []*DynamicInterfaceOpt{
 				{
 					Tenant: "cgrates.net",
@@ -249,19 +231,7 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					Value:  true,
 				},
 			},
-			RoutesDerivedReply: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
 			Stats: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
-			StatsDerivedReply: []*DynamicInterfaceOpt{
 				{
 					Tenant: "cgrates.net",
 					Value:  true,
@@ -274,12 +244,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 				},
 			},
 			Thresholds: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
-			ThresholdsDerivedReply: []*DynamicInterfaceOpt{
 				{
 					Tenant: "cgrates.net",
 					Value:  true,
@@ -374,19 +338,7 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 			AutoChargeMinGranted: []*DynamicDecimalOpt{},
 			CGRid:                []*DynamicStringOpt{},
 			HostID:               []*DynamicStringOpt{},
-			AccountsForceUsage: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  false},
-			},
 			Attributes: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
-			},
-			AttributesDerivedReply: []*DynamicBoolOpt{
 				{
 					Tenant: "cgrates.net",
 					value:  true,
@@ -540,13 +492,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 				},
 				{},
 			},
-			ResourcesDerivedReply: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
-			},
 			ResourcesRelease: []*DynamicBoolOpt{
 				{
 					Tenant: "cgrates.net",
@@ -561,21 +506,7 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 				},
 				{},
 			},
-			RoutesDerivedReply: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
-			},
 			Stats: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
-			},
-			StatsDerivedReply: []*DynamicBoolOpt{
 				{
 					Tenant: "cgrates.net",
 					value:  true,
@@ -590,13 +521,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 				{},
 			},
 			Thresholds: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
-			},
-			ThresholdsDerivedReply: []*DynamicBoolOpt{
 				{
 					Tenant: "cgrates.net",
 					value:  true,
@@ -978,19 +902,6 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 	cfgJSON.Opts.Message = nil
 
 	/////
-	cfgJSON.Opts.AttributesDerivedReply = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.AttributesDerivedReply = nil
-
-	/////
 	cfgJSON.Opts.BlockerError = []*DynamicInterfaceOpt{
 		{
 			Tenant: "cgrates.org",
@@ -1056,58 +967,6 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 	cfgJSON.Opts.ResourcesRelease = nil
 
 	/////
-	cfgJSON.Opts.ResourcesDerivedReply = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.ResourcesDerivedReply = nil
-
-	/////
-	cfgJSON.Opts.RoutesDerivedReply = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.RoutesDerivedReply = nil
-
-	/////
-	cfgJSON.Opts.StatsDerivedReply = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.StatsDerivedReply = nil
-
-	/////
-	cfgJSON.Opts.ThresholdsDerivedReply = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.ThresholdsDerivedReply = nil
-
-	/////
 	cfgJSON.Opts.MaxUsage = []*DynamicInterfaceOpt{
 		{
 			Tenant: "cgrates.org",
@@ -1132,19 +991,6 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Chargeable = nil
-
-	/////
-	cfgJSON.Opts.AccountsForceUsage = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.AccountsForceUsage = nil
 
 	/////
 	cfgJSON.Opts.EEs = []*DynamicInterfaceOpt{
@@ -1243,58 +1089,52 @@ func TestSessionSCfgloadFromJsonCfgCase10(t *testing.T) {
 		},
 		Conns: map[string][]*DynamicConns{},
 		Opts: &SessionsOpts{
-			Accounts:               []*DynamicBoolOpt{{}},
-			Rates:                  []*DynamicBoolOpt{{}},
-			Attributes:             []*DynamicBoolOpt{{}},
-			Chargers:               []*DynamicBoolOpt{{}},
-			Resources:              []*DynamicBoolOpt{{}},
-			IPs:                    []*DynamicBoolOpt{{}},
-			Routes:                 []*DynamicBoolOpt{{}},
-			Stats:                  []*DynamicBoolOpt{{}},
-			Thresholds:             []*DynamicBoolOpt{{}},
-			Initiate:               []*DynamicBoolOpt{{}},
-			Update:                 []*DynamicBoolOpt{{}},
-			Terminate:              []*DynamicBoolOpt{{}},
-			Message:                []*DynamicBoolOpt{{}},
-			AttributesDerivedReply: []*DynamicBoolOpt{{}},
-			BlockerError:           []*DynamicBoolOpt{{}},
-			ResourcesAuthorize:     []*DynamicBoolOpt{{}},
-			ResourcesAllocate:      []*DynamicBoolOpt{{}},
-			ResourcesRelease:       []*DynamicBoolOpt{{}},
-			ResourcesDerivedReply:  []*DynamicBoolOpt{{}},
-			IPsAuthorize:           []*DynamicBoolOpt{{}},
-			IPsAllocate:            []*DynamicBoolOpt{{}},
-			IPsRelease:             []*DynamicBoolOpt{{}},
-			RoutesDerivedReply:     []*DynamicBoolOpt{{}},
-			StatsDerivedReply:      []*DynamicBoolOpt{{}},
-			ThresholdsDerivedReply: []*DynamicBoolOpt{{}},
-			MaxUsage:               []*DynamicBoolOpt{{}},
-			InterimUsage:           []*DynamicDecimalOpt{},
-			TotalUsage:             []*DynamicDecimalOpt{},
-			TTL:                    []*DynamicDurationOpt{{value: SessionsTTLDftOpt}},
-			Chargeable:             []*DynamicBoolOpt{{value: SessionsChargeableDftOpt}},
-			AutoChargeInterval:     []*DynamicDurationOpt{{value: SessionsAutoChargeIntervalDftOpt}},
-			ForceUsage:             []*DynamicBoolOpt{},
-			AccountsDebit:          []*DynamicBoolOpt{},
-			Session:                []*DynamicBoolOpt{},
-			OriginID:               []*DynamicStringOpt{},
-			AccountsForceUsage:     []*DynamicBoolOpt{},
-			Debit:                  []*DynamicBoolOpt{},
-			Refund:                 []*DynamicBoolOpt{},
-			EEs:                    []*DynamicBoolOpt{},
-			EEsIDs:                 []*DynamicStringOpt{},
-			UR:                     []*DynamicBoolOpt{},
-			Authorize:              []*DynamicBoolOpt{},
-			AccountsAuthorize:      []*DynamicBoolOpt{},
-			AccountsRefund:         []*DynamicBoolOpt{},
-			ResourcesUsageID:       []*DynamicStringOpt{},
-			ResourcesUnits:         []*DynamicIntOpt{},
-			InterimConsumed:        []*DynamicDecimalOpt{},
-			Usage:                  []*DynamicDecimalOpt{},
-			AutoChargeUsage:        []*DynamicDecimalOpt{},
-			AutoChargeMinGranted:   []*DynamicDecimalOpt{},
-			CGRid:                  []*DynamicStringOpt{},
-			HostID:                 []*DynamicStringOpt{},
+			Accounts:             []*DynamicBoolOpt{{}},
+			Rates:                []*DynamicBoolOpt{{}},
+			Attributes:           []*DynamicBoolOpt{{}},
+			Chargers:             []*DynamicBoolOpt{{}},
+			Resources:            []*DynamicBoolOpt{{}},
+			IPs:                  []*DynamicBoolOpt{{}},
+			Routes:               []*DynamicBoolOpt{{}},
+			Stats:                []*DynamicBoolOpt{{}},
+			Thresholds:           []*DynamicBoolOpt{{}},
+			Initiate:             []*DynamicBoolOpt{{}},
+			Update:               []*DynamicBoolOpt{{}},
+			Terminate:            []*DynamicBoolOpt{{}},
+			Message:              []*DynamicBoolOpt{{}},
+			BlockerError:         []*DynamicBoolOpt{{}},
+			ResourcesAuthorize:   []*DynamicBoolOpt{{}},
+			ResourcesAllocate:    []*DynamicBoolOpt{{}},
+			ResourcesRelease:     []*DynamicBoolOpt{{}},
+			IPsAuthorize:         []*DynamicBoolOpt{{}},
+			IPsAllocate:          []*DynamicBoolOpt{{}},
+			IPsRelease:           []*DynamicBoolOpt{{}},
+			MaxUsage:             []*DynamicBoolOpt{{}},
+			InterimUsage:         []*DynamicDecimalOpt{},
+			TotalUsage:           []*DynamicDecimalOpt{},
+			TTL:                  []*DynamicDurationOpt{{value: SessionsTTLDftOpt}},
+			Chargeable:           []*DynamicBoolOpt{{value: SessionsChargeableDftOpt}},
+			AutoChargeInterval:   []*DynamicDurationOpt{{value: SessionsAutoChargeIntervalDftOpt}},
+			ForceUsage:           []*DynamicBoolOpt{},
+			AccountsDebit:        []*DynamicBoolOpt{},
+			Session:              []*DynamicBoolOpt{},
+			OriginID:             []*DynamicStringOpt{},
+			Debit:                []*DynamicBoolOpt{},
+			Refund:               []*DynamicBoolOpt{},
+			EEs:                  []*DynamicBoolOpt{},
+			EEsIDs:               []*DynamicStringOpt{},
+			UR:                   []*DynamicBoolOpt{},
+			Authorize:            []*DynamicBoolOpt{},
+			AccountsAuthorize:    []*DynamicBoolOpt{},
+			AccountsRefund:       []*DynamicBoolOpt{},
+			ResourcesUsageID:     []*DynamicStringOpt{},
+			ResourcesUnits:       []*DynamicIntOpt{},
+			InterimConsumed:      []*DynamicDecimalOpt{},
+			Usage:                []*DynamicDecimalOpt{},
+			AutoChargeUsage:      []*DynamicDecimalOpt{},
+			AutoChargeMinGranted: []*DynamicDecimalOpt{},
+			CGRid:                []*DynamicStringOpt{},
+			HostID:               []*DynamicStringOpt{},
 			TTLLastUsage: []*DynamicDurationPointerOpt{
 				{
 					value: utils.DurationPointer(1),
@@ -1372,63 +1212,57 @@ func TestSessionSCfgAsMapInterfaceCase1(t *testing.T) {
 			utils.PrivateKeyPathCfg:     "",
 		},
 		utils.OptsCfg: map[string]any{
-			utils.MetaAccounts:                  []*DynamicBoolOpt{{}},
-			utils.MetaRates:                     []*DynamicBoolOpt{{}},
-			utils.MetaAttributes:                []*DynamicBoolOpt{{}},
-			utils.MetaChargers:                  []*DynamicBoolOpt{{}},
-			utils.MetaResources:                 []*DynamicBoolOpt{{}},
-			utils.MetaIPs:                       []*DynamicBoolOpt{{}},
-			utils.MetaRoutes:                    []*DynamicBoolOpt{{}},
-			utils.MetaStats:                     []*DynamicBoolOpt{{}},
-			utils.MetaThresholds:                []*DynamicBoolOpt{{}},
-			utils.MetaInitiate:                  []*DynamicBoolOpt{{}},
-			utils.MetaUpdate:                    []*DynamicBoolOpt{{}},
-			utils.MetaTerminate:                 []*DynamicBoolOpt{{}},
-			utils.MetaMessage:                   []*DynamicBoolOpt{{}},
-			utils.MetaAttributesDerivedReplyCfg: []*DynamicBoolOpt{{}},
-			utils.MetaBlockerErrorCfg:           []*DynamicBoolOpt{{}},
-			utils.MetaResourcesAuthorizeCfg:     []*DynamicBoolOpt{{}},
-			utils.MetaResourcesAllocateCfg:      []*DynamicBoolOpt{{}},
-			utils.MetaResourcesReleaseCfg:       []*DynamicBoolOpt{{}},
-			utils.MetaResourcesDerivedReplyCfg:  []*DynamicBoolOpt{{}},
-			utils.MetaIPsAuthorizeCfg:           []*DynamicBoolOpt{{}},
-			utils.MetaIPsAllocateCfg:            []*DynamicBoolOpt{{}},
-			utils.MetaIPsReleaseCfg:             []*DynamicBoolOpt{{}},
-			utils.MetaRoutesDerivedReplyCfg:     []*DynamicBoolOpt{{}},
-			utils.MetaStatsDerivedReplyCfg:      []*DynamicBoolOpt{{}},
-			utils.MetaThresholdsDerivedReplyCfg: []*DynamicBoolOpt{{}},
-			utils.MetaMaxUsageCfg:               []*DynamicBoolOpt{{}},
-			utils.MetaTTLCfg:                    []*DynamicDurationOpt{{value: SessionsTTLDftOpt}},
-			utils.MetaChargeableCfg:             []*DynamicBoolOpt{{value: SessionsChargeableDftOpt}},
-			utils.MetaAutoChargeIntervalCfg:     []*DynamicDurationOpt{{value: SessionsAutoChargeIntervalDftOpt}},
-			utils.MetaTTLLastUsageCfg:           []*DynamicDurationPointerOpt{},
-			utils.MetaTTLLastUsedCfg:            []*DynamicDurationPointerOpt{},
-			utils.MetaTTLMaxDelayCfg:            []*DynamicDurationOpt{{value: SessionsTTLMaxDelayDftOpt}},
-			utils.MetaTTLUsageCfg:               []*DynamicDurationPointerOpt{},
-			utils.MetaForceUsageCfg:             []*DynamicBoolOpt{},
-			utils.MetaOriginID:                  []*DynamicStringOpt{},
-			utils.MetaAccountsForceUsage:        []*DynamicBoolOpt{},
-			utils.MetaAccountsDebitCfg:          []*DynamicBoolOpt{},
-			utils.MetaDebit:                     []*DynamicBoolOpt{},
-			utils.MetaRefund:                    []*DynamicBoolOpt{},
-			utils.MetaEEs:                       []*DynamicBoolOpt{},
-			utils.MetaEEsIDs:                    []*DynamicStringOpt{},
-			utils.MetaUR:                        []*DynamicBoolOpt{},
-			utils.MetaAuthorize:                 []*DynamicBoolOpt{},
-			utils.MetaSession:                   []*DynamicBoolOpt{},
-			utils.MetaAccountsAuthorizeCfg:      []*DynamicBoolOpt{},
-			utils.MetaAccountsRefundCfg:         []*DynamicBoolOpt{},
-			utils.OptsResourcesUsageID:          []*DynamicStringOpt{},
-			utils.OptsResourcesUnits:            []*DynamicIntOpt{},
-			utils.MetaInterimConsumed:           []*DynamicDecimalOpt{},
-			utils.MetaInterimUsage:              []*DynamicDecimalOpt{},
-			utils.MetaTotalUsage:                []*DynamicDecimalOpt{},
-			utils.MetaUsage:                     []*DynamicDecimalOpt{},
-			utils.MetaAutoChargeUsageCfg:        []*DynamicDecimalOpt{},
-			utils.MetaAutoChargeMinGranted:      []*DynamicDecimalOpt{},
-			utils.MetaCGRid:                     []*DynamicStringOpt{},
-			utils.MetaHostID:                    []*DynamicStringOpt{},
-			utils.MetaAlterableFields:           []*DynamicStringSliceOpt{},
+			utils.MetaAccounts:              []*DynamicBoolOpt{{}},
+			utils.MetaRates:                 []*DynamicBoolOpt{{}},
+			utils.MetaAttributes:            []*DynamicBoolOpt{{}},
+			utils.MetaChargers:              []*DynamicBoolOpt{{}},
+			utils.MetaResources:             []*DynamicBoolOpt{{}},
+			utils.MetaIPs:                   []*DynamicBoolOpt{{}},
+			utils.MetaRoutes:                []*DynamicBoolOpt{{}},
+			utils.MetaStats:                 []*DynamicBoolOpt{{}},
+			utils.MetaThresholds:            []*DynamicBoolOpt{{}},
+			utils.MetaInitiate:              []*DynamicBoolOpt{{}},
+			utils.MetaUpdate:                []*DynamicBoolOpt{{}},
+			utils.MetaTerminate:             []*DynamicBoolOpt{{}},
+			utils.MetaMessage:               []*DynamicBoolOpt{{}},
+			utils.MetaBlockerErrorCfg:       []*DynamicBoolOpt{{}},
+			utils.MetaResourcesAuthorizeCfg: []*DynamicBoolOpt{{}},
+			utils.MetaResourcesAllocateCfg:  []*DynamicBoolOpt{{}},
+			utils.MetaResourcesReleaseCfg:   []*DynamicBoolOpt{{}},
+			utils.MetaIPsAuthorizeCfg:       []*DynamicBoolOpt{{}},
+			utils.MetaIPsAllocateCfg:        []*DynamicBoolOpt{{}},
+			utils.MetaIPsReleaseCfg:         []*DynamicBoolOpt{{}},
+			utils.MetaMaxUsageCfg:           []*DynamicBoolOpt{{}},
+			utils.MetaTTLCfg:                []*DynamicDurationOpt{{value: SessionsTTLDftOpt}},
+			utils.MetaChargeableCfg:         []*DynamicBoolOpt{{value: SessionsChargeableDftOpt}},
+			utils.MetaAutoChargeIntervalCfg: []*DynamicDurationOpt{{value: SessionsAutoChargeIntervalDftOpt}},
+			utils.MetaTTLLastUsageCfg:       []*DynamicDurationPointerOpt{},
+			utils.MetaTTLLastUsedCfg:        []*DynamicDurationPointerOpt{},
+			utils.MetaTTLMaxDelayCfg:        []*DynamicDurationOpt{{value: SessionsTTLMaxDelayDftOpt}},
+			utils.MetaTTLUsageCfg:           []*DynamicDurationPointerOpt{},
+			utils.MetaForceUsageCfg:         []*DynamicBoolOpt{},
+			utils.MetaOriginID:              []*DynamicStringOpt{},
+			utils.MetaAccountsDebitCfg:      []*DynamicBoolOpt{},
+			utils.MetaDebit:                 []*DynamicBoolOpt{},
+			utils.MetaRefund:                []*DynamicBoolOpt{},
+			utils.MetaEEs:                   []*DynamicBoolOpt{},
+			utils.MetaEEsIDs:                []*DynamicStringOpt{},
+			utils.MetaUR:                    []*DynamicBoolOpt{},
+			utils.MetaAuthorize:             []*DynamicBoolOpt{},
+			utils.MetaSession:               []*DynamicBoolOpt{},
+			utils.MetaAccountsAuthorizeCfg:  []*DynamicBoolOpt{},
+			utils.MetaAccountsRefundCfg:     []*DynamicBoolOpt{},
+			utils.OptsResourcesUsageID:      []*DynamicStringOpt{},
+			utils.OptsResourcesUnits:        []*DynamicIntOpt{},
+			utils.MetaInterimConsumed:       []*DynamicDecimalOpt{},
+			utils.MetaInterimUsage:          []*DynamicDecimalOpt{},
+			utils.MetaTotalUsage:            []*DynamicDecimalOpt{},
+			utils.MetaUsage:                 []*DynamicDecimalOpt{},
+			utils.MetaAutoChargeUsageCfg:    []*DynamicDecimalOpt{},
+			utils.MetaAutoChargeMinGranted:  []*DynamicDecimalOpt{},
+			utils.MetaCGRid:                 []*DynamicStringOpt{},
+			utils.MetaHostID:                []*DynamicStringOpt{},
+			utils.MetaAlterableFields:       []*DynamicStringSliceOpt{},
 		},
 	}
 	if cgrCfg, err := NewCGRConfigFromJSONStringWithDefaults(cfgJSONStr); err != nil {
@@ -1510,32 +1344,27 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 			utils.PrivateKeyPathCfg:     "",
 		},
 		utils.OptsCfg: map[string]any{
-			utils.MetaAccounts:                  []*DynamicBoolOpt{{}},
-			utils.MetaRates:                     []*DynamicBoolOpt{{}},
-			utils.MetaAttributes:                []*DynamicBoolOpt{{}},
-			utils.MetaChargers:                  []*DynamicBoolOpt{{}},
-			utils.MetaResources:                 []*DynamicBoolOpt{{}},
-			utils.MetaIPs:                       []*DynamicBoolOpt{{}},
-			utils.MetaRoutes:                    []*DynamicBoolOpt{{}},
-			utils.MetaStats:                     []*DynamicBoolOpt{{}},
-			utils.MetaThresholds:                []*DynamicBoolOpt{{}},
-			utils.MetaInitiate:                  []*DynamicBoolOpt{{}},
-			utils.MetaUpdate:                    []*DynamicBoolOpt{{}},
-			utils.MetaTerminate:                 []*DynamicBoolOpt{{}},
-			utils.MetaMessage:                   []*DynamicBoolOpt{{}},
-			utils.MetaAttributesDerivedReplyCfg: []*DynamicBoolOpt{{}},
-			utils.MetaBlockerErrorCfg:           []*DynamicBoolOpt{{}},
-			utils.MetaResourcesAuthorizeCfg:     []*DynamicBoolOpt{{}},
-			utils.MetaResourcesAllocateCfg:      []*DynamicBoolOpt{{}},
-			utils.MetaResourcesReleaseCfg:       []*DynamicBoolOpt{{}},
-			utils.MetaResourcesDerivedReplyCfg:  []*DynamicBoolOpt{{}},
-			utils.MetaIPsAuthorizeCfg:           []*DynamicBoolOpt{{}},
-			utils.MetaIPsAllocateCfg:            []*DynamicBoolOpt{{}},
-			utils.MetaIPsReleaseCfg:             []*DynamicBoolOpt{{}},
-			utils.MetaRoutesDerivedReplyCfg:     []*DynamicBoolOpt{{}},
-			utils.MetaStatsDerivedReplyCfg:      []*DynamicBoolOpt{{}},
-			utils.MetaThresholdsDerivedReplyCfg: []*DynamicBoolOpt{{}},
-			utils.MetaMaxUsageCfg:               []*DynamicBoolOpt{{}},
+			utils.MetaAccounts:              []*DynamicBoolOpt{{}},
+			utils.MetaRates:                 []*DynamicBoolOpt{{}},
+			utils.MetaAttributes:            []*DynamicBoolOpt{{}},
+			utils.MetaChargers:              []*DynamicBoolOpt{{}},
+			utils.MetaResources:             []*DynamicBoolOpt{{}},
+			utils.MetaIPs:                   []*DynamicBoolOpt{{}},
+			utils.MetaRoutes:                []*DynamicBoolOpt{{}},
+			utils.MetaStats:                 []*DynamicBoolOpt{{}},
+			utils.MetaThresholds:            []*DynamicBoolOpt{{}},
+			utils.MetaInitiate:              []*DynamicBoolOpt{{}},
+			utils.MetaUpdate:                []*DynamicBoolOpt{{}},
+			utils.MetaTerminate:             []*DynamicBoolOpt{{}},
+			utils.MetaMessage:               []*DynamicBoolOpt{{}},
+			utils.MetaBlockerErrorCfg:       []*DynamicBoolOpt{{}},
+			utils.MetaResourcesAuthorizeCfg: []*DynamicBoolOpt{{}},
+			utils.MetaResourcesAllocateCfg:  []*DynamicBoolOpt{{}},
+			utils.MetaResourcesReleaseCfg:   []*DynamicBoolOpt{{}},
+			utils.MetaIPsAuthorizeCfg:       []*DynamicBoolOpt{{}},
+			utils.MetaIPsAllocateCfg:        []*DynamicBoolOpt{{}},
+			utils.MetaIPsReleaseCfg:         []*DynamicBoolOpt{{}},
+			utils.MetaMaxUsageCfg:           []*DynamicBoolOpt{{}},
 			utils.MetaTTLCfg: []*DynamicDurationOpt{
 				{
 					value: time.Second,
@@ -1559,7 +1388,6 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 			utils.MetaTTLUsageCfg:          []*DynamicDurationPointerOpt{},
 			utils.MetaForceUsageCfg:        []*DynamicBoolOpt{},
 			utils.MetaOriginID:             []*DynamicStringOpt{},
-			utils.MetaAccountsForceUsage:   []*DynamicBoolOpt{},
 			utils.MetaAccountsDebitCfg:     []*DynamicBoolOpt{},
 			utils.MetaDebit:                []*DynamicBoolOpt{},
 			utils.MetaRefund:               []*DynamicBoolOpt{},
@@ -2885,12 +2713,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  "originId1",
 			},
 		},
-		AccountsForceUsage: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
 		AccountsDebit: []*DynamicBoolOpt{
 			{
 				Tenant: "cgrates.org",
@@ -2963,12 +2785,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  false,
 			},
 		},
-		AttributesDerivedReply: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
 		BlockerError: []*DynamicBoolOpt{
 			{
 				Tenant: "cgrates.org",
@@ -2988,30 +2804,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 			},
 		},
 		ResourcesRelease: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
-		ResourcesDerivedReply: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
-		RoutesDerivedReply: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
-		StatsDerivedReply: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
-		ThresholdsDerivedReply: []*DynamicBoolOpt{
 			{
 				Tenant: "cgrates.org",
 				value:  false,
@@ -3134,12 +2926,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  "originId2",
 			},
 		},
-		AccountsForceUsage: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
 		AccountsDebit: []*DynamicBoolOpt{
 			{
 				Tenant: "cgrates.net",
@@ -3212,12 +2998,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  true,
 			},
 		},
-		AttributesDerivedReply: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
 		BlockerError: []*DynamicBoolOpt{
 			{
 				Tenant: "cgrates.net",
@@ -3237,30 +3017,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 			},
 		},
 		ResourcesRelease: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
-		ResourcesDerivedReply: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
-		RoutesDerivedReply: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
-		StatsDerivedReply: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
-		ThresholdsDerivedReply: []*DynamicBoolOpt{
 			{
 				Tenant: "cgrates.net",
 				value:  true,
@@ -3383,12 +3139,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				Value:  "originId2",
 			},
 		},
-		AccountsForceUsage: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
 		AccountsDebit: []*DynamicInterfaceOpt{
 			{
 				Tenant: "cgrates.net",
@@ -3461,12 +3211,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				Value:  true,
 			},
 		},
-		AttributesDerivedReply: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
 		BlockerError: []*DynamicInterfaceOpt{
 			{
 				Tenant: "cgrates.net",
@@ -3486,30 +3230,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 			},
 		},
 		ResourcesRelease: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
-		ResourcesDerivedReply: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
-		RoutesDerivedReply: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
-		StatsDerivedReply: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
-		ThresholdsDerivedReply: []*DynamicInterfaceOpt{
 			{
 				Tenant: "cgrates.net",
 				Value:  true,
