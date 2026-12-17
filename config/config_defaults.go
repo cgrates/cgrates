@@ -721,14 +721,6 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*chargeable": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
         // "*chargers": [                   // process the event with ChargerS, which multiplies it into one event per run
         //  {
         //      "tenant": "*any",
@@ -761,35 +753,11 @@ const CGRATES_CFG_JSON = `
         //  }
         // ],
 
-        // "*eesIDs": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": ""
-        //  }
-        // ],
-
-        // "*forceUsage": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
         // "*hostID": [                    // used to compute the CGRID of the event
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
         //      "value": ""
-        //  }
-        // ],
-
-        // "*initiate": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
         //  }
         // ],
 
@@ -834,22 +802,6 @@ const CGRATES_CFG_JSON = `
         // ],
 
         // "*ipsRelease": [                  // release the IP allocation through IPs
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
-        // "*maxUsage": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
-        //  }
-        // ],
-
-        // "*message": [
         //  {
         //      "tenant": "*any",
         //      "filterIDs": [],
@@ -1014,14 +966,6 @@ const CGRATES_CFG_JSON = `
         //      "tenant": "*any",
         //      "filterIDs": [],
         //      "value": ""
-        //  }
-        // ],
-
-        // "*update": [
-        //  {
-        //      "tenant": "*any",
-        //      "filterIDs": [],
-        //      "value": false
         //  }
         // ],
 

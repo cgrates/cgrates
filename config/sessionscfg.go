@@ -21,10 +21,7 @@ const (
 	SessionsRoutesDftOpt             = false
 	SessionsStatsDftOpt              = false
 	SessionsThresholdsDftOpt         = false
-	SessionsInitiateDftOpt           = false
-	SessionsUpdateDftOpt             = false
 	SessionsTerminateDftOpt          = false
-	SessionsMessageDftOpt            = false
 	SessionsBlockerErrorDftOpt       = false
 	SessionsResourcesAuthorizeDftOpt = false
 	SessionsResourcesAllocateDftOpt  = false
@@ -32,9 +29,7 @@ const (
 	SessionsIPsAuthorizeDftOpt       = false
 	SessionsIPsAllocateDftOpt        = false
 	SessionsIPsReleaseDftOpt         = false
-	SessionsMaxUsageDftOpt           = false
 	SessionsTTLDftOpt                = 0
-	SessionsChargeableDftOpt         = true
 	SessionsTTLMaxDelayDftOpt        = 0
 	SessionsAutoChargeIntervalDftOpt = 0
 )
@@ -54,10 +49,7 @@ type SessionsOpts struct {
 	Authorize            []*DynamicBoolOpt
 	Debit                []*DynamicBoolOpt
 	Refund               []*DynamicBoolOpt
-	Initiate             []*DynamicBoolOpt
-	Update               []*DynamicBoolOpt
 	Terminate            []*DynamicBoolOpt
-	Message              []*DynamicBoolOpt
 	BlockerError         []*DynamicBoolOpt
 	ResourcesAuthorize   []*DynamicBoolOpt
 	ResourcesAllocate    []*DynamicBoolOpt
@@ -67,14 +59,11 @@ type SessionsOpts struct {
 	IPsAuthorize         []*DynamicBoolOpt
 	IPsAllocate          []*DynamicBoolOpt
 	IPsRelease           []*DynamicBoolOpt
-	MaxUsage             []*DynamicBoolOpt
 	InterimConsumed      []*DynamicDecimalOpt
 	InterimUsage         []*DynamicDecimalOpt
 	TotalUsage           []*DynamicDecimalOpt
 	Usage                []*DynamicDecimalOpt
-	ForceUsage           []*DynamicBoolOpt
 	TTL                  []*DynamicDurationOpt
-	Chargeable           []*DynamicBoolOpt
 	TTLLastUsage         []*DynamicDurationPointerOpt
 	TTLLastUsed          []*DynamicDurationPointerOpt
 	TTLMaxDelay          []*DynamicDurationOpt
@@ -90,7 +79,6 @@ type SessionsOpts struct {
 	AutoChargeUsage      []*DynamicDecimalOpt
 	AutoChargeMinGranted []*DynamicDecimalOpt
 	EEs                  []*DynamicBoolOpt
-	EEsIDs               []*DynamicStringOpt
 	UR                   []*DynamicBoolOpt // UsageRecord generation
 	AlterableFields      []*DynamicStringSliceOpt
 }
@@ -208,33 +196,12 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 		}
 		sesOpts.Refund = append(opts, sesOpts.Refund...)
 	}
-	if jsnCfg.Initiate != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.Initiate)
-		if err != nil {
-			return err
-		}
-		sesOpts.Initiate = append(opts, sesOpts.Initiate...)
-	}
-	if jsnCfg.Update != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.Update)
-		if err != nil {
-			return err
-		}
-		sesOpts.Update = append(opts, sesOpts.Update...)
-	}
 	if jsnCfg.Terminate != nil {
 		opts, err := IfaceToBoolDynamicOpts(jsnCfg.Terminate)
 		if err != nil {
 			return err
 		}
 		sesOpts.Terminate = append(opts, sesOpts.Terminate...)
-	}
-	if jsnCfg.Message != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.Message)
-		if err != nil {
-			return err
-		}
-		sesOpts.Message = append(opts, sesOpts.Message...)
 	}
 	if jsnCfg.BlockerError != nil {
 		opts, err := IfaceToBoolDynamicOpts(jsnCfg.BlockerError)
@@ -299,13 +266,6 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 		}
 		sesOpts.IPsRelease = append(opts, sesOpts.IPsRelease...)
 	}
-	if jsnCfg.MaxUsage != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.MaxUsage)
-		if err != nil {
-			return err
-		}
-		sesOpts.MaxUsage = append(opts, sesOpts.MaxUsage...)
-	}
 	if jsnCfg.InterimConsumed != nil {
 		opts, err := IfaceToDecimalBigDynamicOpts(jsnCfg.InterimConsumed)
 		if err != nil {
@@ -334,26 +294,12 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 		}
 		sesOpts.Usage = append(opts, sesOpts.Usage...)
 	}
-	if jsnCfg.ForceUsage != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.ForceUsage)
-		if err != nil {
-			return err
-		}
-		sesOpts.ForceUsage = append(opts, sesOpts.ForceUsage...)
-	}
 	if jsnCfg.TTL != nil {
 		ttl, err := IfaceToDurationDynamicOpts(jsnCfg.TTL)
 		if err != nil {
 			return err
 		}
 		sesOpts.TTL = append(ttl, sesOpts.TTL...)
-	}
-	if jsnCfg.Chargeable != nil {
-		opts, err := IfaceToBoolDynamicOpts(jsnCfg.Chargeable)
-		if err != nil {
-			return err
-		}
-		sesOpts.Chargeable = append(opts, sesOpts.Chargeable...)
 	}
 	if jsnCfg.TTLLastUsage != nil {
 		lastUsage, err := IfaceToDurationPointerDynamicOpts(jsnCfg.TTLLastUsage)
@@ -460,13 +406,6 @@ func (sesOpts *SessionsOpts) loadFromJSONCfg(jsnCfg *SessionsOptsJson) error {
 		}
 		sesOpts.EEs = append(opts, sesOpts.EEs...)
 	}
-	if jsnCfg.EEsIDs != nil {
-		opts, err := InterfaceToDynamicStringOpts(jsnCfg.EEsIDs)
-		if err != nil {
-			return err
-		}
-		sesOpts.EEsIDs = append(opts, sesOpts.EEsIDs...)
-	}
 	if jsnCfg.UR != nil {
 		opts, err := IfaceToBoolDynamicOpts(jsnCfg.UR)
 		if err != nil {
@@ -551,10 +490,7 @@ func (scfg SessionSCfg) AsMapInterface() any {
 		utils.MetaAuthorize:             scfg.Opts.Authorize,
 		utils.MetaDebit:                 scfg.Opts.Debit,
 		utils.MetaRefund:                scfg.Opts.Refund,
-		utils.MetaInitiate:              scfg.Opts.Initiate,
-		utils.MetaUpdate:                scfg.Opts.Update,
 		utils.MetaTerminate:             scfg.Opts.Terminate,
-		utils.MetaMessage:               scfg.Opts.Message,
 		utils.MetaBlockerErrorCfg:       scfg.Opts.BlockerError,
 		utils.MetaResourcesAuthorizeCfg: scfg.Opts.ResourcesAuthorize,
 		utils.MetaResourcesAllocateCfg:  scfg.Opts.ResourcesAllocate,
@@ -564,14 +500,11 @@ func (scfg SessionSCfg) AsMapInterface() any {
 		utils.MetaIPsAuthorizeCfg:       scfg.Opts.IPsAuthorize,
 		utils.MetaIPsAllocateCfg:        scfg.Opts.IPsAllocate,
 		utils.MetaIPsReleaseCfg:         scfg.Opts.IPsRelease,
-		utils.MetaMaxUsageCfg:           scfg.Opts.MaxUsage,
 		utils.MetaInterimConsumed:       scfg.Opts.InterimConsumed,
 		utils.MetaInterimUsage:          scfg.Opts.InterimUsage,
 		utils.MetaTotalUsage:            scfg.Opts.TotalUsage,
 		utils.MetaUsage:                 scfg.Opts.Usage,
-		utils.MetaForceUsageCfg:         scfg.Opts.ForceUsage,
 		utils.MetaTTLCfg:                scfg.Opts.TTL,
-		utils.MetaChargeableCfg:         scfg.Opts.Chargeable,
 		utils.MetaTTLLastUsageCfg:       scfg.Opts.TTLLastUsage,
 		utils.MetaTTLLastUsedCfg:        scfg.Opts.TTLLastUsed,
 		utils.MetaTTLMaxDelayCfg:        scfg.Opts.TTLMaxDelay,
@@ -587,7 +520,6 @@ func (scfg SessionSCfg) AsMapInterface() any {
 		utils.MetaAutoChargeUsageCfg:    scfg.Opts.AutoChargeUsage,
 		utils.MetaAutoChargeMinGranted:  scfg.Opts.AutoChargeMinGranted,
 		utils.MetaEEs:                   scfg.Opts.EEs,
-		utils.MetaEEsIDs:                scfg.Opts.EEsIDs,
 		utils.MetaUR:                    scfg.Opts.UR,
 		utils.MetaAlterableFields:       scfg.Opts.AlterableFields,
 	}
@@ -634,10 +566,7 @@ func (o *SessionsOpts) Clone() *SessionsOpts {
 		Authorize:            CloneDynamicBoolOpt(o.Authorize),
 		Debit:                CloneDynamicBoolOpt(o.Debit),
 		Refund:               CloneDynamicBoolOpt(o.Refund),
-		Initiate:             CloneDynamicBoolOpt(o.Initiate),
-		Update:               CloneDynamicBoolOpt(o.Update),
 		Terminate:            CloneDynamicBoolOpt(o.Terminate),
-		Message:              CloneDynamicBoolOpt(o.Message),
 		BlockerError:         CloneDynamicBoolOpt(o.BlockerError),
 		ResourcesAuthorize:   CloneDynamicBoolOpt(o.ResourcesAuthorize),
 		ResourcesAllocate:    CloneDynamicBoolOpt(o.ResourcesAllocate),
@@ -647,14 +576,11 @@ func (o *SessionsOpts) Clone() *SessionsOpts {
 		IPsAuthorize:         CloneDynamicBoolOpt(o.IPsAuthorize),
 		IPsAllocate:          CloneDynamicBoolOpt(o.IPsAllocate),
 		IPsRelease:           CloneDynamicBoolOpt(o.IPsRelease),
-		MaxUsage:             CloneDynamicBoolOpt(o.MaxUsage),
 		InterimConsumed:      CloneDynamicDecimalOpt(o.InterimConsumed),
 		InterimUsage:         CloneDynamicDecimalOpt(o.InterimUsage),
 		TotalUsage:           CloneDynamicDecimalOpt(o.TotalUsage),
 		Usage:                CloneDynamicDecimalOpt(o.Usage),
-		ForceUsage:           CloneDynamicBoolOpt(o.ForceUsage),
 		TTL:                  CloneDynamicDurationOpt(o.TTL),
-		Chargeable:           CloneDynamicBoolOpt(o.Chargeable),
 		TTLLastUsage:         CloneDynamicDurationPointerOpt(o.TTLLastUsage),
 		TTLLastUsed:          CloneDynamicDurationPointerOpt(o.TTLLastUsed),
 		TTLMaxDelay:          CloneDynamicDurationOpt(o.TTLMaxDelay),
@@ -670,7 +596,6 @@ func (o *SessionsOpts) Clone() *SessionsOpts {
 		AutoChargeUsage:      CloneDynamicDecimalOpt(o.AutoChargeUsage),
 		AutoChargeMinGranted: CloneDynamicDecimalOpt(o.AutoChargeMinGranted),
 		EEs:                  CloneDynamicBoolOpt(o.EEs),
-		EEsIDs:               CloneDynamicStringOpt(o.EEsIDs),
 		UR:                   CloneDynamicBoolOpt(o.UR),
 		AlterableFields:      CloneDynamicStringSliceOpt(o.AlterableFields),
 	}
@@ -802,10 +727,7 @@ type SessionsOptsJson struct {
 	Authorize            []*DynamicInterfaceOpt   `json:"*authorize"`
 	Debit                []*DynamicInterfaceOpt   `json:"*debit"`
 	Refund               []*DynamicInterfaceOpt   `json:"*refund"`
-	Initiate             []*DynamicInterfaceOpt   `json:"*initiate"`
-	Update               []*DynamicInterfaceOpt   `json:"*update"`
 	Terminate            []*DynamicInterfaceOpt   `json:"*terminate"`
-	Message              []*DynamicInterfaceOpt   `json:"*message"`
 	BlockerError         []*DynamicInterfaceOpt   `json:"*blockerError"`
 	ResourcesAuthorize   []*DynamicInterfaceOpt   `json:"*resourcesAuthorize"`
 	ResourcesAllocate    []*DynamicInterfaceOpt   `json:"*resourcesAllocate"`
@@ -815,14 +737,11 @@ type SessionsOptsJson struct {
 	IPsAuthorize         []*DynamicInterfaceOpt   `json:"*ipsAuthorize"`
 	IPsAllocate          []*DynamicInterfaceOpt   `json:"*ipsAllocate"`
 	IPsRelease           []*DynamicInterfaceOpt   `json:"*ipsRelease"`
-	MaxUsage             []*DynamicInterfaceOpt   `json:"*maxUsage"`
 	InterimConsumed      []*DynamicInterfaceOpt   `json:"*interimConsumed"`
 	InterimUsage         []*DynamicInterfaceOpt   `json:"*interimUsage"`
 	TotalUsage           []*DynamicInterfaceOpt   `json:"*totalUsage"`
 	Usage                []*DynamicInterfaceOpt   `json:"*usage"`
-	ForceUsage           []*DynamicInterfaceOpt   `json:"*forceUsage"`
 	TTL                  []*DynamicInterfaceOpt   `json:"*ttl"`
-	Chargeable           []*DynamicInterfaceOpt   `json:"*chargeable"`
 	TTLLastUsage         []*DynamicInterfaceOpt   `json:"*ttlLastUsage"`
 	TTLLastUsed          []*DynamicInterfaceOpt   `json:"*ttlLastUsed"`
 	TTLMaxDelay          []*DynamicInterfaceOpt   `json:"*ttlMaxDelay"`
@@ -838,7 +757,6 @@ type SessionsOptsJson struct {
 	AutoChargeUsage      []*DynamicInterfaceOpt   `json:"*autoChargeUsage"`
 	AutoChargeMinGranted []*DynamicInterfaceOpt   `json:"*autoChargeMinGranted"`
 	EEs                  []*DynamicInterfaceOpt   `json:"*ees"`
-	EEsIDs               []*DynamicInterfaceOpt   `json:"*eesIDs"`
 	UR                   []*DynamicInterfaceOpt   `json:"*ur"`
 	AlterableFields      []*DynamicStringSliceOpt `json:"*alterableFields"`
 }
@@ -899,17 +817,8 @@ func diffSessionsOptsJsonCfg(d *SessionsOptsJson, v1, v2 *SessionsOpts) *Session
 	if !DynamicBoolOptEqual(v1.Refund, v2.Refund) {
 		d.Refund = BoolToIfaceDynamicOpts(v2.Refund)
 	}
-	if !DynamicBoolOptEqual(v1.Initiate, v2.Initiate) {
-		d.Initiate = BoolToIfaceDynamicOpts(v2.Initiate)
-	}
-	if !DynamicBoolOptEqual(v1.Update, v2.Update) {
-		d.Update = BoolToIfaceDynamicOpts(v2.Update)
-	}
 	if !DynamicBoolOptEqual(v1.Terminate, v2.Terminate) {
 		d.Terminate = BoolToIfaceDynamicOpts(v2.Terminate)
-	}
-	if !DynamicBoolOptEqual(v1.Message, v2.Message) {
-		d.Message = BoolToIfaceDynamicOpts(v2.Message)
 	}
 	if !DynamicBoolOptEqual(v1.BlockerError, v2.BlockerError) {
 		d.BlockerError = BoolToIfaceDynamicOpts(v2.BlockerError)
@@ -938,9 +847,6 @@ func diffSessionsOptsJsonCfg(d *SessionsOptsJson, v1, v2 *SessionsOpts) *Session
 	if !DynamicBoolOptEqual(v1.IPsRelease, v2.IPsRelease) {
 		d.IPsRelease = BoolToIfaceDynamicOpts(v2.IPsRelease)
 	}
-	if !DynamicBoolOptEqual(v1.MaxUsage, v2.MaxUsage) {
-		d.MaxUsage = BoolToIfaceDynamicOpts(v2.MaxUsage)
-	}
 	if !DynamicDecimalOptEqual(v1.InterimConsumed, v2.InterimConsumed) {
 		d.InterimConsumed = DecimalToIfaceDynamicOpts(v2.InterimConsumed)
 	}
@@ -953,14 +859,8 @@ func diffSessionsOptsJsonCfg(d *SessionsOptsJson, v1, v2 *SessionsOpts) *Session
 	if !DynamicDecimalOptEqual(v1.Usage, v2.Usage) {
 		d.Usage = DecimalToIfaceDynamicOpts(v2.Usage)
 	}
-	if !DynamicBoolOptEqual(v1.ForceUsage, v2.ForceUsage) {
-		d.ForceUsage = BoolToIfaceDynamicOpts(v2.ForceUsage)
-	}
 	if !DynamicDurationOptEqual(v1.TTL, v2.TTL) {
 		d.TTL = DurationToIfaceDynamicOpts(v2.TTL)
-	}
-	if !DynamicBoolOptEqual(v1.Chargeable, v2.Chargeable) {
-		d.Chargeable = BoolToIfaceDynamicOpts(v2.Chargeable)
 	}
 	if !DynamicDurationPointerOptEqual(v1.TTLLastUsage, v2.TTLLastUsage) {
 		d.TTLLastUsage = DurationPointerToIfaceDynamicOpts(v2.TTLLastUsage)
@@ -1006,9 +906,6 @@ func diffSessionsOptsJsonCfg(d *SessionsOptsJson, v1, v2 *SessionsOpts) *Session
 	}
 	if !DynamicBoolOptEqual(v1.EEs, v2.EEs) {
 		d.EEs = BoolToIfaceDynamicOpts(v2.EEs)
-	}
-	if !DynamicStringOptEqual(v1.EEsIDs, v2.EEsIDs) {
-		d.EEsIDs = DynamicStringToInterfaceOpts(v2.EEsIDs)
 	}
 	if !DynamicBoolOptEqual(v1.UR, v2.UR) {
 		d.UR = BoolToIfaceDynamicOpts(v2.UR)
