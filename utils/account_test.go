@@ -2141,3 +2141,53 @@ func TestMapStringInterfaceToBalance(t *testing.T) {
 		})
 	}
 }
+
+func TestAccountAsAccountSummary(t *testing.T) {
+	acnt := &Account{
+		Tenant: "cgrates.org",
+		ID:     "1001",
+		Opts:   map[string]any{"opt": "val"},
+		Balances: map[string]*Balance{
+			"DATA":  {ID: "DATA", Type: MetaAbstract, Units: NewDecimal(512, 0)},
+			"MONEY": {ID: "MONEY", Type: MetaConcrete, Units: NewDecimal(10, 0)},
+		},
+	}
+	// unchanged account, the initial units being the current ones
+	exp := &AccountSummary{
+		Tenant: "cgrates.org",
+		ID:     "1001",
+		Opts:   map[string]any{"opt": "val"},
+		BalanceSummaries: map[string]*BalanceSummary{
+			"DATA":  {ID: "DATA", Type: MetaAbstract, Initial: NewDecimal(512, 0), Units: NewDecimal(512, 0)},
+			"MONEY": {ID: "MONEY", Type: MetaConcrete, Initial: NewDecimal(10, 0), Units: NewDecimal(10, 0)},
+		},
+	}
+	if rcv := acnt.AsAccountSummary(nil); ToJSON(rcv) != ToJSON(exp) {
+		t.Errorf("expected %s, received %s", ToJSON(exp), ToJSON(rcv))
+	}
+	// DATA debited, MONEY added and VOICE removed by the change
+	exp.BalanceSummaries["DATA"].Initial = NewDecimal(1024, 0)
+	exp.BalanceSummaries["MONEY"].Initial = NewDecimal(0, 0)
+	exp.BalanceSummaries["VOICE"] = &BalanceSummary{ID: "VOICE", Initial: NewDecimal(60, 0), Units: NewDecimal(0, 0)}
+	rcv := acnt.AsAccountSummary(AccountBalancesBackup{"DATA": NewDecimal(1024, 0), "VOICE": NewDecimal(60, 0)})
+	if ToJSON(rcv) != ToJSON(exp) {
+		t.Errorf("expected %s, received %s", ToJSON(exp), ToJSON(rcv))
+	}
+	ev := rcv.AsCGREvent(map[string]any{MetaEventSource: MetaAccounts})
+	if ev.Tenant != "cgrates.org" || ev.Event[ID] != "1001" ||
+		ev.APIOpts[MetaEventType] != MetaAccount || ev.APIOpts[MetaEventSource] != MetaAccounts {
+		t.Errorf("unexpected event: %s", ToJSON(ev))
+	}
+	// filters read the fields of the balance summaries from the event
+	dp := ev.AsDataProvider()
+	for path, exp := range map[string]string{
+		"~*req.BalanceSummaries.DATA.Initial": "1024",
+		"~*req.BalanceSummaries.DATA.Units":   "512",
+		"~*req.BalanceSummaries.DATA.Type":    MetaAbstract,
+		"~*req.BalanceSummaries.VOICE.Units":  "0",
+	} {
+		if rcv, err := DPDynamicString(path, dp); err != nil || rcv != exp {
+			t.Errorf("%s: expected %q, received %q, err: %v", path, exp, rcv, err)
+		}
+	}
+}

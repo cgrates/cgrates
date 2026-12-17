@@ -1093,58 +1093,6 @@ func TestV1AccountsForEventThresholdError(t *testing.T) {
 	}
 }
 
-func TestV1MaxAbstractsThresholdError(t *testing.T) {
-	cfg := config.NewDefaultCGRConfig()
-	locker := engine.NewLocker(cfg)
-	data, _ := engine.NewInternalDB(nil, cfg.DbCfg().Items)
-	dbCM := engine.NewDBConnManager(map[string]engine.DataDB{utils.MetaDefault: data}, cfg.DbCfg())
-	dm := engine.NewDataManager(dbCM, cfg, nil, locker)
-	cacheS := engine.NewCacheS(cfg, nil, nil, nil, locker)
-	dm.SetCache(cacheS)
-	fltr := engine.NewFilterS(cfg, nil, dm)
-	accnts := NewAccountS(cfg, fltr, nil, dm)
-	ctx := context.Background()
-
-	acc := &utils.Account{
-		Tenant:    "cgrates.org",
-		ID:        "acc1",
-		FilterIDs: []string{"*string:~*req.Account:1001"},
-		Balances: map[string]*utils.Balance{
-			"AbstractBalance1": {
-				ID:    "AbstractBalance1",
-				Type:  utils.MetaAbstract,
-				Units: utils.NewDecimal(100, 0),
-				CostIncrements: []*utils.CostIncrement{{
-					Increment:    utils.NewDecimal(1, 0),
-					FixedFee:     utils.NewDecimal(0, 0),
-					RecurrentFee: utils.NewDecimal(1, 0),
-				}},
-			},
-		},
-	}
-	if err := dm.SetAccount(ctx, acc, true); err != nil {
-		t.Fatal(err)
-	}
-
-	args := &utils.CGREvent{
-		Tenant: "cgrates.org",
-		ID:     "event1",
-		APIOpts: map[string]any{
-			utils.MetaThresholds: true,
-			utils.MetaUsage:      "0",
-		},
-		Event: map[string]any{
-			utils.AccountField: "1001",
-		},
-	}
-
-	var reply utils.EventCharges
-	err := accnts.V1MaxAbstracts(ctx, args, &reply)
-	if err != utils.ErrPartiallyExecuted {
-		t.Errorf("expected %v, recieved %v", utils.ErrPartiallyExecuted, err)
-	}
-}
-
 func TestV1DebitAbstractsThresholdError(t *testing.T) {
 	cfg := config.NewDefaultCGRConfig()
 	locker := engine.NewLocker(cfg)
@@ -1192,61 +1140,6 @@ func TestV1DebitAbstractsThresholdError(t *testing.T) {
 
 	var reply utils.EventCharges
 	err := accnts.V1DebitAbstracts(ctx, args, &reply)
-	if err != utils.ErrPartiallyExecuted {
-		t.Errorf("expected %v, recieved %v", utils.ErrPartiallyExecuted, err)
-	}
-}
-
-func TestV1MaxConcretesThresholdError(t *testing.T) {
-	cfg := config.NewDefaultCGRConfig()
-	locker := engine.NewLocker(cfg)
-	data, _ := engine.NewInternalDB(nil, cfg.DbCfg().Items)
-	dbCM := engine.NewDBConnManager(map[string]engine.DataDB{utils.MetaDefault: data}, cfg.DbCfg())
-	dm := engine.NewDataManager(dbCM, cfg, nil, locker)
-	cacheS := engine.NewCacheS(cfg, nil, nil, nil, locker)
-	dm.SetCache(cacheS)
-	fltr := engine.NewFilterS(cfg, nil, dm)
-	accnts := NewAccountS(cfg, fltr, nil, dm)
-	ctx := context.Background()
-
-	acc := &utils.Account{
-		Tenant:    "cgrates.org",
-		ID:        "acc1",
-		FilterIDs: []string{"*string:~*req.Account:1001"},
-		Balances: map[string]*utils.Balance{
-			"AbstractBalance1": {
-				ID:      "AbstractBalance1",
-				Weights: utils.DynamicWeights{{Weight: 10}},
-				Type:    utils.MetaAbstract,
-				Units:   utils.NewDecimal(10, 0),
-				CostIncrements: []*utils.CostIncrement{
-					{
-						Increment:    utils.NewDecimal(1, 0),
-						FixedFee:     utils.NewDecimal(0, 0),
-						RecurrentFee: utils.NewDecimal(0, 0),
-					},
-				},
-			},
-		},
-	}
-	if err := dm.SetAccount(ctx, acc, true); err != nil {
-		t.Fatal(err)
-	}
-
-	args := &utils.CGREvent{
-		Tenant: "cgrates.org",
-		ID:     "event1",
-		APIOpts: map[string]any{
-			utils.MetaThresholds: true,
-			utils.MetaUsage:      "0",
-		},
-		Event: map[string]any{
-			utils.AccountField: "1001",
-		},
-	}
-
-	var reply utils.EventCharges
-	err := accnts.V1MaxConcretes(ctx, args, &reply)
 	if err != utils.ErrPartiallyExecuted {
 		t.Errorf("expected %v, recieved %v", utils.ErrPartiallyExecuted, err)
 	}

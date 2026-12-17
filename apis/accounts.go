@@ -35,9 +35,9 @@ func (admS *AdminSv1) GetAccount(ctx context.Context, arg *utils.TenantIDWithAPI
 	return nil
 }
 
-// processAccountThresholds sends the account to ThresholdS, when AdminS is connected to it.
+// processAccountThresholds sends the summary of the account to ThresholdS.
 func (admS *AdminSv1) processAccountThresholds(ap *utils.Account, apiOpts map[string]any) {
-	cgrEv := ap.AsCGREvent(apiOpts)
+	cgrEv := ap.AsAccountSummary(nil).AsCGREvent(apiOpts)
 	cgrEv.APIOpts[utils.MetaEventType] = utils.MetaAccount
 	cgrEv.APIOpts[utils.MetaEventSource] = utils.AdminS
 	if len(ap.ThresholdIDs) != 0 {
