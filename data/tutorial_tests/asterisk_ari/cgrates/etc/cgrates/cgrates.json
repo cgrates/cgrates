@@ -147,11 +147,10 @@
 				"*string:~*req.type:ChannelStateChange",
 				"*string:~*req.channel.state:Up"
 			],
-			"flags": ["*initiate","*chargers","*accounts"],
+			"flags": ["*sessions"],
 			"requestFields":[
 				{"tag": "BaseTmpl", "type": "*template", "value": "*astr"},
-				{"tag": "RequestType", "path": "*cgreq.RequestType", "type": "*constant", "value": "*postpaid"},
-				{"tag": "AnswerTime", "path": "*cgreq.AnswerTime", "type": "*variable", "value": "~*req.timestamp"}
+				{"tag": "Session", "path": "*opts.*session", "type": "*constant", "value": "true"}
 			]
 		},
 		{
@@ -162,10 +161,17 @@
 		{
 			"id": "Terminate",
 			"filters": ["*string:~*req.type:ChannelDestroyed"],
-			"flags": ["*terminate","*accounts","*cdrs"],
+			"flags": ["*sessions"],
 			"requestFields":[
 				{"tag": "BaseTmpl", "type": "*template", "value": "*astr"},
-				{"tag": "RequestType", "path": "*cgreq.RequestType", "type": "*constant", "value": "*postpaid"}
+				{"tag": "Usage", "path": "*cgreq.Usage", "type": "*usageDifference",
+					"value": "~*req.timestamp;~*req.channel.creationtime"},
+				{"tag": "*usage", "path": "*opts.*usage", "type": "*composed",
+					"value": "~*cgreq.Usage{*durationSeconds&*round:0:*down};s"},
+				{"tag": "Session", "path": "*opts.*session", "type": "*constant", "value": "true"},
+				{"tag": "Terminate", "path": "*opts.*terminate", "type": "*constant", "value": "true"},
+				{"tag": "Accounts", "path": "*opts.*accounts", "type": "*constant", "value": "true"},
+				{"tag": "Debit", "path": "*opts.*debit", "type": "*constant", "value": "true"}
 			]
 		}
 	]
@@ -209,23 +215,12 @@
 "db": {
 	"dbConns": {
 		"*default": {
-			"dbType": "redis",
-			"dbHost": "127.0.0.1",
-			"dbPort": 6379,
-			"dbName": "10",
-			"dbUser": "cgrates"
-		},
-		"StorDB": {
-			"dbType": "mysql",
-			"dbHost": "127.0.0.1",
-			"dbPort": 3306,
-			"dbName": "cgrates",
-			"dbUser": "cgrates",
-			"dbPassword": "CGRateS.org"
+			"dbType": "*internal",
+			"opts": {
+				"internalDBDumpInterval": "0s",
+				"internalDBRewriteInterval": "0s"
+			}
 		}
-	},
-	"items": {
-		"*cdrs": {"limit": -1, "ttl": "", "staticTTL": false, "remote":false, "replicate":false, "dbConn": "StorDB"}
 	}
 },
 
@@ -238,6 +233,7 @@
 
 "rates": {
 	"enabled": true,
+	"ratePrefixIndexedFields": ["*req.Destination"],
 },
 
 
