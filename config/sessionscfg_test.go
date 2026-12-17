@@ -93,12 +93,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					Value:  true,
 				},
 			},
-			Chargeable: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
 			Chargers: []*DynamicInterfaceOpt{
 				{
 					Tenant: "cgrates.net",
@@ -117,22 +111,10 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					Value:  false,
 				},
 			},
-			EEsIDs: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  "eesid1",
-				},
-			},
 			UR: []*DynamicInterfaceOpt{
 				{
 					Tenant: "cgrates.net",
 					Value:  false,
-				},
-			},
-			ForceUsage: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
 				},
 			},
 			Debit: []*DynamicInterfaceOpt{
@@ -142,12 +124,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 				},
 			},
 			Refund: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
-			Initiate: []*DynamicInterfaceOpt{
 				{
 					Tenant: "cgrates.net",
 					Value:  true,
@@ -172,18 +148,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 				},
 			},
 			IPsRelease: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
-			MaxUsage: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
-			Message: []*DynamicInterfaceOpt{
 				{
 					Tenant: "cgrates.net",
 					Value:  true,
@@ -279,12 +243,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					Value:  utils.DurationPointer(4 * time.Second),
 				},
 			},
-			Update: []*DynamicInterfaceOpt{
-				{
-					Tenant: "cgrates.net",
-					Value:  true,
-				},
-			},
 		},
 	}
 	expected := &SessionSCfg{
@@ -352,13 +310,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 				},
 				{},
 			},
-			Chargeable: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
-			},
 			Chargers: []*DynamicBoolOpt{
 				{
 					Tenant: "cgrates.net",
@@ -379,22 +330,10 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					value:  false,
 				},
 			},
-			EEsIDs: []*DynamicStringOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  "eesid1",
-				},
-			},
 			UR: []*DynamicBoolOpt{
 				{
 					Tenant: "cgrates.net",
 					value:  false,
-				},
-			},
-			ForceUsage: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
 				},
 			},
 			Debit: []*DynamicBoolOpt{
@@ -408,13 +347,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					Tenant: "cgrates.net",
 					value:  true,
 				},
-			},
-			Initiate: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
 			},
 			IPs: []*DynamicBoolOpt{
 				{
@@ -438,20 +370,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 				{},
 			},
 			IPsRelease: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
-			},
-			MaxUsage: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
-			},
-			Message: []*DynamicBoolOpt{
 				{
 					Tenant: "cgrates.net",
 					value:  true,
@@ -558,13 +476,6 @@ func TestSessionSCfgloadFromJsonCfgCase1(t *testing.T) {
 					Tenant: "cgrates.net",
 					value:  utils.DurationPointer(4 * time.Second),
 				},
-			},
-			Update: []*DynamicBoolOpt{
-				{
-					Tenant: "cgrates.net",
-					value:  true,
-				},
-				{},
 			},
 			AlterableFields: []*DynamicStringSliceOpt{},
 		},
@@ -707,19 +618,6 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 	cfgJSON.Opts.Chargers = nil
 
 	/////
-	cfgJSON.Opts.ForceUsage = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.ForceUsage = nil
-
-	/////
 	cfgJSON.Opts.IPs = []*DynamicInterfaceOpt{
 		{
 			Tenant: "cgrates.org",
@@ -850,32 +748,6 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 	cfgJSON.Opts.Refund = nil
 
 	/////
-	cfgJSON.Opts.Initiate = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.Initiate = nil
-
-	/////
-	cfgJSON.Opts.Update = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.Update = nil
-
-	/////
 	cfgJSON.Opts.Terminate = []*DynamicInterfaceOpt{
 		{
 			Tenant: "cgrates.org",
@@ -887,19 +759,6 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.Terminate = nil
-
-	/////
-	cfgJSON.Opts.Message = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.Message = nil
 
 	/////
 	cfgJSON.Opts.BlockerError = []*DynamicInterfaceOpt{
@@ -965,32 +824,6 @@ func TestSessionSCfgloadFromJsonCfgCase13(t *testing.T) {
 		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
 	}
 	cfgJSON.Opts.ResourcesRelease = nil
-
-	/////
-	cfgJSON.Opts.MaxUsage = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.MaxUsage = nil
-
-	/////
-	cfgJSON.Opts.Chargeable = []*DynamicInterfaceOpt{
-		{
-			Tenant: "cgrates.org",
-			Value:  utils.DurationPointer(4 * time.Second),
-		},
-	}
-	errExpect = "cannot convert field: 4s to bool"
-	if err := jsonCfg.sessionSCfg.loadFromJSONCfg(cfgJSON); err == nil || err.Error() != errExpect {
-		t.Errorf("Expected %v \n but received \n %v", errExpect, err.Error())
-	}
-	cfgJSON.Opts.Chargeable = nil
 
 	/////
 	cfgJSON.Opts.EEs = []*DynamicInterfaceOpt{
@@ -1098,10 +931,7 @@ func TestSessionSCfgloadFromJsonCfgCase10(t *testing.T) {
 			Routes:               []*DynamicBoolOpt{{}},
 			Stats:                []*DynamicBoolOpt{{}},
 			Thresholds:           []*DynamicBoolOpt{{}},
-			Initiate:             []*DynamicBoolOpt{{}},
-			Update:               []*DynamicBoolOpt{{}},
 			Terminate:            []*DynamicBoolOpt{{}},
-			Message:              []*DynamicBoolOpt{{}},
 			BlockerError:         []*DynamicBoolOpt{{}},
 			ResourcesAuthorize:   []*DynamicBoolOpt{{}},
 			ResourcesAllocate:    []*DynamicBoolOpt{{}},
@@ -1109,20 +939,16 @@ func TestSessionSCfgloadFromJsonCfgCase10(t *testing.T) {
 			IPsAuthorize:         []*DynamicBoolOpt{{}},
 			IPsAllocate:          []*DynamicBoolOpt{{}},
 			IPsRelease:           []*DynamicBoolOpt{{}},
-			MaxUsage:             []*DynamicBoolOpt{{}},
 			InterimUsage:         []*DynamicDecimalOpt{},
 			TotalUsage:           []*DynamicDecimalOpt{},
 			TTL:                  []*DynamicDurationOpt{{value: SessionsTTLDftOpt}},
-			Chargeable:           []*DynamicBoolOpt{{value: SessionsChargeableDftOpt}},
 			AutoChargeInterval:   []*DynamicDurationOpt{{value: SessionsAutoChargeIntervalDftOpt}},
-			ForceUsage:           []*DynamicBoolOpt{},
 			AccountsDebit:        []*DynamicBoolOpt{},
 			Session:              []*DynamicBoolOpt{},
 			OriginID:             []*DynamicStringOpt{},
 			Debit:                []*DynamicBoolOpt{},
 			Refund:               []*DynamicBoolOpt{},
 			EEs:                  []*DynamicBoolOpt{},
-			EEsIDs:               []*DynamicStringOpt{},
 			UR:                   []*DynamicBoolOpt{},
 			Authorize:            []*DynamicBoolOpt{},
 			AccountsAuthorize:    []*DynamicBoolOpt{},
@@ -1221,10 +1047,7 @@ func TestSessionSCfgAsMapInterfaceCase1(t *testing.T) {
 			utils.MetaRoutes:                []*DynamicBoolOpt{{}},
 			utils.MetaStats:                 []*DynamicBoolOpt{{}},
 			utils.MetaThresholds:            []*DynamicBoolOpt{{}},
-			utils.MetaInitiate:              []*DynamicBoolOpt{{}},
-			utils.MetaUpdate:                []*DynamicBoolOpt{{}},
 			utils.MetaTerminate:             []*DynamicBoolOpt{{}},
-			utils.MetaMessage:               []*DynamicBoolOpt{{}},
 			utils.MetaBlockerErrorCfg:       []*DynamicBoolOpt{{}},
 			utils.MetaResourcesAuthorizeCfg: []*DynamicBoolOpt{{}},
 			utils.MetaResourcesAllocateCfg:  []*DynamicBoolOpt{{}},
@@ -1232,21 +1055,17 @@ func TestSessionSCfgAsMapInterfaceCase1(t *testing.T) {
 			utils.MetaIPsAuthorizeCfg:       []*DynamicBoolOpt{{}},
 			utils.MetaIPsAllocateCfg:        []*DynamicBoolOpt{{}},
 			utils.MetaIPsReleaseCfg:         []*DynamicBoolOpt{{}},
-			utils.MetaMaxUsageCfg:           []*DynamicBoolOpt{{}},
 			utils.MetaTTLCfg:                []*DynamicDurationOpt{{value: SessionsTTLDftOpt}},
-			utils.MetaChargeableCfg:         []*DynamicBoolOpt{{value: SessionsChargeableDftOpt}},
 			utils.MetaAutoChargeIntervalCfg: []*DynamicDurationOpt{{value: SessionsAutoChargeIntervalDftOpt}},
 			utils.MetaTTLLastUsageCfg:       []*DynamicDurationPointerOpt{},
 			utils.MetaTTLLastUsedCfg:        []*DynamicDurationPointerOpt{},
 			utils.MetaTTLMaxDelayCfg:        []*DynamicDurationOpt{{value: SessionsTTLMaxDelayDftOpt}},
 			utils.MetaTTLUsageCfg:           []*DynamicDurationPointerOpt{},
-			utils.MetaForceUsageCfg:         []*DynamicBoolOpt{},
 			utils.MetaOriginID:              []*DynamicStringOpt{},
 			utils.MetaAccountsDebitCfg:      []*DynamicBoolOpt{},
 			utils.MetaDebit:                 []*DynamicBoolOpt{},
 			utils.MetaRefund:                []*DynamicBoolOpt{},
 			utils.MetaEEs:                   []*DynamicBoolOpt{},
-			utils.MetaEEsIDs:                []*DynamicStringOpt{},
 			utils.MetaUR:                    []*DynamicBoolOpt{},
 			utils.MetaAuthorize:             []*DynamicBoolOpt{},
 			utils.MetaSession:               []*DynamicBoolOpt{},
@@ -1353,10 +1172,7 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 			utils.MetaRoutes:                []*DynamicBoolOpt{{}},
 			utils.MetaStats:                 []*DynamicBoolOpt{{}},
 			utils.MetaThresholds:            []*DynamicBoolOpt{{}},
-			utils.MetaInitiate:              []*DynamicBoolOpt{{}},
-			utils.MetaUpdate:                []*DynamicBoolOpt{{}},
 			utils.MetaTerminate:             []*DynamicBoolOpt{{}},
-			utils.MetaMessage:               []*DynamicBoolOpt{{}},
 			utils.MetaBlockerErrorCfg:       []*DynamicBoolOpt{{}},
 			utils.MetaResourcesAuthorizeCfg: []*DynamicBoolOpt{{}},
 			utils.MetaResourcesAllocateCfg:  []*DynamicBoolOpt{{}},
@@ -1364,7 +1180,6 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 			utils.MetaIPsAuthorizeCfg:       []*DynamicBoolOpt{{}},
 			utils.MetaIPsAllocateCfg:        []*DynamicBoolOpt{{}},
 			utils.MetaIPsReleaseCfg:         []*DynamicBoolOpt{{}},
-			utils.MetaMaxUsageCfg:           []*DynamicBoolOpt{{}},
 			utils.MetaTTLCfg: []*DynamicDurationOpt{
 				{
 					value: time.Second,
@@ -1373,7 +1188,6 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 					value: SessionsTTLDftOpt,
 				},
 			},
-			utils.MetaChargeableCfg: []*DynamicBoolOpt{{value: SessionsChargeableDftOpt}},
 			utils.MetaAutoChargeIntervalCfg: []*DynamicDurationOpt{
 				{
 					value: 8 * time.Second,
@@ -1386,13 +1200,11 @@ func TestSessionSCfgAsMapInterfaceCase2(t *testing.T) {
 			utils.MetaTTLLastUsedCfg:       []*DynamicDurationPointerOpt{},
 			utils.MetaTTLMaxDelayCfg:       []*DynamicDurationOpt{{value: SessionsTTLMaxDelayDftOpt}},
 			utils.MetaTTLUsageCfg:          []*DynamicDurationPointerOpt{},
-			utils.MetaForceUsageCfg:        []*DynamicBoolOpt{},
 			utils.MetaOriginID:             []*DynamicStringOpt{},
 			utils.MetaAccountsDebitCfg:     []*DynamicBoolOpt{},
 			utils.MetaDebit:                []*DynamicBoolOpt{},
 			utils.MetaRefund:               []*DynamicBoolOpt{},
 			utils.MetaEEs:                  []*DynamicBoolOpt{},
-			utils.MetaEEsIDs:               []*DynamicStringOpt{},
 			utils.MetaUR:                   []*DynamicBoolOpt{},
 			utils.MetaAuthorize:            []*DynamicBoolOpt{},
 			utils.MetaSession:              []*DynamicBoolOpt{},
@@ -2701,12 +2513,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  false,
 			},
 		},
-		ForceUsage: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
 		OriginID: []*DynamicStringOpt{
 			{
 				Tenant: "cgrates.org",
@@ -2723,12 +2529,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 			{
 				Tenant: "cgrates.org",
 				value:  false,
-			},
-		},
-		EEsIDs: []*DynamicStringOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  "eesid1",
 			},
 		},
 		UR: []*DynamicBoolOpt{
@@ -2761,25 +2561,7 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  false,
 			},
 		},
-		Initiate: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
-		Update: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
 		Terminate: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
-		Message: []*DynamicBoolOpt{
 			{
 				Tenant: "cgrates.org",
 				value:  false,
@@ -2809,22 +2591,10 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  false,
 			},
 		},
-		MaxUsage: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
-			},
-		},
 		TTL: []*DynamicDurationOpt{
 			{
 				Tenant: "cgrates.org",
 				value:  3 * time.Second,
-			},
-		},
-		Chargeable: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.org",
-				value:  false,
 			},
 		},
 		TTLLastUsage: []*DynamicDurationPointerOpt{
@@ -2914,12 +2684,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  true,
 			},
 		},
-		ForceUsage: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
 		OriginID: []*DynamicStringOpt{
 			{
 				Tenant: "cgrates.net",
@@ -2936,12 +2700,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 			{
 				Tenant: "cgrates.net",
 				value:  true,
-			},
-		},
-		EEsIDs: []*DynamicStringOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  "eesid2",
 			},
 		},
 		UR: []*DynamicBoolOpt{
@@ -2974,25 +2732,7 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  true,
 			},
 		},
-		Initiate: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
-		Update: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
 		Terminate: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
-		Message: []*DynamicBoolOpt{
 			{
 				Tenant: "cgrates.net",
 				value:  true,
@@ -3022,22 +2762,10 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				value:  true,
 			},
 		},
-		MaxUsage: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
-			},
-		},
 		TTL: []*DynamicDurationOpt{
 			{
 				Tenant: "cgrates.net",
 				value:  4 * time.Second,
-			},
-		},
-		Chargeable: []*DynamicBoolOpt{
-			{
-				Tenant: "cgrates.net",
-				value:  true,
 			},
 		},
 		TTLLastUsage: []*DynamicDurationPointerOpt{
@@ -3127,12 +2855,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				Value:  true,
 			},
 		},
-		ForceUsage: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
 		OriginID: []*DynamicInterfaceOpt{
 			{
 				Tenant: "cgrates.net",
@@ -3149,12 +2871,6 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 			{
 				Tenant: "cgrates.net",
 				Value:  true,
-			},
-		},
-		EEsIDs: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  "eesid2",
 			},
 		},
 		UR: []*DynamicInterfaceOpt{
@@ -3187,25 +2903,7 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				Value:  true,
 			},
 		},
-		Initiate: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
-		Update: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
 		Terminate: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
-		Message: []*DynamicInterfaceOpt{
 			{
 				Tenant: "cgrates.net",
 				Value:  true,
@@ -3235,23 +2933,11 @@ func TestDiffSessionsOptsJsonCfg(t *testing.T) {
 				Value:  true,
 			},
 		},
-		MaxUsage: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
-			},
-		},
 
 		TTL: []*DynamicInterfaceOpt{
 			{
 				Tenant: "cgrates.net",
 				Value:  4 * time.Second,
-			},
-		},
-		Chargeable: []*DynamicInterfaceOpt{
-			{
-				Tenant: "cgrates.net",
-				Value:  true,
 			},
 		},
 		TTLLastUsage: []*DynamicInterfaceOpt{
