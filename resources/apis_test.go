@@ -1635,3 +1635,51 @@ func TestErrRetrieveOpts(t *testing.T) {
 		})
 	}
 }
+
+func TestResourcesV1AllocateResourcesProfileUsageTTL(t *testing.T) {
+	t.Skip("#2983: profile UsageTTL not applied correctly")
+	cfg := config.NewDefaultCGRConfig()
+	locker := engine.NewLocker(cfg)
+	rS, dm := newTestResourceSWithCache(t, cfg, locker)
+	profileTTL := 2 * time.Minute
+	rsPrf := &utils.ResourceProfile{
+		Tenant:       "cgrates.org",
+		ID:           "RES_TTL",
+		FilterIDs:    []string{"*string:~*req.Account:1001"},
+		ThresholdIDs: []string{utils.MetaNone},
+		Weights:      utils.DynamicWeights{{Weight: 10}},
+		Limit:        10,
+		UsageTTL:     profileTTL,
+	}
+	if err := dm.SetResourceProfile(context.Background(), rsPrf, true); err != nil {
+		t.Fatal(err)
+	}
+
+	args := &utils.CGREvent{
+		ID:    "EventAllocateResourceTTL",
+		Event: map[string]any{utils.AccountField: "1001"},
+		APIOpts: map[string]any{
+			utils.OptsResourcesUsageID: "RU_TTL",
+			utils.OptsResourcesUnits:   1,
+		},
+	}
+	var reply string
+	before := time.Now()
+	if err := rS.V1AllocateResources(context.Background(), args, &reply); err != nil {
+		t.Fatal(err)
+	}
+	after := time.Now()
+
+	res, err := dm.GetResource(context.Background(), rsPrf.Tenant, rsPrf.ID, true, true, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ru, has := res.Usages["RU_TTL"]
+	if !has {
+		t.Fatalf("usage RU_TTL not found in resource: %+v", res.Usages)
+	}
+	minExp, maxExp := before.Add(profileTTL), after.Add(profileTTL)
+	if ru.ExpiryTime.Before(minExp) || ru.ExpiryTime.After(maxExp) {
+		t.Errorf("expected ExpiryTime between %v and %v, received: %v", minExp, maxExp, ru.ExpiryTime)
+	}
+}
