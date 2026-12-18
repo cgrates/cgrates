@@ -9,6 +9,7 @@ import (
 	"sync"
 
 	"github.com/cgrates/cgrates/agents"
+	"github.com/cgrates/cgrates/commonlisteners"
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/engine"
 	"github.com/cgrates/cgrates/servmanager"
@@ -37,6 +38,7 @@ type DiameterAgent struct {
 func (s *DiameterAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Registry) error {
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
 		[]string{
+			utils.CommonListenerS,
 			utils.CapS,
 			utils.ConnManager,
 			utils.CacheS,
@@ -47,22 +49,28 @@ func (s *DiameterAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.
 		return err
 	}
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
-	cm := srvDeps[utils.ConnManager].(*ConnManagerService).ConnManager()
+	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	fs := srvDeps[utils.FilterS].(*FilterService).FilterS()
 	cacheS := srvDeps[utils.CacheS].(*CacheService)
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.start(cacheS.CacheS(), fs, cm, caps, shutdown)
+	return s.start(cl, cacheS.CacheS(), fs, cms, caps, shutdown)
 }
 
-func (s *DiameterAgent) start(cache *engine.CacheS, filterS *engine.FilterS, cm *engine.ConnManager, caps *engine.Caps,
-	shutdown *utils.SyncedChan) error {
+func (s *DiameterAgent) start(cl *commonlisteners.CommonListenerS, cache *engine.CacheS,
+	filterS *engine.FilterS, cms *ConnManagerService, caps *engine.Caps, shutdown *utils.SyncedChan) error {
 	var err error
-	s.da, err = agents.NewDiameterAgent(s.cfg, cache, filterS, cm, caps)
+	s.da, err = agents.NewDiameterAgent(s.cfg, cache, filterS, cms.ConnManager(), caps)
 	if err != nil {
 		return err
 	}
+	srv, err := RegisterRPCService(cl, s.da, utils.AgentV1)
+	if err != nil {
+		return err
+	}
+	cms.AddInternalConn(utils.DiameterAgent, srv)
 	s.lstnrs = slices.Clone(s.cfg.DiameterAgentCfg().Listeners)
 	s.stopChan = make(chan struct{})
 	go func(d *agents.DiameterAgent) {
@@ -86,6 +94,7 @@ func (s *DiameterAgent) Reload(shutdown *utils.SyncedChan, registry *servmanager
 
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
 		[]string{
+			utils.CommonListenerS,
 			utils.CapS,
 			utils.ConnManager,
 			utils.CacheS,
@@ -96,10 +105,11 @@ func (s *DiameterAgent) Reload(shutdown *utils.SyncedChan, registry *servmanager
 		return err
 	}
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
-	cm := srvDeps[utils.ConnManager].(*ConnManagerService).ConnManager()
+	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	fs := srvDeps[utils.FilterS].(*FilterService).FilterS()
 	cacheS := srvDeps[utils.CacheS].(*CacheService)
-	return s.start(cacheS.CacheS(), fs, cm, caps, shutdown)
+	return s.start(cl, cacheS.CacheS(), fs, cms, caps, shutdown)
 }
 
 // Shutdown stops the service

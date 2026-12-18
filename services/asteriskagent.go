@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/cgrates/birpc"
 	"github.com/cgrates/cgrates/agents"
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/servmanager"
@@ -32,6 +33,7 @@ type AsteriskAgent struct {
 func (ast *AsteriskAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Registry) (err error) {
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
 		[]string{
+			utils.CommonListenerS,
 			utils.ConnManager,
 			utils.CapS,
 			utils.FilterS,
@@ -40,7 +42,8 @@ func (ast *AsteriskAgent) Start(shutdown *utils.SyncedChan, registry *servmanage
 	if err != nil {
 		return
 	}
-	cm := srvDeps[utils.ConnManager].(*ConnManagerService).ConnManager()
+	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
 	fs := srvDeps[utils.FilterS].(*FilterService).FilterS()
 
@@ -55,12 +58,17 @@ func (ast *AsteriskAgent) Start(shutdown *utils.SyncedChan, registry *servmanage
 	}
 	ast.stopChan = make(chan struct{})
 	ast.smas = make([]*agents.AsteriskAgent, len(ast.cfg.AsteriskAgentCfg().AsteriskConns))
+	srvs := make([]birpc.ClientConnector, len(ast.smas))            // AgentV1 services of the agents
 	for connIdx := range ast.cfg.AsteriskAgentCfg().AsteriskConns { // Instantiate connections towards asterisk servers
-		if ast.smas[connIdx], err = agents.NewAsteriskAgent(ast.cfg, connIdx, cm, caps, fs); err != nil {
+		if ast.smas[connIdx], err = agents.NewAsteriskAgent(ast.cfg, connIdx, cms.ConnManager(), caps, fs); err != nil {
+			return
+		}
+		if srvs[connIdx], err = RegisterRPCService(cl, ast.smas[connIdx], utils.AgentV1); err != nil {
 			return
 		}
 		go listenAndServe(ast.smas[connIdx], ast.stopChan)
 	}
+	cms.AddInternalConn(utils.AsteriskAgent, srvs...)
 	return
 }
 

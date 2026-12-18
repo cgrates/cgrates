@@ -32,6 +32,7 @@ type SIPAgent struct {
 func (sip *SIPAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Registry) (err error) {
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
 		[]string{
+			utils.CommonListenerS,
 			utils.ConnManager,
 			utils.CacheS,
 			utils.FilterS,
@@ -41,7 +42,8 @@ func (sip *SIPAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Reg
 	if err != nil {
 		return
 	}
-	cm := srvDeps[utils.ConnManager].(*ConnManagerService).ConnManager()
+	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	fs := srvDeps[utils.FilterS].(*FilterService).FilterS()
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
 	cacheS := srvDeps[utils.CacheS].(*CacheService)
@@ -49,10 +51,15 @@ func (sip *SIPAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Reg
 	sip.mu.Lock()
 	defer sip.mu.Unlock()
 	sip.oldListen = sip.cfg.SIPAgentCfg().Listen
-	sip.sip, err = agents.NewSIPAgent(cm, sip.cfg, cacheS.CacheS(), fs, caps)
+	sip.sip, err = agents.NewSIPAgent(cms.ConnManager(), sip.cfg, cacheS.CacheS(), fs, caps)
 	if err != nil {
 		return
 	}
+	srv, err := RegisterRPCService(cl, sip.sip, utils.AgentV1)
+	if err != nil {
+		return
+	}
+	cms.AddInternalConn(utils.SIPAgent, srv)
 	go sip.listenAndServe(shutdown)
 	return
 }

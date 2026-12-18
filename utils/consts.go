@@ -350,6 +350,7 @@ const (
 	MetaUR                   = "*ur"
 	MetaEFs                  = "*efs"
 	MetaERs                  = "*ers"
+	MetaAgents               = "*agents"
 	MetaRates                = "*rates"
 	MetaRateSOverwrite       = "*rateSOverwrite"
 	MetaOverwrite            = "*overwrite"

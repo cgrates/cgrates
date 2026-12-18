@@ -31,23 +31,29 @@ type KamailioAgent struct {
 // Start should handle the sercive start
 func (kam *KamailioAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Registry) (err error) {
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
-		[]string{utils.ConnManager, utils.CapS, utils.FilterS},
+		[]string{utils.CommonListenerS, utils.ConnManager, utils.CapS, utils.FilterS},
 		kam.cfg.GeneralCfg().ConnectTimeout)
 	if err != nil {
 		return
 	}
-	cm := srvDeps[utils.ConnManager].(*ConnManagerService).ConnManager()
+	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
 	fs := srvDeps[utils.FilterS].(*FilterService).FilterS()
 
 	kam.Lock()
 	defer kam.Unlock()
 
-	if kam.kam, err = agents.NewKamailioAgent(kam.cfg, cm,
+	if kam.kam, err = agents.NewKamailioAgent(kam.cfg, cms.ConnManager(),
 		utils.FirstNonEmpty(kam.cfg.KamAgentCfg().Timezone, kam.cfg.GeneralCfg().DefaultTimezone),
 		caps, fs); err != nil {
 		return
 	}
+	srv, err := RegisterRPCService(cl, kam.kam, utils.AgentV1)
+	if err != nil {
+		return
+	}
+	cms.AddInternalConn(utils.KamailioAgent, srv)
 
 	go kam.connect(kam.kam, shutdown)
 	return

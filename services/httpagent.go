@@ -6,6 +6,7 @@ package services
 import (
 	"sync"
 
+	"github.com/cgrates/birpc"
 	"github.com/cgrates/cgrates/agents"
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/servmanager"
@@ -44,7 +45,7 @@ func (ha *HTTPAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Reg
 		return err
 	}
 	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
-	cm := srvDeps[utils.ConnManager].(*ConnManagerService).ConnManager()
+	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
 	fs := srvDeps[utils.FilterS].(*FilterService).FilterS()
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
 	cacheS := srvDeps[utils.CacheS].(*CacheService)
@@ -53,12 +54,19 @@ func (ha *HTTPAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Reg
 	defer ha.mu.Unlock()
 
 	ha.started = true
+	srvs := make([]birpc.ClientConnector, 0, len(ha.cfg.HTTPAgentCfg())) // AgentV1 services of the agents
 	for _, agntCfg := range ha.cfg.HTTPAgentCfg() {
-		cl.RegisterHttpHandler(agntCfg.URL,
-			agents.NewHTTPAgent(ha.cfg, cm, agntCfg.Conns, cacheS.CacheS(),
-				fs, ha.cfg.GeneralCfg().DefaultTenant, agntCfg.RequestPayload, agntCfg.ReplyPayload,
-				agntCfg.RequestProcessors, caps))
+		agnt := agents.NewHTTPAgent(ha.cfg, cms.ConnManager(), agntCfg.Conns, cacheS.CacheS(),
+			fs, ha.cfg.GeneralCfg().DefaultTenant, agntCfg.RequestPayload, agntCfg.ReplyPayload,
+			agntCfg.RequestProcessors, caps)
+		cl.RegisterHttpHandler(agntCfg.URL, agnt)
+		srv, err := RegisterRPCService(cl, agnt, utils.AgentV1)
+		if err != nil {
+			return err
+		}
+		srvs = append(srvs, srv)
 	}
+	cms.AddInternalConn(utils.HTTPAgent, srvs...)
 	return
 }
 

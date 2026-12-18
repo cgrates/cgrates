@@ -33,6 +33,7 @@ type DNSAgent struct {
 func (dns *DNSAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Registry) (err error) {
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
 		[]string{
+			utils.CommonListenerS,
 			utils.ConnManager,
 			utils.CacheS,
 			utils.FilterS,
@@ -43,6 +44,7 @@ func (dns *DNSAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Reg
 		return err
 	}
 	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	fs := srvDeps[utils.FilterS].(*FilterService)
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
 	cacheS := srvDeps[utils.CacheS].(*CacheService)
@@ -54,6 +56,11 @@ func (dns *DNSAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Reg
 		dns.dns = nil
 		return
 	}
+	srv, err := RegisterRPCService(cl, dns.dns, utils.AgentV1)
+	if err != nil {
+		return
+	}
+	cms.AddInternalConn(utils.DNSAgent, srv)
 	dns.stopChan = make(chan struct{})
 	go dns.listenAndServe(dns.stopChan, shutdown)
 	return
@@ -63,6 +70,7 @@ func (dns *DNSAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Reg
 func (dns *DNSAgent) Reload(shutdown *utils.SyncedChan, registry *servmanager.Registry) (err error) {
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
 		[]string{
+			utils.CommonListenerS,
 			utils.ConnManager,
 			utils.CacheS,
 			utils.FilterS,
@@ -73,6 +81,7 @@ func (dns *DNSAgent) Reload(shutdown *utils.SyncedChan, registry *servmanager.Re
 		return err
 	}
 	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	fs := srvDeps[utils.FilterS].(*FilterService)
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
 	cacheS := srvDeps[utils.CacheS].(*CacheService)
@@ -89,6 +98,11 @@ func (dns *DNSAgent) Reload(shutdown *utils.SyncedChan, registry *servmanager.Re
 		dns.dns = nil
 		return
 	}
+	srv, err := RegisterRPCService(cl, dns.dns, utils.AgentV1)
+	if err != nil {
+		return
+	}
+	cms.AddInternalConn(utils.DNSAgent, srv)
 
 	dns.dns.Lock()
 	defer dns.dns.Unlock()
