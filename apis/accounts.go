@@ -6,9 +6,11 @@ package apis
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/cgrates/cgrates/accounts"
+	"github.com/cgrates/cgrates/engine"
 	"github.com/cgrates/cgrates/utils"
 )
 
@@ -29,7 +31,36 @@ func (admS *AdminSv1) GetAccount(ctx context.Context, arg *utils.TenantIDWithAPI
 		return err
 	}
 	*reply = *ap
+	admS.processAccountThresholds(ap.Clone(), arg.APIOpts)
 	return nil
+}
+
+// processAccountThresholds sends the summary of the account to ThresholdS.
+func (admS *AdminSv1) processAccountThresholds(ap *utils.Account, apiOpts map[string]any) {
+	cgrEv := ap.AsAccountSummary(nil).AsCGREvent(apiOpts)
+	cgrEv.APIOpts[utils.MetaEventType] = utils.MetaAccount
+	cgrEv.APIOpts[utils.MetaEventSource] = utils.AdminS
+	if len(ap.ThresholdIDs) != 0 {
+		cgrEv.APIOpts[utils.OptsThresholdProfileIDs] = slices.Clone(ap.ThresholdIDs)
+	}
+	conns, err := engine.GetConnIDs(context.Background(), admS.cfg.AdminSCfg().Conns, utils.MetaThresholds,
+		ap.Tenant, cgrEv.AsDataProvider(), nil, admS.fltrS)
+	if err != nil {
+		utils.Logger.Warning(fmt.Sprintf("<%s> error: %s getting %s connections for account <%s>",
+			utils.AdminS, err.Error(), utils.ThresholdS, ap.TenantID()))
+		return
+	}
+	if len(conns) == 0 {
+		return
+	}
+	go func() {
+		var tIDs []string
+		if err := admS.connMgr.Call(context.Background(), conns, utils.ThresholdSv1ProcessEvent, cgrEv, &tIDs); err != nil &&
+			err.Error() != utils.ErrNotFound.Error() {
+			utils.Logger.Warning(fmt.Sprintf("<%s> error: %s processing account <%s> with <%s>",
+				utils.AdminS, err.Error(), ap.TenantID(), utils.ThresholdS))
+		}
+	}()
 }
 
 // GetAccountIDs returns list of account profile IDs registered for a tenant

@@ -40,7 +40,7 @@ func (aS *AccountS) V1AccountsForEvent(ctx context.Context, args *utils.CGREvent
 	// Process ThresholdS here
 	var withErrors bool
 	for _, acnt := range acnts {
-		if _, errThds := aS.processThresholds(ctx, args, acnt); errThds != nil {
+		if _, errThds := aS.processThresholds(ctx, args, acnt, nil); errThds != nil {
 			withErrors = true
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
@@ -85,19 +85,6 @@ func (aS *AccountS) V1MaxAbstracts(ctx context.Context, args *utils.CGREvent, eE
 		return
 	}
 	*eEc = *procEC
-	// Process ThresholdS here
-	var withErrors bool
-	for _, acnt := range acnts {
-		if _, errThds := aS.processThresholds(ctx, args, acnt); errThds != nil {
-			withErrors = true
-			utils.Logger.Warning(
-				fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
-					utils.AccountS, errThds.Error(), acnt, utils.ThresholdS))
-		}
-	}
-	if withErrors {
-		err = utils.ErrPartiallyExecuted
-	}
 	return
 }
 
@@ -128,6 +115,10 @@ func (aS *AccountS) V1DebitAbstracts(ctx context.Context, args *utils.CGREvent, 
 	}
 	defer unlock()
 
+	initials := make([]utils.AccountBalancesBackup, len(acnts)) // balances before the debit
+	for i, acnt := range acnts {
+		initials[i] = acnt.AccountBalancesBackup()
+	}
 	var procEC *utils.EventCharges
 	if procEC, err = aS.accountsDebit(ctx, acnts, args, false, true); err != nil {
 		return
@@ -135,8 +126,8 @@ func (aS *AccountS) V1DebitAbstracts(ctx context.Context, args *utils.CGREvent, 
 	*eEc = *procEC
 	// Process ThresholdS here
 	var withErrors bool
-	for _, acnt := range acnts {
-		if _, errThds := aS.processThresholds(ctx, args, acnt); errThds != nil {
+	for i, acnt := range acnts {
+		if _, errThds := aS.processThresholds(ctx, args, acnt, initials[i]); errThds != nil {
 			withErrors = true
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
@@ -175,26 +166,11 @@ func (aS *AccountS) V1MaxConcretes(ctx context.Context, args *utils.CGREvent, eE
 		return
 	}
 	defer unlock()
-
 	var procEC *utils.EventCharges
 	if procEC, err = aS.accountsDebit(ctx, acnts, args, true, false); err != nil {
 		return
 	}
 	*eEc = *procEC
-
-	// Process ThresholdS here
-	var withErrors bool
-	for _, acnt := range acnts {
-		if _, errThds := aS.processThresholds(ctx, args, acnt); errThds != nil {
-			withErrors = true
-			utils.Logger.Warning(
-				fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
-					utils.AccountS, errThds.Error(), acnt, utils.ThresholdS))
-		}
-	}
-	if withErrors {
-		err = utils.ErrPartiallyExecuted
-	}
 	return
 }
 
@@ -225,6 +201,10 @@ func (aS *AccountS) V1DebitConcretes(ctx context.Context, args *utils.CGREvent, 
 	}
 	defer unlock()
 
+	initials := make([]utils.AccountBalancesBackup, len(acnts)) // balances before the debit
+	for i, acnt := range acnts {
+		initials[i] = acnt.AccountBalancesBackup()
+	}
 	var procEC *utils.EventCharges
 	if procEC, err = aS.accountsDebit(ctx, acnts, args, true, true); err != nil {
 		return
@@ -232,8 +212,8 @@ func (aS *AccountS) V1DebitConcretes(ctx context.Context, args *utils.CGREvent, 
 	*eEc = *procEC
 	// Process ThresholdS here
 	var withErrors bool
-	for _, acnt := range acnts {
-		if _, errThds := aS.processThresholds(ctx, args, acnt); errThds != nil {
+	for i, acnt := range acnts {
+		if _, errThds := aS.processThresholds(ctx, args, acnt, initials[i]); errThds != nil {
 			withErrors = true
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
@@ -256,7 +236,8 @@ func (aS *AccountS) V1RefundCharges(ctx context.Context, args *utils.APIEventCha
 		return utils.NewErrMandatoryIeMissing(utils.CacheEventCharges)
 	}
 	var acnts []*utils.Account
-	if acnts, err = aS.refundCharges(ctx, tnt, args.EventCharges); err != nil {
+	var initials []utils.AccountBalancesBackup // balances before the refund
+	if acnts, initials, err = aS.refundCharges(ctx, tnt, args.EventCharges); err != nil {
 		return
 	}
 	*rply = utils.OK
@@ -264,8 +245,8 @@ func (aS *AccountS) V1RefundCharges(ctx context.Context, args *utils.APIEventCha
 	// Process ThresholdS here
 	var withErrors bool
 	cgrEv := &utils.CGREvent{Tenant: tnt, ID: utils.UUIDSha1Prefix(), APIOpts: args.APIOpts, Event: make(map[string]any)}
-	for _, acnt := range acnts {
-		if _, errThds := aS.processThresholds(ctx, cgrEv, acnt); errThds != nil {
+	for i, acnt := range acnts {
+		if _, errThds := aS.processThresholds(ctx, cgrEv, acnt, initials[i]); errThds != nil {
 			withErrors = true
 			utils.Logger.Warning(
 				fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
@@ -292,7 +273,13 @@ func (aS *AccountS) V1ActionSetBalance(ctx context.Context, args *utils.ArgsActS
 		tnt = aS.cfg.GeneralCfg().DefaultTenant
 	}
 	var qAcnt *utils.Account
+	var initial utils.AccountBalancesBackup // balances before the change
 	if err = aS.dm.Guard(ctx, func(ctx context.Context) error {
+		if acnt, err := aS.dm.GetAccount(ctx, tnt, args.AccountID); err == nil {
+			initial = acnt.AccountBalancesBackup()
+		} else if err != utils.ErrNotFound {
+			return err
+		}
 		qAcnt, err = actSetAccount(ctx, aS.dm, tnt, args.AccountID, args.Diktats, args.Reset)
 		return err
 	}, utils.ConcatenatedKey(utils.CacheAccounts, tnt, args.AccountID)); err != nil {
@@ -302,7 +289,7 @@ func (aS *AccountS) V1ActionSetBalance(ctx context.Context, args *utils.ArgsActS
 
 	// Process ThresholdS here
 	cgrEv := &utils.CGREvent{Tenant: tnt, ID: utils.UUIDSha1Prefix(), APIOpts: args.APIOpts, Event: make(map[string]any)}
-	if _, errThds := aS.processThresholds(ctx, cgrEv, qAcnt); errThds != nil {
+	if _, errThds := aS.processThresholds(ctx, cgrEv, qAcnt, initial); errThds != nil {
 		utils.Logger.Warning(
 			fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
 				utils.AccountS, errThds.Error(), qAcnt, utils.ThresholdS))
@@ -324,11 +311,13 @@ func (aS *AccountS) V1ActionRemoveBalance(ctx context.Context, args *utils.ArgsA
 		tnt = aS.cfg.GeneralCfg().DefaultTenant
 	}
 	var qAcnt *utils.Account
+	var initial utils.AccountBalancesBackup // balances before the removal
 	if err = aS.dm.Guard(ctx, func(ctx context.Context) error {
 		qAcnt, err = aS.dm.GetAccount(ctx, tnt, args.AccountID)
 		if err != nil {
 			return err
 		}
+		initial = qAcnt.AccountBalancesBackup()
 		for _, balID := range args.BalanceIDs {
 			delete(qAcnt.Balances, balID)
 		}
@@ -340,7 +329,7 @@ func (aS *AccountS) V1ActionRemoveBalance(ctx context.Context, args *utils.ArgsA
 
 	// Process ThresholdS here
 	cgrEv := &utils.CGREvent{Tenant: tnt, ID: utils.UUIDSha1Prefix(), APIOpts: args.APIOpts, Event: make(map[string]any)}
-	if _, errThds := aS.processThresholds(ctx, cgrEv, qAcnt); errThds != nil {
+	if _, errThds := aS.processThresholds(ctx, cgrEv, qAcnt, initial); errThds != nil {
 		utils.Logger.Warning(
 			fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
 				utils.AccountS, errThds.Error(), qAcnt, utils.ThresholdS))
@@ -366,15 +355,5 @@ func (aS *AccountS) V1GetAccount(ctx context.Context, arg *utils.TenantIDWithAPI
 		return err
 	}
 	*reply = *ap
-
-	// Process ThresholdS here
-	cgrEv := &utils.CGREvent{Tenant: arg.Tenant, ID: utils.UUIDSha1Prefix(), APIOpts: arg.APIOpts, Event: make(map[string]any)}
-	if _, errThds := aS.processThresholds(ctx, cgrEv, ap); errThds != nil {
-		utils.Logger.Warning(
-			fmt.Sprintf("<%s> error: %s processing account: %+v with <%s>",
-				utils.AccountS, errThds.Error(), ap, utils.ThresholdS))
-		return utils.ErrPartiallyExecuted
-	}
-
 	return nil
 }

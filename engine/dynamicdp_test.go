@@ -796,3 +796,56 @@ func TestDPFilterSConns(t *testing.T) {
 		}
 	})
 }
+
+func TestDynamicDPMetaAsm(t *testing.T) {
+	cfg := config.NewDefaultCGRConfig()
+	fS := NewFilterS(cfg, nil, nil)
+	acnt := &utils.Account{
+		Tenant: "cgrates.org",
+		ID:     "1001",
+		Balances: map[string]*utils.Balance{
+			"DATA": {ID: "DATA", Type: utils.MetaAbstract, Units: utils.NewDecimal(500, 0)},
+		},
+	}
+
+	// the event is the summary of the account change
+	chngEv := acnt.AsAccountSummary(utils.AccountBalancesBackup{"DATA": utils.NewDecimal(700, 0)}).AsCGREvent(nil)
+	dDP := NewDynamicDP(context.Background(), cfg, "cgrates.org", chngEv.AsDataProvider(), fS)
+	if rcv, err := dDP.FieldAsInterface([]string{utils.MetaAsm, utils.BalanceSummaries, "DATA", utils.Initial}); err != nil {
+		t.Fatal(err)
+	} else if rcv.(*utils.Decimal).Compare(utils.NewDecimal(700, 0)) != 0 {
+		t.Errorf("expected 700, received %v", rcv)
+	}
+
+	// events without a summary have no *asm
+	dDP = NewDynamicDP(context.Background(), cfg, "cgrates.org",
+		utils.MapStorage{utils.MetaReq: map[string]any{utils.ID: "1001"}}, fS)
+	if _, err := dDP.FieldAsInterface([]string{utils.MetaAsm, utils.BalanceSummaries, "DATA", utils.Units}); err != utils.ErrNotFound {
+		t.Errorf("expected %v, received %v", utils.ErrNotFound, err)
+	}
+
+	// summary of an account which did not change, the units before not known
+	unchgSum := acnt.AsAccountSummary(nil)
+	unchgSum.BalanceSummaries["DATA"].Initial = nil
+	unchgEv := unchgSum.AsCGREvent(nil)
+	if _, has := unchgEv.Event[utils.BalanceSummaries].(map[string]any)["DATA"].(map[string]any)[utils.Initial]; has {
+		t.Errorf("expected no Initial, received %s", utils.ToJSON(unchgEv.Event))
+	}
+
+	// filters on the summary: the DATA balance is below 600 and changed, or its units before are not known
+	for ev, exp := range map[*utils.CGREvent]bool{
+		chngEv:  true,
+		unchgEv: true,
+		{Tenant: "cgrates.org", Event: map[string]any{utils.ID: "1001"}}: false, // no summary
+		acnt.AsAccountSummary(nil).AsCGREvent(nil):                       false, // Initial same as Units
+	} {
+		if pass, err := fS.Pass(context.Background(), "cgrates.org", []string{
+			"*lt:~*asm.BalanceSummaries.DATA.Units:600",
+			"*noteq:~*req.BalanceSummaries.DATA.Initial:~*req.BalanceSummaries.DATA.Units",
+		}, utils.MapStorage{utils.MetaReq: ev.Event, utils.MetaOpts: ev.APIOpts}); err != nil {
+			t.Fatal(err)
+		} else if pass != exp {
+			t.Errorf("event %s: expected %v, received %v", utils.ToJSON(ev.Event), exp, pass)
+		}
+	}
+}
