@@ -296,6 +296,8 @@ func (s *ThresholdS) processEvent(ctx context.Context, tnt string, args *utils.C
 	}
 	defer unlock()
 	var withErrors bool
+	origOpts := maps.Clone(args.APIOpts) // restores the options changed by the Opts of the previous threshold
+	var prevOpts map[string]any
 	thIDs = make([]string, 0, len(matchTs))
 	for _, mt := range matchTs {
 		thIDs = append(thIDs, mt.threshold.ID)
@@ -309,8 +311,22 @@ func (s *ThresholdS) processEvent(ctx context.Context, tnt string, args *utils.C
 			if args.APIOpts == nil {
 				args.APIOpts = make(map[string]any)
 			}
+			for k := range prevOpts {
+				if v, has := origOpts[k]; has {
+					args.APIOpts[k] = v
+				} else {
+					delete(args.APIOpts, k)
+				}
+			}
+			maps.Copy(args.APIOpts, mt.profile.Opts) // passed to the actions as options
+			prevOpts = mt.profile.Opts
 			args.APIOpts[utils.MetaEventSource] = utils.MetaThresholds
 			args.APIOpts[utils.OptsActionsProfileIDs] = mt.profile.ActionProfileIDs
+			if mt.profile.Message != utils.EmptyString { // passed to the actions as option
+				args.APIOpts[utils.OptsThresholdMessage] = mt.profile.Message
+			} else {
+				delete(args.APIOpts, utils.OptsThresholdMessage)
+			}
 			evNm := utils.MapStorage{
 				utils.MetaReq:  args.Event,
 				utils.MetaOpts: args.APIOpts,
@@ -338,9 +354,10 @@ func (s *ThresholdS) processEvent(ctx context.Context, tnt string, args *utils.C
 					utils.Logger.Warning(fmt.Sprintf("<%s> failed executing actions for threshold: %s, error: %v", utils.ThresholdS, mt.threshold.TenantID(), err))
 				}
 			} else {
+				asyncArgs := args.Clone() // the options of args are changed by the next matching thresholds
 				go func() {
 					if errExec := s.cm.Call(context.Background(), actionConns, utils.ActionSv1ExecuteActions,
-						args, &reply); errExec != nil {
+						asyncArgs, &reply); errExec != nil {
 						utils.Logger.Warning(fmt.Sprintf("<%s> failed executing actions for threshold: %s, error: %v", utils.ThresholdS, mt.threshold.TenantID(), errExec))
 					}
 				}()

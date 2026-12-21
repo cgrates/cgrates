@@ -131,8 +131,8 @@ func TestReplicateMultipleDB(t *testing.T) {
 		utils.AttributesCsv: `#Tenant,ID,FilterIDs,Weights,Blockers,AttributeFilterIDs,AttributeBlockers,Path,Type,Value
 cgrates.org,ATTR_ACNT_1001,*string:~*opts.*context:*sessions,;10,;false,,,*req.OfficeGroup,*constant,Marketing
 `,
-		utils.ThresholdsCsv: `#Tenant[0],Id[1],FilterIDs[2],Weight[3],MaxHits[4],MinHits[5],MinSleep[6],Blocker[7],AttributeIDs[8],ActionProfileIDs[9],Async[10],EeIDs[11]
-cgrates.org,THD_ACNT_1001,*string:~*req.Account:1001,;10,-1,0,0,false,,TOPUP_MONETARY_10,false,`,
+		utils.ThresholdsCsv: `#Tenant[0],Id[1],FilterIDs[2],Weight[3],MaxHits[4],MinHits[5],MinSleep[6],Opts[7],Message[8],Blocker[9],AttributeIDs[10],ActionProfileIDs[11],Async[12],EeIDs[13]
+cgrates.org,THD_ACNT_1001,*string:~*req.Account:1001,;10,-1,0,0,,,false,,TOPUP_MONETARY_10,false,`,
 	}
 	ng := engine.TestEngine{
 		ConfigJSON: cfg1,

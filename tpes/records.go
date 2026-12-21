@@ -167,6 +167,8 @@ func thresholdProfileRecords(profile *utils.ThresholdProfile) [][]string {
 	fields[utils.ActionProfileIDs] = joinValues(profile.ActionProfileIDs)
 	fields[utils.Async] = utils.IfaceAsString(profile.Async)
 	fields[utils.EeIDs] = joinValues(profile.EeIDs)
+	fields[utils.Opts] = mapRecordValue(profile.Opts)
+	fields[utils.Message] = profile.Message
 	return [][]string{row(thresholdHeader, fields)}
 }
 

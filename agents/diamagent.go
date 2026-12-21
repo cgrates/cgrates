@@ -242,13 +242,13 @@ func (da *DiameterAgent) handleMessage(c diam.Conn, m *diam.Message) {
 	reqVars := &utils.DataNode{
 		Type: utils.NMMapType,
 		Map: map[string]*utils.DataNode{
-			utils.OriginHost:  utils.NewLeafNode(da.cgrCfg.DiameterAgentCfg().OriginHost), // used in templates
-			utils.OriginRealm: utils.NewLeafNode(da.cgrCfg.DiameterAgentCfg().OriginRealm),
-			utils.ProductName: utils.NewLeafNode(da.cgrCfg.DiameterAgentCfg().ProductName),
-			utils.MetaApp:     utils.NewLeafNode(dApp.Name),
-			utils.MetaAppID:   utils.NewLeafNode(dApp.ID),
-			utils.MetaCmd:     utils.NewLeafNode(dCmd.Short + "R"),
-			utils.RemoteHost:  utils.NewLeafNode(c.RemoteAddr().String()),
+			utils.OriginHost:        utils.NewLeafNode(da.cgrCfg.DiameterAgentCfg().OriginHost), // used in templates
+			utils.OriginRealm:       utils.NewLeafNode(da.cgrCfg.DiameterAgentCfg().OriginRealm),
+			utils.ProductName:       utils.NewLeafNode(da.cgrCfg.DiameterAgentCfg().ProductName),
+			utils.MetaApp:           utils.NewLeafNode(dApp.Name),
+			utils.MetaAppID:         utils.NewLeafNode(dApp.ID),
+			utils.MetaCmd:           utils.NewLeafNode(dCmd.Short + "R"),
+			utils.MetaRemoteAddress: utils.NewLeafNode(c.RemoteAddr().String()),
 		},
 	}
 	if da.caps.IsLimited() {

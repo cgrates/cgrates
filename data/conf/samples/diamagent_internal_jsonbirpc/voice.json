@@ -53,7 +53,7 @@
 					"tag": "OriginHost",
 					"path": "*cgreq.OriginHost",
 					"type": "*variable",
-					"value": "~*vars.RemoteHost",
+					"value": "~*vars.*remoteAddress",
 					"mandatory": true
 				},
 				{
@@ -177,7 +177,7 @@
 					"tag": "OriginHost",
 					"path": "*cgreq.OriginHost",
 					"type": "*variable",
-					"value": "~*vars.RemoteHost", 
+					"value": "~*vars.*remoteAddress", 
 					"mandatory": true
 				},
 				{
@@ -266,7 +266,7 @@
 				{"tag": "OriginID", "path": "*cgreq.OriginID", "type": "*variable",
 					"value": "~*req.Session-Id", "mandatory": true},
 				{"tag": "OriginHost", "path": "*cgreq.OriginHost",  "type": "*variable",
-					"value": "~*vars.RemoteHost", "mandatory": true},
+					"value": "~*vars.*remoteAddress", "mandatory": true},
 				{"tag": "RequestType", "path": "*cgreq.RequestType", "type": "*constant", "value": "*attributes"},
 				{"tag": "Category", "path": "*cgreq.Category", "type": "*constant", "value": "call"},
 				{"tag": "Account", "path": "*cgreq.Account", "type": "*constant", "value": "*attributes"},
@@ -335,7 +335,7 @@
 					"tag": "OriginHost",
 					"path": "*cgreq.OriginHost",
 					"type": "*variable",
-					"value": "~*vars.RemoteHost", 
+					"value": "~*vars.*remoteAddress", 
 					"mandatory": true
 				},
 				{
@@ -477,7 +477,7 @@
 					"tag": "OriginHost",
 					"path": "*cgreq.OriginHost",
 					"type": "*variable",
-					"value": "~*vars.RemoteHost", 
+					"value": "~*vars.*remoteAddress", 
 					"mandatory": true
 				},
 				{

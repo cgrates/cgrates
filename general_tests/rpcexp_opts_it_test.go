@@ -128,10 +128,10 @@ func TestRPCExpIT(t *testing.T) {
 }
 }`,
 		TpFiles: map[string]string{
-			utils.ThresholdsCsv: `#Tenant[0],Id[1],FilterIDs[2],Weight[3],MaxHits[4],MinHits[5],MinSleep[6],Blocker[7],AttributeIDs[8],ActionProfileIDs[9],Async[10],EeIDs[11]
-cgrates.org,THD_1,*string:~*req.Account:1001,;10,5,3,,,,*none,true,
-cgrates.org,THD_2,*string:~*req.Account:1001,;20,3,2,,,,*none,true,
-cgrates.org,THD_3,*string:~*req.Account:1001,;15,4,1,,,,*none,true,`,
+			utils.ThresholdsCsv: `#Tenant[0],Id[1],FilterIDs[2],Weight[3],MaxHits[4],MinHits[5],MinSleep[6],Opts[7],Message[8],Blocker[9],AttributeIDs[10],ActionProfileIDs[11],Async[12],EeIDs[13]
+cgrates.org,THD_1,*string:~*req.Account:1001,;10,5,3,,,,,,*none,true,
+cgrates.org,THD_2,*string:~*req.Account:1001,;20,3,2,,,,,,*none,true,
+cgrates.org,THD_3,*string:~*req.Account:1001,;15,4,1,,,,,,*none,true,`,
 		},
 		DBCfg:    engine.InternalDBCfg,
 		Encoding: *utils.Encoding,

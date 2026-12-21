@@ -168,6 +168,8 @@ var thresholdHeader = []string{
 	utils.MaxHits,
 	utils.MinHits,
 	utils.MinSleep,
+	utils.Opts,
+	utils.Message,
 	utils.Blocker,
 	utils.AttributeIDs,
 	utils.ActionProfileIDs,

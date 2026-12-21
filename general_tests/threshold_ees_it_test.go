@@ -78,8 +78,8 @@ func TestThresholdEES(t *testing.T) {
 		TpFiles: map[string]string{
 			utils.ActionsCsv: `#Tenant,ID,FilterIDs,Weights,Blockers,Schedule,TargetType,TargetIDs,ActionID,ActionFilterIDs,ActionTTL,ActionType,ActionOpts,ActionPath,ActionValue
 cgrates.org,*log,,,,,,,,,,,,,`,
-			utils.ThresholdsCsv: `#Tenant[0],Id[1],FilterIDs[2],Weight[3],MaxHits[4],MinHits[5],MinSleep[6],Blocker[7],AttributeIDs[8],ActionProfileIDs[9],Async[10],EeIDs[11]
-cgrates.org,Threshold1,*string:~*opts.*account:1001;*string:~*req.RequestType:*prepaid,;20,1,0,1s,false,,*log,false,exporter1`,
+			utils.ThresholdsCsv: `#Tenant[0],Id[1],FilterIDs[2],Weight[3],MaxHits[4],MinHits[5],MinSleep[6],Opts[7],Message[8],Blocker[9],AttributeIDs[10],ActionProfileIDs[11],Async[12],EeIDs[13]
+cgrates.org,Threshold1,*string:~*opts.*account:1001;*string:~*req.RequestType:*prepaid,;20,1,0,1s,,,false,,*log,false,exporter1`,
 		},
 	}
 	client, cfg := ng.Run(t)

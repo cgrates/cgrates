@@ -645,7 +645,7 @@ const (
 	IdxCombination         = "]["
 
 	MetaMemory           = "*memory"
-	RemoteHost           = "RemoteHost"
+	MetaRemoteAddress    = "*remoteAddress"
 	Local                = "local"
 	TCP                  = "tcp"
 	UDP                  = "udp"
@@ -2462,6 +2462,7 @@ const (
 	Snooze                  = "Snooze"
 	ThresholdConfig         = "Config"
 	OptsThresholdProfileIDs = "*thresholdProfileIDs"
+	OptsThresholdMessage    = "*thresholdMessage"
 
 	// STIR
 	OptsStirATest              = "*stirATest"

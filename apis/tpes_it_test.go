@@ -1060,8 +1060,8 @@ func testTPeSExportTariffPlanHalfTariffPlan(t *testing.T) {
 			{"cgrates.org", "Execute_thd", "", "", "", "", "", "", "actID", "", "", "*resetThreshold", "", "", "", "", "", "", "", ""},
 		},
 		utils.ThresholdsCsv: {
-			{"#Tenant", "ID", "FilterIDs", "Weights", "MaxHits", "MinHits", "MinSleep", "Blocker", "AttributeIDs", "ActionProfileIDs", "Async", "EeIDs"},
-			{"cgrates.org", "TH_Stats1", "*string:~*req.Account:1010;*ai:~*req.AnswerTime:2014-07-14T14:35:00Z|2014-07-14T14:36:00Z;*string:~*req.Destination:1011", ";10", "-1", "0", "1ms", "false", "", "LOG", "true", ""},
+			{"#Tenant", "ID", "FilterIDs", "Weights", "MaxHits", "MinHits", "MinSleep", "Opts", "Message", "Blocker", "AttributeIDs", "ActionProfileIDs", "Async", "EeIDs"},
+			{"cgrates.org", "TH_Stats1", "*string:~*req.Account:1010;*ai:~*req.AnswerTime:2014-07-14T14:35:00Z|2014-07-14T14:36:00Z;*string:~*req.Destination:1011", ";10", "-1", "0", "1ms", "", "", "false", "", "LOG", "true", ""},
 		},
 	}
 	// we do this copy of the value one xpected because there are some values in a slice that are hard to concatenate as sorted
@@ -1194,9 +1194,9 @@ func testTPeSExportTariffPlanAllTariffPlan(t *testing.T) {
 			{"cgrates.org", "SET_BAL", "", "", "", "", "", "", "SET_BAL", "", "", "*setBalance", "", "", "", "SetBalMonetary10", "", "*balancePath:MONETARY;*balanceValue:10", "", ""},
 		},
 		utils.ThresholdsCsv: {
-			{"#Tenant", "ID", "FilterIDs", "Weights", "MaxHits", "MinHits", "MinSleep", "Blocker", "AttributeIDs", "ActionProfileIDs", "Async", "EeIDs"},
-			{"cgrates.org", "THD_2", "*string:~*req.Account:1001", ";20", "7", "0", "", "false", "", "actPrfID", "true", ""},
-			{"cgrates.org", "TH_Stats1", "*string:~*req.Account:1010;*ai:~*req.AnswerTime:2014-07-14T14:35:00Z|2014-07-14T14:36:00Z;*string:~*req.Destination:1011", ";10", "-1", "0", "1ms", "false", "", "LOG", "true", ""},
+			{"#Tenant", "ID", "FilterIDs", "Weights", "MaxHits", "MinHits", "MinSleep", "Opts", "Message", "Blocker", "AttributeIDs", "ActionProfileIDs", "Async", "EeIDs"},
+			{"cgrates.org", "THD_2", "*string:~*req.Account:1001", ";20", "7", "0", "", "", "", "false", "", "actPrfID", "true", ""},
+			{"cgrates.org", "TH_Stats1", "*string:~*req.Account:1010;*ai:~*req.AnswerTime:2014-07-14T14:35:00Z|2014-07-14T14:36:00Z;*string:~*req.Destination:1011", ";10", "-1", "0", "1ms", "", "", "false", "", "LOG", "true", ""},
 		},
 	}
 	expected[utils.RatesCsv] = csvRply[utils.RatesCsv]

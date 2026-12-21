@@ -152,9 +152,9 @@ func (ra *RadiusAgent) handleAuth(reqPacket *radigo.Packet) (*radigo.Packet, err
 	varsDataNode := &utils.DataNode{
 		Type: utils.NMMapType,
 		Map: map[string]*utils.DataNode{
-			utils.RemoteHost: utils.NewLeafNode(reqPacket.RemoteAddr().String()),
-			MetaRadReqCode:   utils.NewLeafNode(reqPacket.Code.String()),
-			MetaRadReqType:   utils.NewLeafNode(MetaRadAuth),
+			utils.MetaRemoteAddress: utils.NewLeafNode(reqPacket.RemoteAddr().String()),
+			MetaRadReqCode:          utils.NewLeafNode(reqPacket.Code.String()),
+			MetaRadReqType:          utils.NewLeafNode(MetaRadAuth),
 		},
 	}
 	radDP := newRADataProvider(reqPacket)
@@ -214,9 +214,9 @@ func (ra *RadiusAgent) handleAcct(reqPacket *radigo.Packet) (*radigo.Packet, err
 	varsDataNode := &utils.DataNode{
 		Type: utils.NMMapType,
 		Map: map[string]*utils.DataNode{
-			utils.RemoteHost: utils.NewLeafNode(remoteAddr),
-			MetaRadReqType:   utils.NewLeafNode(MetaRadAccount),
-			MetaRadReqCode:   utils.NewLeafNode(reqPacket.Code.String()),
+			utils.MetaRemoteAddress: utils.NewLeafNode(remoteAddr),
+			MetaRadReqType:          utils.NewLeafNode(MetaRadAccount),
+			MetaRadReqCode:          utils.NewLeafNode(reqPacket.Code.String()),
 		},
 	}
 
@@ -568,15 +568,15 @@ func (ra *RadiusAgent) sendRadDaReq(requestType radigo.PacketCode, requestTempla
 		return 0, fmt.Errorf("could not set attributes: %w", err)
 	}
 
-	remoteAddr, remoteHost, err := daRequestAddress(packet.RemoteAddr().String(),
+	remoteAddr, remoteAddress, err := daRequestAddress(packet.RemoteAddr().String(),
 		ra.cfg.RadiusAgentCfg().ClientDaAddresses)
 	if err != nil {
 		return 0, fmt.Errorf("retrieving remote address failed: %w", err)
 	}
-	clientOpts := ra.cfg.RadiusAgentCfg().ClientDaAddresses[remoteHost]
+	clientOpts := ra.cfg.RadiusAgentCfg().ClientDaAddresses[remoteAddress]
 	dynAuthClient, err := radigo.NewClient(clientOpts.Transport, remoteAddr,
-		ra.dacCfg.secrets.GetSecret(remoteHost),
-		ra.dacCfg.dicts.GetInstance(remoteHost),
+		ra.dacCfg.secrets.GetSecret(remoteAddress),
+		ra.dacCfg.dicts.GetInstance(remoteAddress),
 		ra.cfg.GeneralCfg().ConnectAttempts, nil, utils.Logger)
 	if err != nil {
 		return 0, fmt.Errorf("dynamic authorization client init failed: %w", err)
@@ -603,12 +603,12 @@ func daRequestAddress(remoteAddr string, dynAuthAddresses map[string]config.DACl
 	if len(dynAuthAddresses) == 0 {
 		return "", "", utils.ErrNotFound
 	}
-	remoteHost, _, err := net.SplitHostPort(remoteAddr)
+	remoteAddress, _, err := net.SplitHostPort(remoteAddr)
 	if err != nil {
 		return "", "", err
 	}
 	for host, opts := range dynAuthAddresses {
-		if host == remoteHost {
+		if host == remoteAddress {
 			address := opts.Host + ":" + strconv.Itoa(opts.Port)
 			return address, host, nil
 		}
@@ -626,7 +626,7 @@ func (*RadiusAgent) V1DisconnectPeer(context.Context, *utils.DPRArgs, *string) e
 	return utils.ErrNotImplemented
 }
 
-// V1SyncSessions is part of the sessions.BiRPCClient interface.
-func (*RadiusAgent) V1SyncSessions(context.Context, string, *[]*sessions.SessionID) error {
+// V1GetActiveSessionIDs is needed to satisfy the sessions.BiRPClient interface
+func (*RadiusAgent) V1GetActiveSessionIDs(context.Context, string, *[]*sessions.SessionID) error {
 	return utils.ErrNotImplemented
 }

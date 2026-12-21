@@ -4,6 +4,8 @@
 package utils
 
 import (
+	"maps"
+	"strings"
 	"time"
 )
 
@@ -15,6 +17,8 @@ type ThresholdProfile struct {
 	MaxHits          int
 	MinHits          int
 	MinSleep         time.Duration
+	Opts             map[string]any // options passed to the actions when the threshold is triggered
+	Message          string         // message passed to the actions when the threshold is triggered
 	Blocker          bool           // blocker flag to stop processing on filters matched
 	Weights          DynamicWeights // Weight to sort the thresholds
 	AttributeIDs     []string
@@ -34,12 +38,16 @@ func (tp *ThresholdProfile) Clone() *ThresholdProfile {
 		MaxHits:  tp.MaxHits,
 		MinHits:  tp.MinHits,
 		MinSleep: tp.MinSleep,
+		Message:  tp.Message,
 		Blocker:  tp.Blocker,
 		Async:    tp.Async,
 	}
 	if tp.FilterIDs != nil {
 		clone.FilterIDs = make([]string, len(tp.FilterIDs))
 		copy(clone.FilterIDs, tp.FilterIDs)
+	}
+	if tp.Opts != nil {
+		clone.Opts = maps.Clone(tp.Opts)
 	}
 	if tp.ActionProfileIDs != nil {
 		clone.ActionProfileIDs = make([]string, len(tp.ActionProfileIDs))
@@ -65,12 +73,29 @@ func (tp *ThresholdProfile) TenantID() string {
 }
 
 func (tp *ThresholdProfile) Set(path []string, val any, _ bool) error {
-	if len(path) != 1 {
+	if len(path) == 0 {
 		return ErrWrongPath
+	}
+	if len(path) != 1 {
+		if path[0] != Opts {
+			return ErrWrongPath
+		}
+		if tp.Opts == nil {
+			tp.Opts = make(map[string]any)
+		}
+		return MapStorage(tp.Opts).Set(path[1:], val)
 	}
 	var err error
 	switch path[0] {
 	default:
+		if strings.HasPrefix(path[0], Opts) &&
+			path[0][4] == '[' && path[0][len(path[0])-1] == ']' {
+			if tp.Opts == nil {
+				tp.Opts = make(map[string]any)
+			}
+			tp.Opts[path[0][5:len(path[0])-1]] = val
+			return nil
+		}
 		return ErrWrongPath
 	case Tenant:
 		tp.Tenant = IfaceAsString(val)
@@ -90,6 +115,10 @@ func (tp *ThresholdProfile) Set(path []string, val any, _ bool) error {
 		}
 	case MinSleep:
 		tp.MinSleep, err = IfaceAsDuration(val)
+	case Opts:
+		tp.Opts, err = NewMapFromCSV(IfaceAsString(val))
+	case Message:
+		tp.Message = IfaceAsString(val)
 	case Blocker:
 		tp.Blocker, err = IfaceAsBool(val)
 	case Weights:
@@ -142,6 +171,15 @@ func (tp *ThresholdProfile) Merge(v2 any) {
 	if vi.MinSleep != 0 {
 		tp.MinSleep = vi.MinSleep
 	}
+	if len(vi.Opts) != 0 {
+		if tp.Opts == nil {
+			tp.Opts = make(map[string]any, len(vi.Opts))
+		}
+		maps.Copy(tp.Opts, vi.Opts)
+	}
+	if len(vi.Message) != 0 {
+		tp.Message = vi.Message
+	}
 }
 
 func (tp *ThresholdProfile) String() string { return ToJSON(tp) }
@@ -153,8 +191,14 @@ func (tp *ThresholdProfile) FieldAsString(fldPath []string) (string, error) {
 	return IfaceAsString(val), nil
 }
 func (tp *ThresholdProfile) FieldAsInterface(fldPath []string) (any, error) {
-	if len(fldPath) != 1 {
+	if len(fldPath) == 0 {
 		return nil, ErrNotFound
+	}
+	if len(fldPath) != 1 {
+		if fldPath[0] != Opts {
+			return nil, ErrNotFound
+		}
+		return MapStorage(tp.Opts).FieldAsInterface(fldPath[1:])
 	}
 	switch fldPath[0] {
 	default:
@@ -188,6 +232,10 @@ func (tp *ThresholdProfile) FieldAsInterface(fldPath []string) (any, error) {
 		return tp.MinHits, nil
 	case MinSleep:
 		return tp.MinSleep, nil
+	case Opts:
+		return tp.Opts, nil
+	case Message:
+		return tp.Message, nil
 	case Blocker:
 		return tp.Blocker, nil
 	case Weights:
@@ -215,6 +263,8 @@ func (tp *ThresholdProfile) AsMapStringInterface() map[string]any {
 		MaxHits:          tp.MaxHits,
 		MinHits:          tp.MinHits,
 		MinSleep:         tp.MinSleep,
+		Opts:             tp.Opts,
+		Message:          tp.Message,
 		Blocker:          tp.Blocker,
 		Weights:          tp.Weights,
 		AttributeIDs:     tp.AttributeIDs,
@@ -254,6 +304,12 @@ func MapStringInterfaceToThresholdProfile(m map[string]any) (*ThresholdProfile, 
 		tp.MinSleep = dur
 	} else if v, ok := m[MinSleep].(float64); ok { // for -1 cases
 		tp.MinSleep = time.Duration(v)
+	}
+	if v, ok := m[Opts].(map[string]any); ok {
+		tp.Opts = v
+	}
+	if v, ok := m[Message].(string); ok {
+		tp.Message = v
 	}
 	if v, ok := m[Blocker].(bool); ok {
 		tp.Blocker = v
