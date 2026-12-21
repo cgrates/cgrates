@@ -31,6 +31,7 @@ type FreeswitchAgent struct {
 func (fS *FreeswitchAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Registry) (err error) {
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
 		[]string{
+			utils.CommonListenerS,
 			utils.ConnManager,
 			utils.CacheS,
 			utils.FilterS,
@@ -41,6 +42,7 @@ func (fS *FreeswitchAgent) Start(shutdown *utils.SyncedChan, registry *servmanag
 		return
 	}
 	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	fs := srvDeps[utils.FilterS].(*FilterService)
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
 	cacheS := srvDeps[utils.CacheS].(*CacheService)
@@ -52,6 +54,11 @@ func (fS *FreeswitchAgent) Start(shutdown *utils.SyncedChan, registry *servmanag
 	if err != nil {
 		return
 	}
+	srv, err := RegisterRPCService(cl, fS.fS, utils.AgentV1)
+	if err != nil {
+		return
+	}
+	cms.AddInternalConn(utils.FreeSWITCHAgent, srv)
 	go fS.connect(shutdown)
 	return
 }

@@ -62,6 +62,11 @@ func (ja *JanusAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Re
 	if err = ja.jA.Connect(); err != nil {
 		return
 	}
+	srv, err := RegisterRPCService(cl, ja.jA, utils.AgentV1)
+	if err != nil {
+		return
+	}
+	cms.AddInternalConn(utils.JanusAgent, srv)
 
 	cl.RegisterHttpHandler("POST "+ja.cfg.JanusAgentCfg().URL, http.HandlerFunc(ja.jA.CreateSession))
 	cl.RegisterHttpHandler("OPTIONS "+ja.cfg.JanusAgentCfg().URL, http.HandlerFunc(ja.jA.CORSOptions))

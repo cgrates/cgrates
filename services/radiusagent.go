@@ -32,6 +32,7 @@ type RadiusAgent struct {
 func (rad *RadiusAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.Registry) (err error) {
 	srvDeps, err := registry.WaitForServices(shutdown, utils.StateServiceUP,
 		[]string{
+			utils.CommonListenerS,
 			utils.ConnManager,
 			utils.CacheS,
 			utils.FilterS,
@@ -41,7 +42,8 @@ func (rad *RadiusAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.
 	if err != nil {
 		return
 	}
-	cms := srvDeps[utils.ConnManager].(*ConnManagerService).ConnManager()
+	cms := srvDeps[utils.ConnManager].(*ConnManagerService)
+	cl := srvDeps[utils.CommonListenerS].(*CommonListenerService).CLS()
 	fs := srvDeps[utils.FilterS].(*FilterService).FilterS()
 	caps := srvDeps[utils.CapS].(*CapService).Caps()
 	cacheS := srvDeps[utils.CacheS].(*CacheService)
@@ -49,9 +51,14 @@ func (rad *RadiusAgent) Start(shutdown *utils.SyncedChan, registry *servmanager.
 	rad.mu.Lock()
 	defer rad.mu.Unlock()
 
-	if rad.rad, err = agents.NewRadiusAgent(rad.cfg, cacheS.CacheS(), fs, cms, caps); err != nil {
+	if rad.rad, err = agents.NewRadiusAgent(rad.cfg, cacheS.CacheS(), fs, cms.ConnManager(), caps); err != nil {
 		return
 	}
+	srv, err := RegisterRPCService(cl, rad.rad, utils.AgentV1)
+	if err != nil {
+		return
+	}
+	cms.AddInternalConn(utils.RadiusAgent, srv)
 	rad.stopChan = make(chan struct{})
 
 	go rad.listenAndServe(rad.rad, shutdown)
