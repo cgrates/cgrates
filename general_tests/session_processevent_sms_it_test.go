@@ -339,7 +339,7 @@ func TestSessionSv1ProcessEventSMSFallbackToMonetary(t *testing.T) {
 					utils.MetaDebit:              true,
 					utils.MetaUsage:              1,
 					utils.MetaOriginID:           "smsOriginID6",
-					utils.MetaAccountsForceUsage: true,
+					utils.OptsAccountsForceUsage: true,
 				},
 				Event: map[string]any{
 					utils.AccountField: "1001",
