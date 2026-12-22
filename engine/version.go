@@ -27,7 +27,7 @@ func CheckVersions(storage Storage) error {
 			return err
 		}
 		if !empty {
-			return fmt.Errorf("No versions defined: please backup cgrates data and run: <cgr-migrator -exec=*set_versions>")
+			return fmt.Errorf("No versions defined: please backup cgrates data and run: <cgr-migrator -exec=*setVersions>")
 		}
 		// No data, safe to set the versions.
 		return OverwriteDBVersions(storage)

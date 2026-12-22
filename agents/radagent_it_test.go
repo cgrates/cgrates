@@ -531,7 +531,7 @@ func TestRadiusAccountingRestart(t *testing.T) {
 // 		if err != nil {
 // 			t.Error(err)
 // 		}
-// 		loader := exec.Command(loaderPath, "-config_path", raCfgPath, "-path", path.Join(*utils.DataDir, "tariffplans", "dispatchers"))
+// 		loader := exec.Command(loaderPath, "-configPath", raCfgPath, "-path", path.Join(*utils.DataDir, "tariffplans", "dispatchers"))
 //
 // 		if err := loader.Start(); err != nil {
 // 			t.Error(err)

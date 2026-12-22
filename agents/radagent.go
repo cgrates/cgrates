@@ -305,6 +305,14 @@ func (ra *RadiusAgent) processRequest(req *radigo.Packet, reqProcessor *config.R
 		return
 	}
 	cgrEv := utils.NMAsCGREvent(agReq.CGRRequest, agReq.Tenant, utils.NestingSep, agReq.Opts)
+	if cgrEv == nil {
+		cgrEv = &utils.CGREvent{
+			Tenant:  agReq.Tenant,
+			ID:      utils.UUIDSha1Prefix(),
+			Event:   make(map[string]any),
+			APIOpts: agReq.Opts,
+		}
+	}
 	var reqType string
 	for _, typ := range []string{
 		utils.MetaDryRun, utils.MetaSessionS, utils.MetaNone, utils.MetaRadauth} {

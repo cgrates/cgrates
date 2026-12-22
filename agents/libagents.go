@@ -30,6 +30,14 @@ func processRequest(ctx context.Context, reqProcessor *config.RequestProcessor,
 		return
 	}
 	cgrEv := utils.NMAsCGREvent(agReq.CGRRequest, agReq.Tenant, utils.NestingSep, agReq.Opts)
+	if cgrEv == nil {
+		cgrEv = &utils.CGREvent{
+			Tenant:  agReq.Tenant,
+			ID:      utils.UUIDSha1Prefix(),
+			Event:   make(map[string]any),
+			APIOpts: agReq.Opts,
+		}
+	}
 	var reqType string
 	for _, typ := range []string{utils.MetaDryRun, utils.MetaSessionS, utils.MetaNone} {
 		if reqProcessor.Flags.Has(typ) {
@@ -156,6 +164,14 @@ func processAgRequest(ctx context.Context, reqProcessor *config.RequestProcessor
 		return
 	}
 	cgrEv := utils.NMAsCGREvent(agReq.CGRRequest, agReq.Tenant, utils.NestingSep, agReq.Opts)
+	if cgrEv == nil {
+		cgrEv = &utils.CGREvent{
+			Tenant:  agReq.Tenant,
+			ID:      utils.UUIDSha1Prefix(),
+			Event:   make(map[string]any),
+			APIOpts: agReq.Opts,
+		}
+	}
 	var reqType string
 	for _, typ := range []string{utils.MetaDryRun, utils.MetaSessionS, utils.MetaNone} {
 		if reqProcessor.Flags.Has(typ) {

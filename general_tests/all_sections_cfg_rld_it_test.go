@@ -111,7 +111,7 @@ func testSectConfigSReloadGeneral(t *testing.T) {
 	var reply string
 	if err := testSectRPC.Call(context.Background(), utils.ConfigSv1SetConfigFromJSON, &config.SetConfigFromJSONArgs{
 		Tenant: "cgrates.org",
-		Config: `{"general":{"connectAttempts":5,"connectTimeout":"1s","dbDataEncoding":"*msgpack","defaultCaching":"*reload","defaultCategory":"call","defaultRequestType":"*rated","defaultTenant":"cgrates.org","defaultTimezone":"Local","digestEqual":":","digestSeparator":",","failedPostsDir":"/var/spool/cgrates/failed_posts","failedPostsTTL":"5s","lockingTimeout":"0","log_level":7,"logger":"*syslog","maxParallelConns":100,"nodeID":"98ead14","posterAttempts":3,"reconnects":-1,"replyTimeout":"50s","roundingDecimals":5,"tpExportDir":"/var/spool/cgrates/tpe"}}`,
+		Config: `{"general":{"connectAttempts":5,"connectTimeout":"1s","dbDataEncoding":"*msgpack","defaultCaching":"*reload","defaultCategory":"call","defaultRequestType":"*rated","defaultTenant":"cgrates.org","defaultTimezone":"Local","digestEqual":":","digestSeparator":",","failedPostsDir":"/var/spool/cgrates/failed_posts","failedPostsTTL":"5s","lockingTimeout":"0","logLevel":7,"logger":"*syslog","maxParallelConns":100,"nodeID":"98ead14","posterAttempts":3,"reconnects":-1,"replyTimeout":"50s","roundingDecimals":5,"tpExportDir":"/var/spool/cgrates/tpe"}}`,
 	}, &reply); err != nil {
 		t.Error(err)
 	} else if reply != utils.OK {

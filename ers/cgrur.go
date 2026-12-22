@@ -192,44 +192,16 @@ func (rdr *CgrUR) readLoop(db *gorm.DB, sqlDB io.Closer) {
 }
 
 func (rdr *CgrUR) run(filters []string) error {
-	if rdr.connType != utils.MySQL {
-		return errors.New("manual cgrur processing supports only mysql")
-	}
-	db, sqlDB, err := rdr.openDB()
+	rdrEvents, err := rdr.getReaderEvents(filters)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = sqlDB.Close() }()
-	dbFilters, dbFilterArgs, lazyFilters, err := engine.FiltersForQuery(filters, rdr.dm, rdr.cgrCfg.GeneralCfg().DefaultTenant)
-	if err != nil {
-		return err
-	}
-	var urs []*utils.URSQLTable
-	tx := db.Table(rdr.tableName).Model(&utils.URSQLTable{})
-	if selectWhereQuery := strings.Join(dbFilters, " AND "); selectWhereQuery != "" {
-		tx = tx.Where(selectWhereQuery, dbFilterArgs...)
-	}
-	if rdr.Config().Opts.SQLBatchSize != nil && *rdr.Config().Opts.SQLBatchSize > 0 {
-		tx = tx.Limit(*rdr.Config().Opts.SQLBatchSize)
-	}
-	if err := tx.Find(&urs).Error; err != nil {
-		return err
-	}
-	for _, urSQL := range urs {
-		if rdr.Config().ProcessedPath == utils.MetaDelete {
-			if err := db.Table(rdr.tableName).Delete(&utils.URSQLTable{}, urSQL.ID).Error; err != nil {
-				return err
-			}
+	for _, rdrEv := range rdrEvents {
+		rdrEvChan := rdr.rdrEvents
+		if _, isPartial := rdrEv.cgrEvent.APIOpts[utils.PartialOpt]; isPartial {
+			rdrEvChan = rdr.partialEvents
 		}
-		if rdrEv, err := rdr.processMessage(urSQL, lazyFilters); err != nil {
-			return err
-		} else { // send events to ERs ListenAndServe
-			rdrEvChan := rdr.rdrEvents
-			if _, isPartial := rdrEv.cgrEvent.APIOpts[utils.PartialOpt]; isPartial {
-				rdrEvChan = rdr.partialEvents
-			}
-			rdrEvChan <- rdrEv
-		}
+		rdrEvChan <- rdrEv
 	}
 	return nil
 }
@@ -361,13 +333,18 @@ func (rdr *CgrUR) getReaderEvents(filters []string) ([]*erEvent, error) {
 				return nil, err
 			}
 		}
-
-		urSQL.Opts[utils.MetaUR] = true // make sure we get reply from sessions for *ur when processed
-		if rdrEv, err := rdr.processMessage(urSQL, lazyFilters); err != nil {
-			return nil, err
-		} else {
-			rdrEvents = append(rdrEvents, rdrEv)
+		if urSQL.Opts == nil {
+			urSQL.Opts = make(utils.JSONB)
 		}
+		urSQL.Opts[utils.MetaUR] = true // make sure we get reply from sessions for *ur when processed
+		rdrEv, err := rdr.processMessage(urSQL, lazyFilters)
+		if err != nil {
+			return nil, err
+		}
+		if rdrEv == nil {
+			continue
+		}
+		rdrEvents = append(rdrEvents, rdrEv)
 	}
 	return rdrEvents, nil
 }

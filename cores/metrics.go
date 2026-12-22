@@ -32,7 +32,7 @@ const (
 // connections) while aligning with Prometheus' float64-based metric system.
 type StatusMetrics struct {
 	PID        float64 `json:"pid"`
-	GoVersion  string  `json:"go_version"`
+	GoVersion  string  `json:"goVersion"`
 	NodeID     string  `json:"nodeID"`
 	Version    string  `json:"version"`
 	Goroutines float64 `json:"goroutines"`

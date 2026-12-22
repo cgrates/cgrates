@@ -23,7 +23,7 @@ func (sS *SessionS) BiRPCv1ProcessEvent(ctx context.Context,
 		return utils.NewErrMandatoryIeMissing(utils.CGREventString)
 	}
 	if apiArgs.Event == nil {
-		return utils.NewErrMandatoryIeMissing(utils.Event)
+		apiArgs.Event = make(map[string]any)
 	}
 	if apiArgs.APIOpts == nil {
 		apiArgs.APIOpts = make(map[string]any)

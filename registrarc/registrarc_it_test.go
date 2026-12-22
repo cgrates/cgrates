@@ -98,7 +98,7 @@ package registrarc
 // cgrates.org,dsp_test,,,*weight,,hostA,,20,,
 // cgrates.org,dsp_test,,,,,hostB,,10,,`,
 // 	}
-// 	engine.LoadCSVsWithCGRLoader(t, cfg.ConfigPath, "", nil, tpFiles, "-caches_address=")
+// 	engine.LoadCSVsWithCGRLoader(t, cfg.ConfigPath, "", nil, tpFiles, "-cachesAddress=")
 
 // 	checkNodeID := func(t *testing.T, expected string) {
 // 		t.Helper()

@@ -11,7 +11,7 @@ import (
 // if the flag change this should fail
 // do not use constants in this test
 func TestFlags(t *testing.T) {
-	if err := cgrMigratorFlags.Parse([]string{"-config_path", "true"}); err != nil {
+	if err := cgrMigratorFlags.Parse([]string{"-configPath", "true"}); err != nil {
 		t.Fatal(err)
 	} else if *cfgPath != "true" {
 		t.Errorf("Expected true received:%v ", *cfgPath)
