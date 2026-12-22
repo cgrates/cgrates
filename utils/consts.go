@@ -2730,8 +2730,9 @@ const (
 	CacheSAddress     = "cachesAddress"
 	SchedulerAddress  = "schedulerAddress"
 	//Cgr migrator
-	CgrMigrator = "cgr-migrator"
-	ExecCgr     = "exec"
+	CgrMigrator   = "cgr-migrator"
+	FormatJsonCgr = "formatJson"
+	ExecCgr       = "exec"
 )
 
 var AnzIndexType = StringSet{ // AnzIndexType are the analyzers possible index types
