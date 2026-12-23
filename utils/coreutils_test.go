@@ -2153,4 +2153,11 @@ func TestRoundDownNegative(t *testing.T) {
 	if rcv := Round(-5.4, 5, MetaRoundingDown); rcv != -5.4 {
 		t.Errorf("Expecting: %v, received: %v", -5.4, rcv)
 	}
+
+	if rcv := Round(0.29, 2, MetaRoundingDown); rcv != 0.29 {
+		t.Errorf("Expecting: %v, received: %v", 0.29, rcv)
+	}
+	if rcv := Round(-0.29, 2, MetaRoundingDown); rcv != -0.29 {
+		t.Errorf("Expecting: %v, received: %v", -0.29, rcv)
+	}
 }
