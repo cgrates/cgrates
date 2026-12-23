@@ -154,7 +154,8 @@ func Round(x float64, prec int, method string) float64 {
 		maxPrec = prec
 	}
 	pow := math.Pow(10, float64(prec))
-	intermed := x * pow
+	abs := math.Abs(x)
+	intermed := abs * pow
 	_, frac := math.Modf(intermed)
 
 	switch method {
@@ -165,6 +166,11 @@ func Round(x float64, prec int, method string) float64 {
 			rounder = math.Floor(intermed)
 		}
 	case MetaRoundingDown:
+		// 0.29 already has two decimals, but multiplying it by 100 gives us
+		// 28.999999999999996, so we'd end up rounding it down to 0.28.
+		if math.Ceil(intermed)/pow == abs {
+			return x
+		}
 		rounder = math.Floor(intermed)
 	case MetaRoundingMiddle:
 		if frac >= 0.5 {
@@ -176,7 +182,12 @@ func Round(x float64, prec int, method string) float64 {
 		rounder = intermed
 	}
 
-	return rounder / pow
+	rounded := rounder / pow
+	// Only return -0 if we started with -0.
+	if rounded == 0 && x < 0 {
+		return 0
+	}
+	return math.Copysign(rounded, x)
 }
 
 // RoundStatDuration is used in engine package for stat metrics that has duration (e.g acd metric, tcd metric, etc...)
