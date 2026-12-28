@@ -170,7 +170,8 @@ func (alS *AttributeS) processEvent(ctx context.Context, tnt string, args *utils
 			substitute = val + substitute
 		}
 		stored := any(substitute)
-		if strings.HasPrefix(attribute.Type, utils.MetaHTTP) {
+		if strings.HasPrefix(attribute.Type, utils.MetaHTTP) ||
+			attribute.Type == utils.MetaGeneric {
 			stored = out
 		}
 		if err = evNm.Set(utils.SplitPath(attribute.Path, utils.NestingSep[0], -1), stored); err != nil {
