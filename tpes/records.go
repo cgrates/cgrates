@@ -65,6 +65,20 @@ func stringSetRecordValue(values utils.StringSet) string {
 	return joinValues(values.AsOrderedSlice())
 }
 
+func attributeRecordValue(attr *utils.Attribute) string {
+	if attr.Type != utils.MetaList {
+		return attr.Value.GetRule()
+	}
+	rules := attr.Value.AsStringSlice()
+	// The loader treats semicolons outside backticks as rule separators.
+	for i, rule := range rules {
+		if strings.Contains(rule, utils.RSRSep) {
+			rules[i] = utils.RSRConstSep + rule + utils.RSRConstSep
+		}
+	}
+	return strings.Join(rules, utils.RSRSep)
+}
+
 func unitFactorsRecordValue(factors []*utils.UnitFactor) string {
 	if len(factors) == 0 {
 		return ""
@@ -200,7 +214,7 @@ func attributeProfileRecords(profile *utils.AttributeProfile) [][]string {
 		fields[utils.AttributeBlockers] = attr.Blockers.String(utils.InfieldSep, utils.ANDSep)
 		fields[utils.Path] = attr.Path
 		fields[utils.Type] = attr.Type
-		fields[utils.Value] = attr.Value.GetRule()
+		fields[utils.Value] = attributeRecordValue(attr)
 		if i == 0 {
 			maps.Copy(fields, profileFields)
 		}

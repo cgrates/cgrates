@@ -161,17 +161,20 @@ func (alS *AttributeS) processEvent(ctx context.Context, tnt string, args *utils
 			evNm.Remove(utils.SplitPath(attribute.Path, utils.NestingSep[0], -1))
 			continue
 		}
-		if attribute.Type == utils.MetaComposed {
+		var stored any
+		switch {
+		case attribute.Type == utils.MetaList,
+			strings.HasPrefix(attribute.Type, utils.MetaHTTP):
+			stored = out
+		case attribute.Type == utils.MetaComposed:
 			var val string
 			if val, err = evNm.FieldAsString(utils.SplitPath(attribute.Path, utils.NestingSep[0], -1)); err != nil && err != utils.ErrNotFound {
 				rply = nil
 				return
 			}
-			substitute = val + substitute
-		}
-		stored := any(substitute)
-		if strings.HasPrefix(attribute.Type, utils.MetaHTTP) {
-			stored = out
+			stored = val + substitute
+		default:
+			stored = substitute
 		}
 		if err = evNm.Set(utils.SplitPath(attribute.Path, utils.NestingSep[0], -1), stored); err != nil {
 			rply = nil
@@ -326,6 +329,14 @@ func ParseAttribute(dp utils.DataProvider, attrType, path string, value utils.RS
 		out, err = value.ParseDataProvider(dp)
 	case utils.MetaGeneric:
 		out, err = value.ParseDataProviderWithInterfaces2(dp)
+	case utils.MetaList:
+		list := make([]string, len(value))
+		for i, rule := range value {
+			if list[i], err = rule.ParseDataProvider(dp); err != nil {
+				return nil, err
+			}
+		}
+		out = list
 	case utils.MetaUsageDifference:
 		if len(value) != 2 {
 			return "", fmt.Errorf("invalid arguments <%s> to %s",

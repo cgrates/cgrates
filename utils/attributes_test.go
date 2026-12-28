@@ -4,6 +4,7 @@
 package utils
 
 import (
+	"encoding/json"
 	"fmt"
 	"reflect"
 	"testing"
@@ -50,6 +51,42 @@ func TestConvertExternalToProfile(t *testing.T) {
 
 	if !reflect.DeepEqual(expAttr, rcv) {
 		t.Errorf("Expecting : %+v, received: %+v", expAttr, rcv)
+	}
+}
+
+func TestAttributeListJSON(t *testing.T) {
+	data := `{
+		"Attributes": [
+			{"Path": "*opts.IDs", "Type": "*list", "Value": ["8;9", "~*req.Account"]}
+		]
+	}`
+	var external APIAttributeProfile
+	if err := json.Unmarshal([]byte(data), &external); err != nil {
+		t.Fatal(err)
+	}
+
+	profile, err := external.AsAttributeProfile()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"8;9", "~*req.Account"}
+	got := NewAPIAttributeProfile(profile).Attributes[0].Value
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("Value = %#v, want %#v", got, want)
+	}
+}
+
+func TestExternalAttributeInvalidValue(t *testing.T) {
+	for _, attr := range []*ExternalAttribute{
+		{Path: "*opts.IDs", Type: MetaList, Value: "8;9"},
+		{Path: "*opts.IDs", Type: MetaList, Value: []any{"8", 9}},
+		{Path: "*opts.IDs", Type: MetaVariable, Value: []string{"8", "9"}},
+	} {
+		external := APIAttributeProfile{Attributes: []*ExternalAttribute{attr}}
+		if _, err := external.AsAttributeProfile(); err == nil {
+			t.Errorf("unexpectedly accepted Value %#v for %s", attr.Value, attr.Type)
+		}
 	}
 }
 

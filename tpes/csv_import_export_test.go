@@ -272,6 +272,13 @@ func TestCSVImportExport(t *testing.T) {
 				utils.Value:  "~*req.Usage",
 			}),
 			csvRow(t, attributeHeader, map[string]string{
+				utils.Tenant: utils.CGRateSorg,
+				utils.ID:     "attr1",
+				utils.Path:   "*opts.IDs",
+				utils.Type:   utils.MetaList,
+				utils.Value:  "`8;9`;10",
+			}),
+			csvRow(t, attributeHeader, map[string]string{
 				utils.Tenant:             utils.CGRateSorg,
 				utils.ID:                 "attr2",
 				utils.FilterIDs:          "*string:~*req.Category:call",
