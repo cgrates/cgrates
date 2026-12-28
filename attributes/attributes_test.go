@@ -2613,6 +2613,37 @@ func TestAttributeProcessEventList(t *testing.T) {
 	}
 }
 
+func TestAttributeProcessEventGeneric(t *testing.T) {
+	cfg := config.NewDefaultCGRConfig()
+	filterS := engine.NewFilterS(cfg, nil, nil)
+	attrS := NewAttributeService(nil, filterS, nil, cfg)
+
+	profile := `*generic:*opts.IDs:["8","9"]{*slice};` +
+		`*generic:*req.Enabled:~*req.Active`
+	ev := &utils.CGREvent{
+		Event: map[string]any{"Active": true},
+		APIOpts: map[string]any{
+			utils.OptsAttributesProfileIDs: []string{profile},
+		},
+	}
+
+	var reply utils.AttributesProcessEventReply
+	if err := attrS.V1ProcessEvent(context.Background(), ev, &reply); err != nil {
+		t.Fatal(err)
+	}
+
+	wantIDs := []any{"8", "9"}
+	gotIDs := reply.CGREvent.APIOpts["IDs"]
+	if !reflect.DeepEqual(gotIDs, wantIDs) {
+		t.Errorf("IDs = %#v, want %#v", gotIDs, wantIDs)
+	}
+
+	enabled := reply.CGREvent.Event["Enabled"]
+	if enabled != true {
+		t.Errorf("Enabled = %#v, want true", enabled)
+	}
+}
+
 func TestAttributeProcessEventComposed(t *testing.T) {
 	cfg := config.NewDefaultCGRConfig()
 	//refresh the DM
