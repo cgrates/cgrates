@@ -139,27 +139,24 @@
 		{
 			"id": "Initiate",
 			"filters": ["*string:~*req.Event-Name:CHANNEL_ANSWER"],
-			"flags": ["*initiate","*chargers","*accounts","*log"],
+			"flags": ["*sessions","*log"],
 			"requestFields":[
 				{"tag": "BaseTmpl", "type": "*template", "value": "*fsr"},
-				{"tag": "RequestType", "path": "*cgreq.RequestType", "type": "*constant", "value": "*postpaid"},
 				{"tag": "Account", "path": "*cgreq.Account", "type": "*variable", "value": "~*req.variable_sip_from_user"},
-				{"tag": "Subject", "path": "*cgreq.Subject", "type": "*variable", "value": "~*req.variable_sip_from_user"},
-				{"tag": "FsConnID", "path": "*cgreq.FsConnID", "type": "*variable", "value": "~*vars.FsConnID"}
-			],
-			"replyFields":[
-				{"tag": "OriginHost", "path": "*rep.cgrOriginhost", "type": "*variable", "value": "~*vars.OriginHost"}
+				{"tag": "Session", "path": "*opts.*session", "type": "*constant", "value": "true"}
 			]
 		},
 		{
 			"id": "Terminate",
 			"filters": ["*string:~*req.Event-Name:CHANNEL_HANGUP_COMPLETE"],
-			"flags": ["*terminate","*accounts","*cdrs","*log"],
+			"flags": ["*sessions","*log"],
 			"requestFields":[
 				{"tag": "BaseTmpl", "type": "*template", "value": "*fsr"},
-				{"tag": "RequestType", "path": "*cgreq.RequestType", "type": "*constant", "value": "*postpaid"},
 				{"tag": "Account", "path": "*cgreq.Account", "type": "*variable", "value": "~*req.variable_sip_from_user"},
-				{"tag": "Subject", "path": "*cgreq.Subject", "type": "*variable", "value": "~*req.variable_sip_from_user"}
+				{"tag": "Session", "path": "*opts.*session", "type": "*constant", "value": "true"},
+				{"tag": "Terminate", "path": "*opts.*terminate", "type": "*constant", "value": "true"},
+				{"tag": "Accounts", "path": "*opts.*accounts", "type": "*constant", "value": "true"},
+				{"tag": "Debit", "path": "*opts.*debit", "type": "*constant", "value": "true"}
 			]
 		}
 	]
@@ -179,28 +176,18 @@
 
 "rates": {
 	"enabled": true,
+	"ratePrefixIndexedFields": ["*req.Destination"],
 },
 
 "db": {
 	"dbConns": {
 		"*default": {
-			"dbType": "redis",
-			"dbHost": "127.0.0.1",
-			"dbPort": 6379,
-			"dbName": "10",
-			"dbUser": "cgrates"
-		},
-		"StorDB": {
-			"dbType": "mysql",
-			"dbHost": "127.0.0.1",
-			"dbPort": 3306,
-			"dbName": "cgrates",
-			"dbUser": "cgrates",
-			"dbPassword": "CGRateS.org"
+			"dbType": "*internal",
+			"opts": {
+				"internalDBDumpInterval": "0s",
+				"internalDBRewriteInterval": "0s"
+			}
 		}
-	},
-	"items": {
-		"*cdrs": {"limit": -1, "ttl": "", "staticTTL": false, "remote":false, "replicate":false, "dbConn": "StorDB"}
 	}
 },
 

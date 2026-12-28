@@ -2263,16 +2263,6 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Type:  utils.StringPointer(utils.MetaConstant),
 				Value: utils.StringPointer(utils.MetaVoice)},
 			{
-				Tag:   utils.StringPointer("PDD"),
-				Path:  utils.StringPointer("*cgreq.PDD"),
-				Type:  utils.StringPointer(utils.MetaComposed),
-				Value: utils.StringPointer("~*req.variable_progress_mediamsec;ms")},
-			{
-				Tag:   utils.StringPointer("ACD"),
-				Path:  utils.StringPointer("*cgreq.ACD"),
-				Type:  utils.StringPointer(utils.MetaComposed),
-				Value: utils.StringPointer("~*req.variable_cgrAcd;s")},
-			{
 				Tag:   utils.StringPointer("OriginID"),
 				Path:  utils.StringPointer("*cgreq.OriginID"),
 				Type:  utils.StringPointer(utils.MetaVariable),
@@ -2286,48 +2276,10 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Tag:   utils.StringPointer("OriginHost"),
 				Path:  utils.StringPointer("*cgreq.OriginHost"),
 				Type:  utils.StringPointer(utils.MetaVariable),
-				Value: utils.StringPointer("~*vars.Originhost")},
+				Value: utils.StringPointer("~*vars.OriginHost")},
 			{
 				Tag:   utils.StringPointer("Account"),
 				Path:  utils.StringPointer("*cgreq.Account"),
-				Type:  utils.StringPointer(utils.MetaVariable),
-				Value: utils.StringPointer("~*req.Caller-Username")},
-			{
-				Tag:   utils.StringPointer("Source"),
-				Path:  utils.StringPointer("*cgreq.Source"),
-				Type:  utils.StringPointer(utils.MetaComposed),
-				Value: utils.StringPointer("FS_;~*req.Event-Name")},
-			{
-				Tag:     utils.StringPointer("RequestType"),
-				Path:    utils.StringPointer("*cgreq.RequestType"),
-				Type:    utils.StringPointer(utils.MetaConstant),
-				Filters: &[]string{"*string:*req.variable_process_ur:false"},
-				Value:   utils.StringPointer("*none")},
-			{
-				Tag:     utils.StringPointer("RequestType"),
-				Path:    utils.StringPointer("*cgreq.RequestType"),
-				Type:    utils.StringPointer(utils.MetaConstant),
-				Filters: &[]string{"*string:*req.Caller-Dialplan:inline"},
-				Value:   utils.StringPointer("*none")},
-			{
-				Tag:     utils.StringPointer("RequestType"),
-				Path:    utils.StringPointer("*cgreq.RequestType"),
-				Type:    utils.StringPointer(utils.MetaConstant),
-				Filters: &[]string{"*exists:*cgreq.RequestType:"},
-				Value:   utils.StringPointer("*prepaid")},
-			{
-				Tag:   utils.StringPointer("Tenant"),
-				Path:  utils.StringPointer("*cgreq.Tenant"),
-				Type:  utils.StringPointer(utils.MetaConstant),
-				Value: utils.StringPointer("cgrates.org")},
-			{
-				Tag:   utils.StringPointer("Category"),
-				Path:  utils.StringPointer("*cgreq.Category"),
-				Type:  utils.StringPointer(utils.MetaConstant),
-				Value: utils.StringPointer("call")},
-			{
-				Tag:   utils.StringPointer("Subject"),
-				Path:  utils.StringPointer("*cgreq.Subject"),
 				Type:  utils.StringPointer(utils.MetaVariable),
 				Value: utils.StringPointer("~*req.Caller-Username")},
 			{
@@ -2341,30 +2293,15 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Type:  utils.StringPointer(utils.MetaVariable),
 				Value: utils.StringPointer("~*req.Caller-Channel-Created-Time")},
 			{
-				Tag:   utils.StringPointer("AnswerTime"),
-				Path:  utils.StringPointer("*cgreq.AnswerTime"),
-				Type:  utils.StringPointer(utils.MetaVariable),
-				Value: utils.StringPointer("~*req.Caller-Channel-Answered-Time")},
-			{
 				Tag:   utils.StringPointer("Usage"),
-				Path:  utils.StringPointer("*cgreq.Usage"),
+				Path:  utils.StringPointer("*opts.*usage"),
 				Type:  utils.StringPointer(utils.MetaComposed),
 				Value: utils.StringPointer("~*req.variable_billsec;s")},
-			{
-				Tag:   utils.StringPointer("Route"),
-				Path:  utils.StringPointer("*cgreq.Route"),
-				Type:  utils.StringPointer(utils.MetaVariable),
-				Value: utils.StringPointer("~*req.variable_cgrRoute")},
-			{
-				Tag:   utils.StringPointer("Cost"),
-				Path:  utils.StringPointer("*cgreq.Cost"),
-				Type:  utils.StringPointer(utils.MetaConstant),
-				Value: utils.StringPointer("-1.0")},
 			{
 				Tag:     utils.StringPointer("DisconnectCause"),
 				Path:    utils.StringPointer("*cgreq.DisconnectCause"),
 				Type:    utils.StringPointer(utils.MetaVariable),
-				Filters: &[]string{"*notempty:*req.Hangup-Cause:"},
+				Filters: &[]string{"*notempty:~*req.Hangup-Cause:"},
 				Value:   utils.StringPointer("~*req.Hangup-Cause")},
 		},
 		"*kamr": {
@@ -2379,11 +2316,6 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Type:  utils.StringPointer(utils.MetaVariable),
 				Value: utils.StringPointer("~*vars.OriginHost")},
 			{
-				Tag:   utils.StringPointer("Source"),
-				Path:  utils.StringPointer("*cgreq.Source"),
-				Type:  utils.StringPointer(utils.MetaConstant),
-				Value: utils.StringPointer("KamailioAgent")},
-			{
 				Tag:   utils.StringPointer("EvapiConnID"),
 				Path:  utils.StringPointer("*cgreq.evapiConnID"),
 				Type:  utils.StringPointer(utils.MetaVariable),
@@ -2392,28 +2324,17 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Tag:     utils.StringPointer("HashEntry"),
 				Path:    utils.StringPointer("*cgreq.hEntry"),
 				Type:    utils.StringPointer(utils.MetaVariable),
-				Filters: &[]string{"*notempty:*req.hEntry:"},
+				Filters: &[]string{"*notempty:~*req.hEntry:"},
 				Value:   utils.StringPointer("~*req.hEntry")},
 			{
 				Tag:     utils.StringPointer("HashID"),
 				Path:    utils.StringPointer("*cgreq.hID"),
 				Type:    utils.StringPointer(utils.MetaVariable),
-				Filters: &[]string{"*notempty:*req.hID:"},
+				Filters: &[]string{"*notempty:~*req.hID:"},
 				Value:   utils.StringPointer("~*req.hID")},
-			{
-				Tag:     utils.StringPointer("Tenant"),
-				Path:    utils.StringPointer("*cgreq.Tenant"),
-				Type:    utils.StringPointer(utils.MetaVariable),
-				Filters: &[]string{"*notempty:*req.Tenant:"},
-				Value:   utils.StringPointer("~*req.Tenant")},
 			{
 				Tag:   utils.StringPointer("Account"),
 				Path:  utils.StringPointer("*cgreq.Account"),
-				Type:  utils.StringPointer(utils.MetaVariable),
-				Value: utils.StringPointer("~*req.Account")},
-			{
-				Tag:   utils.StringPointer("Subject"),
-				Path:  utils.StringPointer("*cgreq.Subject"),
 				Type:  utils.StringPointer(utils.MetaVariable),
 				Value: utils.StringPointer("~*req.Account")},
 			{
@@ -2425,19 +2346,19 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Tag:     utils.StringPointer("SetupTime"),
 				Path:    utils.StringPointer("*cgreq.SetupTime"),
 				Type:    utils.StringPointer(utils.MetaVariable),
-				Filters: &[]string{"*notempty:*req.SetupTime:"},
+				Filters: &[]string{"*notempty:~*req.SetupTime:"},
 				Value:   utils.StringPointer("~*req.SetupTime")},
 			{
 				Tag:     utils.StringPointer("AnswerTime"),
 				Path:    utils.StringPointer("*cgreq.AnswerTime"),
 				Type:    utils.StringPointer(utils.MetaVariable),
-				Filters: &[]string{"*notempty:*req.AnswerTime:"},
+				Filters: &[]string{"*notempty:~*req.AnswerTime:"},
 				Value:   utils.StringPointer("~*req.AnswerTime")},
 			{
 				Tag:     utils.StringPointer("Usage"),
-				Path:    utils.StringPointer("*cgreq.Usage"),
+				Path:    utils.StringPointer("*opts.*usage"),
 				Type:    utils.StringPointer(utils.MetaComposed),
-				Filters: &[]string{"*notempty:*req.Usage:"},
+				Filters: &[]string{"*notempty:~*req.Usage:"},
 				Value:   utils.StringPointer("~*req.Usage;s")},
 		},
 		"*errSip": {
@@ -2571,23 +2492,8 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Type:  utils.StringPointer(utils.MetaVariable),
 				Value: utils.StringPointer("~*vars.OriginHost")},
 			{
-				Tag:   utils.StringPointer("RequestType"),
-				Path:  utils.StringPointer("*cgreq.RequestType"),
-				Type:  utils.StringPointer(utils.MetaConstant),
-				Value: utils.StringPointer("*prepaid")},
-			{
-				Tag:   utils.StringPointer("Tenant"),
-				Path:  utils.StringPointer("*cgreq.Tenant"),
-				Type:  utils.StringPointer(utils.MetaConstant),
-				Value: utils.StringPointer("cgrates.org")},
-			{
 				Tag:   utils.StringPointer("Account"),
 				Path:  utils.StringPointer("*cgreq.Account"),
-				Type:  utils.StringPointer(utils.MetaVariable),
-				Value: utils.StringPointer("~*req.channel.caller.number")},
-			{
-				Tag:   utils.StringPointer("Subject"),
-				Path:  utils.StringPointer("*cgreq.Subject"),
 				Type:  utils.StringPointer(utils.MetaVariable),
 				Value: utils.StringPointer("~*req.channel.caller.number")},
 			{
@@ -2600,11 +2506,6 @@ func TestDfTemplateSJsonCfg(t *testing.T) {
 				Path:  utils.StringPointer("*cgreq.SetupTime"),
 				Type:  utils.StringPointer(utils.MetaVariable),
 				Value: utils.StringPointer("~*req.channel.creationtime")},
-			{
-				Tag:   utils.StringPointer("Cost"),
-				Path:  utils.StringPointer("*cgreq.Cost"),
-				Type:  utils.StringPointer(utils.MetaConstant),
-				Value: utils.StringPointer("-1.0")},
 		},
 		utils.MetaRAR: {
 			{

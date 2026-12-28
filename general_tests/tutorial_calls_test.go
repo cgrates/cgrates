@@ -23,7 +23,6 @@ import (
 	"github.com/cgrates/birpc/jsonrpc"
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/engine"
-	"github.com/cgrates/cgrates/ers"
 	"github.com/cgrates/cgrates/loaders"
 	"github.com/cgrates/cgrates/sessions"
 	"github.com/cgrates/cgrates/utils"
@@ -51,7 +50,9 @@ var sTestsCalls = []func(t *testing.T){
 	testCallLoadTariffPlanFromFolder,
 	testCallInitVoiceBlender,
 	testCallCall1001To1002,
-	testCallGetURs,
+	testCallCall1002To1001,
+	testCallCall1001To1003,
+	testCallNoActiveSessions,
 	testCallCheckBalance,
 	testCallStopVoiceBlender,
 	testCallStopCgrEngine,
@@ -171,7 +172,7 @@ func testCallLoadTariffPlanFromFolder(t *testing.T) {
 		},
 	}
 	if err := tutorialCallsRpc.Call(context.Background(), utils.LoaderSv1Run, args, &reply); err != nil {
-		t.Error(err)
+		t.Fatal(err)
 	}
 	time.Sleep(time.Duration(*utils.WaitRater) * time.Millisecond)
 }
@@ -217,13 +218,43 @@ func testCallInitVoiceBlender(t *testing.T) {
 
 func vbOriginate(t *testing.T, from, dst string, dur time.Duration) {
 	t.Helper()
-	if _, err := vbClient.CreateLeg(context.Background(), voiceblender.CreateLegRequest{
+	ctx, cancel := context.WithTimeout(context.Background(), dur+10*time.Second)
+	defer cancel()
+	stream, err := vbClient.Events(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stream.Close()
+	if _, err := vbClient.CreateLeg(ctx, voiceblender.CreateLegRequest{
 		Type:        "sip",
 		To:          fmt.Sprintf("sip:%s@127.0.0.1:5080", dst),
 		From:        from,
 		MaxDuration: int(dur.Seconds()),
 	}); err != nil {
 		t.Fatal(err)
+	}
+	for {
+		ev, err := stream.Next(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		switch ev := ev.(type) {
+		case *voiceblender.LegConnectedEvent:
+			time.Sleep(time.Second)
+			var aSs []*sessions.ExternalSession
+			if err := tutorialCallsRpc.Call(ctx, utils.SessionSv1GetActiveSessions,
+				&utils.SessionFilter{Filters: []string{"*string:~*req.Account:" + from}}, &aSs); err != nil {
+				t.Fatal(err)
+			}
+			if len(aSs) != 1 || aSs[0].CGREvent.Event[utils.Destination] != dst {
+				t.Errorf("expected one active session %s->%s, got: %s", from, dst, utils.ToJSON(aSs))
+			}
+		case *voiceblender.LegDisconnectedEvent:
+			if int(ev.Cdr.DurationAnswered) != int(dur.Seconds()) {
+				t.Errorf("expected the %s->%s call to last %v, got %vs", from, dst, dur, ev.Cdr.DurationAnswered)
+			}
+			return
+		}
 	}
 }
 
@@ -233,61 +264,36 @@ func testCallCall1001To1002(t *testing.T) {
 	time.Sleep(time.Second)
 }
 
-func testCallGetURs(t *testing.T) {
-	args := &ers.V1RunReaderParams{
-		Tenant:  "cgrates.org",
-		Filters: []string{"*string:~*req.Account:1001"},
-	}
-	var urs []*sessions.V1ProcessEventReply
-	var err error
-	for i := 0; i < 30; i++ {
-		err = tutorialCallsRpc.Call(context.Background(), utils.ErSv1ProcessReaderEvents, args, &urs)
-		if err == nil && len(urs) == 2 {
-			break
-		}
-		time.Sleep(time.Second)
-	}
-	if err != nil || len(urs) != 2 {
-		t.Fatalf("expected 2 URs for account 1001, received %d (err=%v)", len(urs), err)
-	}
-	var dfltUr map[string]*utils.CGREvent
-	for _, ur := range urs {
-		if utils.IfaceAsString(ur.UsageRecords[utils.MetaPrimary].Event[utils.AccountField]) != "1001" {
-			t.Errorf("unexpected UR account: %s", utils.ToJSON(ur))
-		}
-		if utils.MetaDefault == ur.UsageRecords[utils.MetaPrimary].APIOpts[utils.MetaRunID] {
-			dfltUr = ur.UsageRecords
-			break
-		}
-	}
-	if dfltUr == nil {
-		t.Fatalf("missing *default run UR: %s", utils.ToJSON(urs))
-	}
-	cost, err := utils.IfaceAsFloat64(dfltUr[utils.MetaPrimary].APIOpts[utils.MetaCost])
-	if err != nil {
-		t.Fatalf("retrieving *default run cost: %v, UR: %s", err, utils.ToJSON(dfltUr))
-	}
-	if cost != 0.005 {
-		t.Errorf("expected *default run cost 0.005, got %v: %s", cost, utils.ToJSON(dfltUr))
-	}
+func testCallCall1002To1001(t *testing.T) {
+	vbOriginate(t, "1002", "1001", 6*time.Second)
+	time.Sleep(time.Second)
+}
 
+func testCallCall1001To1003(t *testing.T) {
+	vbOriginate(t, "1001", "1003", 12*time.Second)
+	time.Sleep(time.Second)
+}
+
+func testCallNoActiveSessions(t *testing.T) {
+	var aSs []*sessions.ExternalSession
+	if err := tutorialCallsRpc.Call(context.Background(), utils.SessionSv1GetActiveSessions,
+		nil, &aSs); err == nil || err.Error() != utils.ErrNotFound.Error() {
+		t.Errorf("expected no active sessions after the calls, got err: %v, sessions: %s", err, utils.ToJSON(aSs))
+	}
 }
 
 func testCallCheckBalance(t *testing.T) {
-	const initialUnits = 10.0
-	var acc utils.Account
-	if err := tutorialCallsRpc.Call(context.Background(), utils.AccountSv1GetAccount,
-		&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: "cgrates.org", ID: "1001"}},
-		&acc); err != nil {
-		t.Fatal(err)
-	}
-	units, ok := acc.Balances["MonetaryBalance"].Units.Float64()
-	if !ok {
-		t.Fatal("expected MonetaryBalance to exists")
-	}
-	if units >= initialUnits {
-		t.Errorf("expected account 1001 balance below initial %v (debited), got %v: %s",
-			initialUnits, units, utils.ToJSON(acc))
+	for acntID, expected := range map[string]float64{"1001": 9.985, "1002": 9.998} {
+		var acc utils.Account
+		if err := tutorialCallsRpc.Call(context.Background(), utils.AccountSv1GetAccount,
+			&utils.TenantIDWithAPIOpts{TenantID: &utils.TenantID{Tenant: "cgrates.org", ID: acntID}},
+			&acc); err != nil {
+			t.Fatal(err)
+		}
+		units, _ := acc.Balances["MonetaryBalance"].Units.Float64()
+		if units != expected {
+			t.Errorf("expected account %s balance %v, got %v: %s", acntID, expected, units, utils.ToJSON(acc))
+		}
 	}
 }
 

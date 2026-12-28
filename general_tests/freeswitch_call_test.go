@@ -133,7 +133,6 @@ func TestFreeSWITCHCall(t *testing.T) {
 			"requestFields": [
 				{"tag": "BaseTmpl", "type": "*template", "value": "*fsr"},
 				{"tag": "RequestType", "path": "*cgreq.RequestType", "type": "*constant", "value": "*postpaid"},
-				{"tag": "Usage", "path": "*opts.*usage", "type": "*composed", "value": "~*req.variable_billsec;s"},
 				{"tag": "ResourceAllocation", "path": "*cgreq.cgrResourceAllocation", "type": "*variable", "value": "~*req.variable_cgrResourceAllocation"},
 				{"tag": "Routes", "path": "*cgreq.cgrRoutes", "type": "*variable", "value": "~*req.variable_cgrRoutes"},
 				{"tag": "Rates", "path": "*opts.*rates", "type": "*constant", "value": "true"},
