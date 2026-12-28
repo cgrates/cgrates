@@ -164,6 +164,7 @@ func (alS *AttributeS) processEvent(ctx context.Context, tnt string, args *utils
 		var stored any
 		switch {
 		case attribute.Type == utils.MetaList,
+			attribute.Type == utils.MetaGeneric,
 			strings.HasPrefix(attribute.Type, utils.MetaHTTP):
 			stored = out
 		case attribute.Type == utils.MetaComposed:
