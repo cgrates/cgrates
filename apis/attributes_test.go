@@ -44,6 +44,11 @@ func TestAttributesSetGetAttributeProfile(t *testing.T) {
 					Type:  utils.MetaConstant,
 					Value: utils.MetaPrepaid,
 				},
+				{
+					Path:  "*opts.IDs",
+					Type:  utils.MetaList,
+					Value: []string{"8", "~*req.Account"},
+				},
 			},
 		},
 	}

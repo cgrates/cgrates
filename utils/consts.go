@@ -218,6 +218,7 @@ const (
 	MetaSMS               = "*sms"
 	MetaMMS               = "*mms"
 	MetaGeneric           = "*generic"
+	MetaList              = "*list"
 	MetaData              = "*data"
 	MetaMaxCostFree       = "*free"
 	MetaMaxCostDisconnect = "*disconnect"

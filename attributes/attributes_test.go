@@ -2589,6 +2589,30 @@ func TestAttributeProcessEventVariable(t *testing.T) {
 	}
 }
 
+func TestAttributeProcessEventList(t *testing.T) {
+	cfg := config.NewDefaultCGRConfig()
+	filterS := engine.NewFilterS(cfg, nil, nil)
+	attrS := NewAttributeService(nil, filterS, nil, cfg)
+
+	ev := &utils.CGREvent{
+		Event: map[string]any{"Account": "9"},
+		APIOpts: map[string]any{
+			utils.OptsAttributesProfileIDs: []string{"*list:*opts.IDs:8&~*req.Account"},
+		},
+	}
+
+	var reply utils.AttributesProcessEventReply
+	if err := attrS.V1ProcessEvent(context.Background(), ev, &reply); err != nil {
+		t.Fatal(err)
+	}
+
+	wantIDs := []string{"8", "9"}
+	gotIDs := reply.CGREvent.APIOpts["IDs"]
+	if !reflect.DeepEqual(gotIDs, wantIDs) {
+		t.Errorf("IDs = %#v, want %#v", gotIDs, wantIDs)
+	}
+}
+
 func TestAttributeProcessEventComposed(t *testing.T) {
 	cfg := config.NewDefaultCGRConfig()
 	//refresh the DM

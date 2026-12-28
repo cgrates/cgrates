@@ -334,7 +334,39 @@ type ExternalAttribute struct {
 	Blockers  DynamicBlockers
 	Path      string
 	Type      string
-	Value     string
+	Value     any // a string, or an array of strings for *list
+}
+
+func (a *ExternalAttribute) valueParsers() (RSRParsers, error) {
+	if a.Value == nil || a.Value == "" {
+		return nil, NewErrMandatoryIeMissing("Value")
+	}
+	if a.Type != MetaList {
+		value, ok := a.Value.(string)
+		if !ok {
+			return nil, fmt.Errorf("expected a string for attribute Value, got %T", a.Value)
+		}
+		return NewRSRParsers(value, InfieldSep)
+	}
+
+	var rules []string
+	switch value := a.Value.(type) {
+	case []string:
+		rules = value
+	case []any: // JSON-RPC requests decode Value as []any.
+		rules = make([]string, len(value))
+		for i, item := range value {
+			rule, ok := item.(string)
+			if !ok {
+				return nil, fmt.Errorf("expected a string for %s Value[%d], got %T", MetaList, i, item)
+			}
+			rules[i] = rule
+		}
+	default:
+		return nil, fmt.Errorf("expected an array of strings for %s Value, got %T", MetaList, a.Value)
+	}
+	// Each element is one rule, even when it contains the RSR separator.
+	return NewRSRParsersFromSlice(rules)
 }
 
 // APIAttributeProfileWithAPIOpts wraps APIAttributeProfile with APIOpts.
@@ -354,12 +386,18 @@ func NewAPIAttributeProfile(attr *AttributeProfile) (ext *APIAttributeProfile) {
 		Blockers:   attr.Blockers,
 	}
 	for i, at := range attr.Attributes {
+		var value any
+		if at.Type == MetaList {
+			value = at.Value.AsStringSlice()
+		} else {
+			value = at.Value.GetRule()
+		}
 		ext.Attributes[i] = &ExternalAttribute{
 			FilterIDs: at.FilterIDs,
 			Blockers:  at.Blockers,
 			Path:      at.Path,
 			Type:      at.Type,
-			Value:     at.Value.GetRule(),
+			Value:     value,
 		}
 	}
 	return
@@ -376,11 +414,8 @@ func (ext *APIAttributeProfile) AsAttributeProfile() (attr *AttributeProfile, er
 		if extAttr.Path == EmptyString {
 			return nil, NewErrMandatoryIeMissing("Path")
 		}
-		if len(extAttr.Value) == 0 {
-			return nil, NewErrMandatoryIeMissing("Value")
-		}
 		attr.Attributes[i] = new(Attribute)
-		if attr.Attributes[i].Value, err = NewRSRParsers(extAttr.Value, InfieldSep); err != nil {
+		if attr.Attributes[i].Value, err = extAttr.valueParsers(); err != nil {
 			return nil, err
 		}
 		attr.Attributes[i].Blockers = extAttr.Blockers
