@@ -765,6 +765,7 @@ const (
 	ActionOpts              = "ActionOpts"
 	ActionWeights           = "ActionWeights"
 	ActionBlockers          = "ActionBlockers"
+	ActionEeIDs             = "ActionEeIDs"
 	ActionDiktatsID         = "ActionDiktatsID"
 	ActionDiktatsFilterIDs  = "ActionDiktatsFilterIDs"
 	ActionDiktatsOpts       = "ActionDiktatsOpts"

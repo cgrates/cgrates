@@ -64,8 +64,8 @@ func setUpConfigs(t testing.TB, opts string) (ng engine.TestEngine) {
 		DBCfg:      engine.InternalDBCfg,
 		Encoding:   utils.MetaJSON,
 		TpFiles: map[string]string{
-			utils.ActionsCsv: `#Tenant,ID,FilterIDs,Weights,Blockers,Schedule,TargetType,TargetIDs,ActionID,ActionFilterIDs,ActionTTL,ActionType,ActionOpts,ActionPath,ActionValue
-cgrates.org,*log,,,,,,,,,,,,,`,
+			utils.ActionsCsv: `#Tenant,ID,FilterIDs,Weights,Blockers,Schedule,TargetType,TargetIDs,ActionID,ActionFilterIDs,ActionTTL,ActionType,ActionOpts,ActionWeights,ActionBlockers,ActionEeIDs,ActionDiktatsID,ActionDiktatsFilterIDs,ActionDiktatsOpts,ActionDiktatsWeights,ActionDiktatsBlockers
+cgrates.org,*log,,,,,,,,,,,,,,,,,,,`,
 		},
 	}
 	return ng

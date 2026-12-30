@@ -1669,12 +1669,13 @@ func (aL *actDynamicIP) execute(ctx context.Context, data utils.MapStorage, trgI
 //	 	12 ActionOpts: set of key-value pairs (separated by "&").
 //	 	13 ActionWeights: strings separated by "&".
 //	 	14 ActionBlockers: strings separated by "&".
-//	 	15 ActionDiktatsID: string
-//	 	16 ActionDiktatsFilterIDs: strings separated by "&".
-//	 	17 ActionDiktatsOpts: set of key-value pairs (separated by "&").
-//	 	18 ActionDiktatsWeights: strings separated by "&".
-//	 	19 ActionDiktatsBlockers: strings separated by "&".
-//		20 APIOpts: set of key-value pairs (separated by "&").
+//	 	15 ActionEeIDs: strings separated by "&".
+//	 	16 ActionDiktatsID: string
+//	 	17 ActionDiktatsFilterIDs: strings separated by "&".
+//	 	18 ActionDiktatsOpts: set of key-value pairs (separated by "&").
+//	 	19 ActionDiktatsWeights: strings separated by "&".
+//	 	20 ActionDiktatsBlockers: strings separated by "&".
+//		21 APIOpts: set of key-value pairs (separated by "&").
 //
 // Parameters are separated by ";" and must be provided in the specified order.
 type actDynamicAction struct {
@@ -1717,8 +1718,8 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
-		if len(params) != 21 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 21", len(params))
+		if len(params) != 22 {
+			return fmt.Errorf("invalid number of parameters <%d> expected 22", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
@@ -1740,7 +1741,7 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 						Opts: make(map[string]any),
 						Diktats: []*utils.APDiktat{
 							{
-								ID:   params[15],
+								ID:   params[16],
 								Opts: make(map[string]any),
 							},
 						},
@@ -1817,34 +1818,40 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 					return err
 				}
 			}
+			// populate Action's EeIDs
+			if params[15] != "" {
+				args.Actions[0].EeIDs = strings.Split(params[15], utils.ANDSep)
+			}
 			// populate Action's Diktat
-			if params[15] != utils.EmptyString {
+			if params[16] != utils.EmptyString {
 				// populate Diktat's FilterIDs
-				if params[16] != utils.EmptyString {
-					args.Actions[0].Diktats[0].FilterIDs = strings.Split(params[16], utils.ANDSep)
+				if params[17] != utils.EmptyString {
+					args.Actions[0].Diktats[0].FilterIDs = strings.Split(params[17], utils.ANDSep)
 				}
 				// populate Diktat's Opts
-				if params[17] != utils.EmptyString {
-					if err := parseParamStringToMap(params[17], args.Actions[0].Diktats[0].Opts); err != nil {
+				if params[18] != utils.EmptyString {
+					if err := parseParamStringToMap(params[18], args.Actions[0].Diktats[0].Opts); err != nil {
 						return err
 					}
 				}
 				// populate Diktat's Weights
-				if params[18] != utils.EmptyString {
-					if strings.Count(params[18], utils.ANDSep) > 1 {
+				if params[19] != utils.EmptyString {
+					if strings.Count(params[19], utils.ANDSep) > 1 {
 						return utils.ErrUnsupportedFormat
 					}
-					args.Actions[0].Diktats[0].Weights, err = utils.NewDynamicWeightsFromString(params[18], utils.ANDSep, utils.ANDSep)
+					args.Actions[0].Diktats[0].Weights, err = utils.NewDynamicWeightsFromString(
+						params[19], utils.ANDSep, utils.ANDSep)
 					if err != nil {
 						return err
 					}
 				}
 				// populate Diktat's Blocker
-				if params[19] != utils.EmptyString {
-					if strings.Count(params[19], utils.ANDSep) > 1 {
+				if params[20] != utils.EmptyString {
+					if strings.Count(params[20], utils.ANDSep) > 1 {
 						return utils.ErrUnsupportedFormat
 					}
-					args.Actions[0].Diktats[0].Blockers, err = utils.NewDynamicBlockersFromString(params[19], utils.ANDSep, utils.ANDSep)
+					args.Actions[0].Diktats[0].Blockers, err = utils.NewDynamicBlockersFromString(
+						params[20], utils.ANDSep, utils.ANDSep)
 					if err != nil {
 						return err
 					}
@@ -1852,8 +1859,8 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 			}
 		}
 		// populate ActionProfile's APIOpts
-		if params[20] != utils.EmptyString {
-			if err := parseParamStringToMap(params[20], args.APIOpts); err != nil {
+		if params[21] != utils.EmptyString {
+			if err := parseParamStringToMap(params[21], args.APIOpts); err != nil {
 				return err
 			}
 		}

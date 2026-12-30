@@ -834,7 +834,7 @@ func TestDynThdIT(t *testing.T) {
 								ID:        "CreateDynamicAction1002",
 								FilterIDs: []string{"*string:~*req.Account:1002"},
 								Opts: map[string]any{
-									"*template": "*tenant;DYNAMICLY_Action_<~*req.Account>;*string:~*req.Account:1002&*string:~*req.Account:1003;*string:~*req.Account:1002&10;*string:~*req.Account:1002&true;*asap;*accounts;1001&1002;TOPUP;*string:~*req.Account:1002&*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;ADDBALUNITS;*string:~*req.Account:1002&*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units&*balanceValue:10;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;~*opts",
+									"*template": "*tenant;DYNAMICLY_Action_<~*req.Account>;*string:~*req.Account:1002&*string:~*req.Account:1003;*string:~*req.Account:1002&10;*string:~*req.Account:1002&true;*asap;*accounts;1001&1002;TOPUP;*string:~*req.Account:1002&*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;EEID1&EEID2;ADDBALUNITS;*string:~*req.Account:1002&*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units&*balanceValue:10;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;~*opts",
 								},
 								Weights: utils.DynamicWeights{
 									{
@@ -846,7 +846,7 @@ func TestDynThdIT(t *testing.T) {
 								ID:        "CreateDynamicAction1002NotFoundFilter",
 								FilterIDs: []string{"*string:~*req.Account:1003"},
 								Opts: map[string]any{
-									"*template": "*tenant;DYNAMICLY_Action_2_<~*req.Account>;*string:~*req.Account:1002&*string:~*req.Account:1003;*string:~*req.Account:1002&10;*string:~*req.Account:1002&true;*asap;*accounts;1001&1002;TOPUP;*string:~*req.Account:1002&*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;ADDBALUNITS;*string:~*req.Account:1002&*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units&*balanceValue:10;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;~*opts",
+									"*template": "*tenant;DYNAMICLY_Action_2_<~*req.Account>;*string:~*req.Account:1002&*string:~*req.Account:1003;*string:~*req.Account:1002&10;*string:~*req.Account:1002&true;*asap;*accounts;1001&1002;TOPUP;*string:~*req.Account:1002&*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;EEID1&EEID2;ADDBALUNITS;*string:~*req.Account:1002&*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units&*balanceValue:10;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;~*opts",
 								},
 								Weights: utils.DynamicWeights{
 									{
@@ -857,7 +857,7 @@ func TestDynThdIT(t *testing.T) {
 							{
 								ID: "CreateDynamicAction1002Blocker",
 								Opts: map[string]any{
-									"*template": "*tenant;DYNAMICLY_Action_3_<~*req.Account>;*string:~*req.Account:1002&*string:~*req.Account:1003;*string:~*req.Account:1002&10;*string:~*req.Account:1002&true;*asap;*accounts;1001&1002;TOPUP;*string:~*req.Account:1002&*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;ADDBALUNITS;*string:~*req.Account:1002&*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units&*balanceValue:10;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;~*opts",
+									"*template": "*tenant;DYNAMICLY_Action_3_<~*req.Account>;*string:~*req.Account:1002&*string:~*req.Account:1003;*string:~*req.Account:1002&10;*string:~*req.Account:1002&true;*asap;*accounts;1001&1002;TOPUP;*string:~*req.Account:1002&*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;EEID1&EEID2;ADDBALUNITS;*string:~*req.Account:1002&*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units&*balanceValue:10;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;~*opts",
 								},
 								Weights: utils.DynamicWeights{
 									{
@@ -873,7 +873,7 @@ func TestDynThdIT(t *testing.T) {
 							{
 								ID: "CreateDynamicAction1002Blocked",
 								Opts: map[string]any{
-									"*template": "*tenant;DYNAMICLY_Action_4_<~*req.Account>;*string:~*req.Account:1002&*string:~*req.Account:1003;*string:~*req.Account:1002&10;*string:~*req.Account:1002&true;*asap;*accounts;1001&1002;TOPUP;*string:~*req.Account:1002&*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;ADDBALUNITS;*string:~*req.Account:1002&*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units&*balanceValue:10;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;~*opts",
+									"*template": "*tenant;DYNAMICLY_Action_4_<~*req.Account>;*string:~*req.Account:1002&*string:~*req.Account:1003;*string:~*req.Account:1002&10;*string:~*req.Account:1002&true;*asap;*accounts;1001&1002;TOPUP;*string:~*req.Account:1002&*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;EEID1&EEID2;ADDBALUNITS;*string:~*req.Account:1002&*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units&*balanceValue:10;*string:~*req.Account:1002&20;*string:~*req.Account:1002&true;~*opts",
 								},
 								Weights: utils.DynamicWeights{
 									{
@@ -2446,7 +2446,7 @@ func TestDynThdIT(t *testing.T) {
 								ID:        "CreateDynamicAction1002",
 								FilterIDs: []string{"*string:~*req.Account:1002"},
 								Opts: map[string]any{
-									utils.MetaTemplate: "*tenant;DYNAMICLY_Action_\u003c~*req.Account\u003e;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*string:~*req.Account:1002\u002610;*string:~*req.Account:1002\u0026true;*asap;*accounts;1001\u00261002;TOPUP;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;ADDBALUNITS;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units\u0026*balanceValue:10;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;~*opts",
+									utils.MetaTemplate: "*tenant;DYNAMICLY_Action_\u003c~*req.Account\u003e;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*string:~*req.Account:1002\u002610;*string:~*req.Account:1002\u0026true;*asap;*accounts;1001\u00261002;TOPUP;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;EEID1\u0026EEID2;ADDBALUNITS;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units\u0026*balanceValue:10;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;~*opts",
 								},
 								Weights: utils.DynamicWeights{
 									{
@@ -2458,7 +2458,7 @@ func TestDynThdIT(t *testing.T) {
 								ID:        "CreateDynamicAction1002NotFoundFilter",
 								FilterIDs: []string{"*string:~*req.Account:1003"},
 								Opts: map[string]any{
-									utils.MetaTemplate: "*tenant;DYNAMICLY_Action_2_\u003c~*req.Account\u003e;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*string:~*req.Account:1002\u002610;*string:~*req.Account:1002\u0026true;*asap;*accounts;1001\u00261002;TOPUP;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;ADDBALUNITS;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units\u0026*balanceValue:10;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;~*opts",
+									utils.MetaTemplate: "*tenant;DYNAMICLY_Action_2_\u003c~*req.Account\u003e;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*string:~*req.Account:1002\u002610;*string:~*req.Account:1002\u0026true;*asap;*accounts;1001\u00261002;TOPUP;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;EEID1\u0026EEID2;ADDBALUNITS;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units\u0026*balanceValue:10;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;~*opts",
 								},
 								Weights: utils.DynamicWeights{
 									{
@@ -2469,7 +2469,7 @@ func TestDynThdIT(t *testing.T) {
 							{
 								ID: "CreateDynamicAction1002Blocker",
 								Opts: map[string]any{
-									utils.MetaTemplate: "*tenant;DYNAMICLY_Action_3_\u003c~*req.Account\u003e;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*string:~*req.Account:1002\u002610;*string:~*req.Account:1002\u0026true;*asap;*accounts;1001\u00261002;TOPUP;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;ADDBALUNITS;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units\u0026*balanceValue:10;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;~*opts",
+									utils.MetaTemplate: "*tenant;DYNAMICLY_Action_3_\u003c~*req.Account\u003e;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*string:~*req.Account:1002\u002610;*string:~*req.Account:1002\u0026true;*asap;*accounts;1001\u00261002;TOPUP;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;EEID1\u0026EEID2;ADDBALUNITS;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units\u0026*balanceValue:10;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;~*opts",
 								},
 								Weights: utils.DynamicWeights{
 									{
@@ -2485,7 +2485,7 @@ func TestDynThdIT(t *testing.T) {
 							{
 								ID: "CreateDynamicAction1002Blocked",
 								Opts: map[string]any{
-									utils.MetaTemplate: "*tenant;DYNAMICLY_Action_4_\u003c~*req.Account\u003e;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*string:~*req.Account:1002\u002610;*string:~*req.Account:1002\u0026true;*asap;*accounts;1001\u00261002;TOPUP;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;ADDBALUNITS;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units\u0026*balanceValue:10;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;~*opts",
+									utils.MetaTemplate: "*tenant;DYNAMICLY_Action_4_\u003c~*req.Account\u003e;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*string:~*req.Account:1002\u002610;*string:~*req.Account:1002\u0026true;*asap;*accounts;1001\u00261002;TOPUP;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;10s;*addBalance;~*opts;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;EEID1\u0026EEID2;ADDBALUNITS;*string:~*req.Account:1002\u0026*string:~*req.Account:1003;*balancePath:*balance.TestBalance.Units\u0026*balanceValue:10;*string:~*req.Account:1002\u002620;*string:~*req.Account:1002\u0026true;~*opts",
 								},
 								Weights: utils.DynamicWeights{
 									{
@@ -2555,6 +2555,7 @@ func TestDynThdIT(t *testing.T) {
 								Blocker: true,
 							},
 						},
+						EeIDs: []string{"EEID1", "EEID2"},
 						Diktats: []*utils.APDiktat{
 							{
 								ID: "ADDBALUNITS",
@@ -2646,6 +2647,7 @@ func TestDynThdIT(t *testing.T) {
 								Blocker: true,
 							},
 						},
+						EeIDs: []string{"EEID1", "EEID2"},
 						Diktats: []*utils.APDiktat{
 							{
 								ID: "ADDBALUNITS",

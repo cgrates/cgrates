@@ -368,6 +368,7 @@ func MapToAPAction(m map[string]any) (*APAction, error) {
 	}
 	action.Weights = InterfaceToDynamicWeights(m[Weights])
 	action.Blockers = InterfaceToDynamicBlockers(m[Blockers])
+	action.EeIDs = InterfaceToStringSlice(m[EeIDs])
 	if v, ok := m[Diktats].([]any); ok {
 		action.Diktats = make([]*APDiktat, 0, len(v))
 		for _, diktatAny := range v {
@@ -408,6 +409,7 @@ type APAction struct {
 	Opts      map[string]any // Extra options to pass depending on action type
 	Weights   DynamicWeights
 	Blockers  DynamicBlockers
+	EeIDs     []string // empty lets EEs select the exporters, *none disables the ActionExecuted event
 	Diktats   []*APDiktat
 }
 
@@ -435,6 +437,7 @@ func (a *APAction) Clone() *APAction {
 	if a.Blockers != nil {
 		cloned.Blockers = a.Blockers.Clone()
 	}
+	cloned.EeIDs = slices.Clone(a.EeIDs)
 	if a.Diktats != nil {
 		cloned.Diktats = make([]*APDiktat, len(a.Diktats))
 		for i, diktat := range a.Diktats {
@@ -491,6 +494,10 @@ func (a *APAction) Set(path []string, val any, newBranch bool) (err error) {
 			if val != EmptyString {
 				a.Blockers, err = NewDynamicBlockersFromString(IfaceAsString(val), InfieldSep, ANDSep)
 			}
+		case EeIDs:
+			var valA []string
+			valA, err = IfaceAsStringSlice(val)
+			a.EeIDs = append(a.EeIDs, valA...)
 		}
 	case 2:
 		switch path[0] {
@@ -551,12 +558,13 @@ func (a *APAction) Merge(v2 *APAction) {
 		a.Opts = make(map[string]any)
 	}
 	maps.Copy(a.Opts, v2.Opts)
-	if v2.Blockers != nil {
-		a.Blockers = append(a.Blockers, v2.Blockers...)
-	}
 	if v2.Weights != nil {
 		a.Weights = append(a.Weights, v2.Weights...)
 	}
+	if v2.Blockers != nil {
+		a.Blockers = append(a.Blockers, v2.Blockers...)
+	}
+	a.EeIDs = append(a.EeIDs, v2.EeIDs...)
 	if len(a.Diktats) == 1 && isEmptyDiktat(a.Diktats[0]) {
 		a.Diktats = a.Diktats[:0]
 	}
@@ -617,6 +625,14 @@ func (a *APAction) FieldAsInterface(fldPath []string) (_ any, err error) {
 					if idx < len(a.FilterIDs) {
 						return a.FilterIDs[idx], nil
 					}
+				case EeIDs:
+					idx, err := strconv.Atoi(*idxStr)
+					if err != nil {
+						return nil, err
+					}
+					if idx >= 0 && idx < len(a.EeIDs) {
+						return a.EeIDs[idx], nil
+					}
 				case Diktats:
 					var idx int
 					if idx, err = strconv.Atoi(*idxStr); err != nil {
@@ -636,8 +652,6 @@ func (a *APAction) FieldAsInterface(fldPath []string) (_ any, err error) {
 			return a.FilterIDs, nil
 		case TTL:
 			return a.TTL, nil
-		case Diktats:
-			return a.Diktats, nil
 		case Type:
 			return a.Type, nil
 		case Opts:
@@ -646,6 +660,10 @@ func (a *APAction) FieldAsInterface(fldPath []string) (_ any, err error) {
 			return a.Weights, nil
 		case Blockers:
 			return a.Blockers, nil
+		case EeIDs:
+			return a.EeIDs, nil
+		case Diktats:
+			return a.Diktats, nil
 		}
 	case 2:
 		if fld, _ := GetPathIndexString(fldPath[0]); fld != Opts {
