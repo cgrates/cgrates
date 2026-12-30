@@ -1380,3 +1380,84 @@ func (ap *Account) AsCGREvent(apiOpts map[string]any) (cgrEv *CGREvent) {
 
 	return
 }
+
+// AccountSummary represents an account and its balances, including those that didn't change.
+type AccountSummary struct {
+	Tenant           string
+	ID               string
+	Opts             map[string]any
+	BalanceSummaries map[string]*BalanceSummary // indexed by balance ID
+}
+
+// BalanceSummary represents a balance with its initial and current units.
+type BalanceSummary struct {
+	ID      string
+	Type    string
+	Initial *Decimal // units before the change
+	Units   *Decimal // units after the change
+}
+
+// AsAccountSummary returns the initial and current units of all balances.
+// With a nil backup, Initial equals Units for each balance.
+func (ap *Account) AsAccountSummary(initial AccountBalancesBackup) *AccountSummary {
+	if ap == nil {
+		return nil
+	}
+	as := &AccountSummary{
+		Tenant:           ap.Tenant,
+		ID:               ap.ID,
+		Opts:             ap.Opts,
+		BalanceSummaries: make(map[string]*BalanceSummary, len(ap.Balances)),
+	}
+	for id, bal := range ap.Balances {
+		bs := &BalanceSummary{
+			ID:    id,
+			Type:  bal.Type,
+			Units: bal.Units.Clone(),
+		}
+		if initial == nil {
+			bs.Initial = bal.Units.Clone()
+		} else if units, has := initial[id]; has {
+			bs.Initial = units.Clone()
+		} else {
+			bs.Initial = NewDecimal(0, 0)
+		}
+		as.BalanceSummaries[id] = bs
+	}
+	for id, units := range initial {
+		if _, has := as.BalanceSummaries[id]; !has {
+			as.BalanceSummaries[id] = &BalanceSummary{
+				ID:      id,
+				Initial: units.Clone(),
+				Units:   NewDecimal(0, 0),
+			}
+		}
+	}
+	return as
+}
+
+// AsMapStringInterface converts AccountSummary to nested maps so filters
+// and exporters can read the balance fields.
+func (as *AccountSummary) AsMapStringInterface() map[string]any {
+	balances := make(map[string]any, len(as.BalanceSummaries))
+	for id, bs := range as.BalanceSummaries {
+		bal := map[string]any{
+			ID:   bs.ID,
+			Type: bs.Type,
+		}
+		// GOB cannot encode a nil *Decimal inside an interface.
+		if bs.Initial != nil {
+			bal[Initial] = bs.Initial
+		}
+		if bs.Units != nil {
+			bal[Units] = bs.Units
+		}
+		balances[id] = bal
+	}
+	return map[string]any{
+		Tenant:           as.Tenant,
+		ID:               as.ID,
+		Opts:             as.Opts,
+		BalanceSummaries: balances,
+	}
+}

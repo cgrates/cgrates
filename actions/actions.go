@@ -309,7 +309,7 @@ func (aS *ActionS) asapExecuteActions(ctx context.Context, sActs *scheduledActs)
 					utils.ActionS, sActs.tenant, sActs.apID, err))
 			return
 		}
-		if err = sActs.Execute(ctx); err != nil { // cannot remove due to errors on execution
+		if err = aS.executeActions(ctx, sActs); err != nil { // cannot remove due to errors on execution
 			return
 		}
 		if sActs.targetFromFilter {
@@ -343,7 +343,7 @@ func (aS *ActionS) cronExecuteActions(schedActs []*scheduledActs) {
 		}
 		var err error
 		for _, sActs := range schedActs {
-			err = errors.Join(err, sActs.Execute(ctx))
+			err = errors.Join(err, aS.executeActions(ctx, sActs))
 		}
 		return err
 	}, utils.ActionProfilePrefix+utils.ConcatenatedKey(first.tenant, first.apID))

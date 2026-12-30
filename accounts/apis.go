@@ -279,8 +279,9 @@ func (aS *AccountS) V1RefundCharges(ctx context.Context, args *utils.APIEventCha
 	return
 }
 
-// V1ActionSetBalance performs an update for a specific balance in account
-func (aS *AccountS) V1ActionSetBalance(ctx context.Context, args *utils.ArgsActSetBalance, rply *string) (err error) {
+// V1ActionSetBalance updates account and balance fields and returns the account summary.
+func (aS *AccountS) V1ActionSetBalance(ctx context.Context, args *utils.ArgsActSetBalance,
+	rply *utils.AccountSummary) (err error) {
 	if args.AccountID == utils.EmptyString {
 		return utils.NewErrMandatoryIeMissing(utils.AccountID)
 	}
@@ -292,13 +293,14 @@ func (aS *AccountS) V1ActionSetBalance(ctx context.Context, args *utils.ArgsActS
 		tnt = aS.cfg.GeneralCfg().DefaultTenant
 	}
 	var qAcnt *utils.Account
+	var initial utils.AccountBalancesBackup
 	if err = aS.dm.Guard(ctx, func(ctx context.Context) error {
-		qAcnt, err = actSetAccount(ctx, aS.dm, tnt, args.AccountID, args.Diktats, args.Reset)
+		qAcnt, initial, err = actSetAccount(ctx, aS.dm, tnt, args.AccountID, args.Diktats, args.Reset)
 		return err
 	}, utils.ConcatenatedKey(utils.CacheAccounts, tnt, args.AccountID)); err != nil {
 		return
 	}
-	*rply = utils.OK
+	*rply = *qAcnt.AsAccountSummary(initial)
 
 	// Process ThresholdS here
 	cgrEv := &utils.CGREvent{Tenant: tnt, ID: utils.UUIDSha1Prefix(), APIOpts: args.APIOpts, Event: make(map[string]any)}

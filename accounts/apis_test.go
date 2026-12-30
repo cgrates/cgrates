@@ -64,16 +64,15 @@ func TestAccountsActionRemoveBalance(t *testing.T) {
 		},
 		Reset: false,
 	}
-	var reply string
+	var setReply utils.AccountSummary
 
-	if err := accnts.V1ActionSetBalance(context.Background(), argsSet, &reply); err != nil {
+	if err := accnts.V1ActionSetBalance(context.Background(), argsSet, &setReply); err != nil {
 		t.Error(err)
-	} else if reply != utils.OK {
-		t.Error("Unexpected status reply", reply)
 	}
 
 	//remove it
 	args := &utils.ArgsActRemoveBalances{}
+	var reply string
 
 	expected := "MANDATORY_IE_MISSING: [AccountID]"
 	if err := accnts.V1ActionRemoveBalance(context.Background(), args, &reply); err == nil || err.Error() != expected {
@@ -1473,7 +1472,7 @@ func TestAccountSV1ActionSetBalanceThresholdError(t *testing.T) {
 		},
 	}
 
-	var reply string
+	var reply utils.AccountSummary
 	err := accnts.V1ActionSetBalance(ctx, args, &reply)
 	if err != utils.ErrPartiallyExecuted {
 		t.Errorf("expected %v, recieved %v", utils.ErrPartiallyExecuted, err)
@@ -1651,7 +1650,6 @@ func TestV1ActionSetBalanceAddAndReset(t *testing.T) {
 	cacheS := engine.NewCacheS(cfg, nil, nil, nil, locker)
 	dm.SetCache(cacheS)
 	accnts := NewAccountS(cfg, engine.NewFilterS(cfg, nil, dm), nil, dm)
-	var reply string
 
 	args := &utils.ArgsActSetBalance{
 		Tenant:    "cgrates.org",
@@ -1668,6 +1666,7 @@ func TestV1ActionSetBalanceAddAndReset(t *testing.T) {
 		name     string
 		value    string
 		reset    bool
+		before   int64
 		expected *utils.Decimal
 	}{
 		{
@@ -1680,12 +1679,14 @@ func TestV1ActionSetBalanceAddAndReset(t *testing.T) {
 			name:     "second add sums the units",
 			value:    "5",
 			reset:    false,
+			before:   10,
 			expected: utils.NewDecimal(15, 0),
 		},
 		{
 			name:     "reset true",
 			value:    "3",
 			reset:    true,
+			before:   15,
 			expected: utils.NewDecimal(3, 0),
 		},
 	} {
@@ -1693,11 +1694,18 @@ func TestV1ActionSetBalanceAddAndReset(t *testing.T) {
 			args.Diktats[0].Value = tc.value
 			args.Reset = tc.reset
 
+			var reply utils.AccountSummary
 			if err := accnts.V1ActionSetBalance(context.Background(), args, &reply); err != nil {
 				t.Fatal(err)
 			}
-			if reply != utils.OK {
-				t.Errorf("Expected %v \nreceived %v", utils.OK, reply)
+			want := &utils.BalanceSummary{
+				ID:      "ConcreteBalance",
+				Type:    utils.MetaConcrete,
+				Initial: utils.NewDecimal(tc.before, 0),
+				Units:   tc.expected,
+			}
+			if got := reply.BalanceSummaries["ConcreteBalance"]; !reflect.DeepEqual(got, want) {
+				t.Errorf("balance summary: got %+v, want %+v", got, want)
 			}
 
 			rcv, err := dm.GetAccount(context.Background(), "cgrates.org", "acc1")
@@ -1816,7 +1824,11 @@ func TestV1ActionSetBalanceMultipleDiktats(t *testing.T) {
 			},
 			{
 				Path:  "*balance.ConcreteBalance.Units",
-				Value: "25",
+				Value: "30",
+			},
+			{
+				Path:  "*balance.ConcreteBalance.Units",
+				Value: "-5",
 			},
 			{
 				Path:  "*balance.ConcreteBalance.Weights",
@@ -1825,12 +1837,14 @@ func TestV1ActionSetBalanceMultipleDiktats(t *testing.T) {
 		},
 	}
 
-	var reply string
+	var reply utils.AccountSummary
 	if err := accnts.V1ActionSetBalance(context.Background(), args, &reply); err != nil {
-		t.Error(err)
+		t.Fatal(err)
 	}
-	if reply != utils.OK {
-		t.Errorf("Expected %v \nreceived %v", utils.OK, reply)
+	balance := reply.BalanceSummaries["ConcreteBalance"]
+	if balance == nil || balance.Initial.Compare(utils.NewDecimal(0, 0)) != 0 ||
+		balance.Units.Compare(utils.NewDecimal(25, 0)) != 0 {
+		t.Errorf("expected 0 to 25 units, got %+v", balance)
 	}
 
 	rcv, err := dm.GetAccount(context.Background(), "cgrates.org", "ACC1")

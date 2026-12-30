@@ -28,7 +28,7 @@ func (aL *actResetStat) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actResetStat) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actResetStat) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	args := &utils.TenantIDWithAPIOpts{
 		TenantID: utils.NewTenantID(trgID),
 		APIOpts:  data[utils.MetaOpts].(map[string]any),
@@ -45,7 +45,7 @@ func (aL *actResetStat) execute(ctx context.Context, data utils.MapStorage, trgI
 	}
 	args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 	var rply string
-	return aL.connMgr.Call(ctx, statsConns,
+	return nil, aL.connMgr.Call(ctx, statsConns,
 		utils.StatSv1ResetStatQueue, args, &rply)
 }
 
@@ -66,7 +66,7 @@ func (aL *actResetThreshold) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actResetThreshold) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actResetThreshold) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	args := &utils.TenantIDWithAPIOpts{
 		TenantID: utils.NewTenantID(trgID),
 		APIOpts:  data[utils.MetaOpts].(map[string]any),
@@ -83,6 +83,6 @@ func (aL *actResetThreshold) execute(ctx context.Context, data utils.MapStorage,
 	}
 	args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 	var rply string
-	return aL.connMgr.Call(ctx, threshConns,
+	return nil, aL.connMgr.Call(ctx, threshConns,
 		utils.ThresholdSv1ResetThreshold, args, &rply)
 }

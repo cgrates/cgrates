@@ -27,9 +27,9 @@ func (aL *actLog) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (actLog) execute(_ context.Context, data utils.MapStorage, _ string) (err error) {
+func (actLog) execute(_ context.Context, data utils.MapStorage, _ string) (any, error) {
 	utils.Logger.Info(fmt.Sprintf("LOG Event: %s", data.String()))
-	return
+	return nil, nil
 }
 
 // actURLog will log data to CGRateS logger
@@ -50,13 +50,13 @@ func (aL *actURLog) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actURLog) execute(ctx context.Context, data utils.MapStorage, tnt string) (err error) {
+func (aL *actURLog) execute(ctx context.Context, data utils.MapStorage, tnt string) (_ any, err error) {
 	eesConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaEEs, tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(eesConns) == 0 {
-		return fmt.Errorf("no connection with EEs Server")
+		return nil, fmt.Errorf("no connection with EEs Server")
 	}
 	template := aL.config.TemplatesCfg()[utils.MetaURLog]
 	if id, has := aL.cfg().Opts[utils.MetaTemplateID]; has { // if templateID is not present we use default template

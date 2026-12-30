@@ -44,7 +44,7 @@ func TestACExecuteActURLog(t *testing.T) {
 		aCfg:   apAction,
 	}
 	expected := "NOT_FOUND:invalid_filter_value"
-	if err := actUrLG.execute(nil, dataStorage,
+	if _, err := actUrLG.execute(nil, dataStorage,
 		utils.EmptyString); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}

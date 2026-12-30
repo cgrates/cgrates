@@ -1540,7 +1540,7 @@ func testAccActionSetRmvBalance(t *testing.T) {
 	} else if reply != utils.OK {
 		t.Error(err)
 	}
-	var reply3 string
+	var reply3 utils.AccountSummary
 	args2 := &utils.ArgsActSetBalance{
 		AccountID: "TEST_ACC_IT_TEST8",
 		Tenant:    "cgrates.org",
@@ -1554,8 +1554,8 @@ func testAccActionSetRmvBalance(t *testing.T) {
 	if err := accSRPC.Call(context.Background(), utils.AccountSv1ActionSetBalance,
 		args2, &reply3); err != nil {
 		t.Error(err)
-	} else if reply3 != utils.OK {
-		t.Errorf("Expected %+v \n, received %+v", utils.OK, utils.OK)
+	} else if reply3.BalanceSummaries["AbstractBalance3"] == nil {
+		t.Errorf("Expected AbstractBalance3 in reply, received %+v", reply3)
 	}
 
 	expectedAcc := utils.Account{

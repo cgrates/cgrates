@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/cgrates/cgrates/config"
 	"github.com/cgrates/cgrates/engine"
@@ -204,20 +205,75 @@ type scheduledActs struct {
 	acts             []actioner
 }
 
-// Execute notifies possible errors on execution
-func (s *scheduledActs) Execute(ctx context.Context) (err error) {
+// executeActions returns ErrPartiallyExecuted if any of the actions fail.
+func (aS *ActionS) executeActions(ctx context.Context, sActs *scheduledActs) error {
 	var partExec bool
-	for _, act := range s.acts {
+	for _, act := range sActs.acts {
 		//ctx, cancel := context.WithTimeout(s.ctx, act.cfg().TTL)
-		if err := act.execute(ctx, s.data, s.trgID); err != nil {
-			utils.Logger.Warning(fmt.Sprintf("executing action: <%s>, error: <%s>", act.id(), err))
+		startTime := time.Now()
+		result, err := act.execute(ctx, sActs.data, sActs.trgID)
+		endTime := time.Now()
+		if err != nil {
+			utils.Logger.Warning(fmt.Sprintf(
+				"<%s> failed to execute action %q (tenant=%q, profile=%q, target=%q): %v",
+				utils.ActionS, act.id(), sActs.tenant, sActs.apID, sActs.trgID, err))
 			partExec = true
+			continue
+		}
+		if err := aS.exportAction(ctx, sActs, act.cfg(), result, startTime, endTime); err != nil &&
+			err.Error() != utils.ErrNotFound.Error() {
+			// If we return the export error, *asap won't remove the target.
+			utils.Logger.Warning(fmt.Sprintf(
+				"<%s> failed to export action %q (tenant=%q, profile=%q, target=%q): %v",
+				utils.ActionS, act.id(), sActs.tenant, sActs.apID, sActs.trgID, err))
 		}
 	}
 	if partExec {
-		err = utils.ErrPartiallyExecuted
+		return utils.ErrPartiallyExecuted
 	}
-	return
+	return nil
+}
+
+// exportAction sends an ActionExecuted event to EEs with the result, if any.
+func (aS *ActionS) exportAction(ctx context.Context, sActs *scheduledActs, action *utils.APAction,
+	result any, startTime, endTime time.Time) error {
+	if slices.Contains(action.EeIDs, utils.MetaNone) {
+		return nil
+	}
+	conns, err := engine.GetConnIDs(ctx, aS.cfg.ActionSCfg().Conns, utils.MetaEEs,
+		sActs.tenant, sActs.data, nil, aS.fltrS)
+	if err != nil || len(conns) == 0 {
+		return err
+	}
+	event := map[string]any{
+		utils.ActionProfileID: sActs.apID,
+		utils.ActionID:        action.ID,
+		utils.ActionType:      action.Type,
+		utils.StartTime:       startTime,
+		utils.EndTime:         endTime,
+		utils.ProcessingTime:  endTime.Sub(startTime),
+	}
+	if result != nil {
+		event[utils.ActionResult] = result
+	}
+	if sActs.trgTyp != utils.MetaNone {
+		// For dynamic actions, use the scheduled target ID, not the profile ID in *template.
+		event[utils.TargetType] = sActs.trgTyp
+		event[utils.TargetID] = sActs.trgID
+	}
+	var reply map[string]map[string]any
+	return aS.connMgr.Call(ctx, conns, utils.EeSv1ProcessEvent, &utils.CGREventWithEeIDs{
+		EeIDs: action.EeIDs,
+		CGREvent: &utils.CGREvent{
+			Tenant: sActs.tenant,
+			ID:     utils.GenUUID(),
+			Event:  event,
+			APIOpts: map[string]any{
+				utils.MetaEventSource: utils.MetaActions,
+				utils.MetaEventType:   utils.ActionExecuted,
+			},
+		},
+	}, &reply)
 }
 
 // newActionersFromActions constructs multiple actioners out of APAction configurations
@@ -288,5 +344,5 @@ func newActioner(ctx context.Context, cgrEv *utils.CGREvent, cfg *config.CGRConf
 type actioner interface {
 	id() string
 	cfg() *utils.APAction
-	execute(ctx context.Context, data utils.MapStorage, trgID string) (err error)
+	execute(ctx context.Context, data utils.MapStorage, trgID string) (result any, err error)
 }

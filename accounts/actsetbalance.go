@@ -13,17 +13,24 @@ import (
 	"github.com/cgrates/cgrates/utils"
 )
 
-// actSetAccount updates the balances base on the diktat
-func actSetAccount(ctx context.Context, dm *engine.DataManager, tnt, acntID string, diktats []*utils.BalDiktat, reset bool) (qAcnt *utils.Account, err error) {
-	if qAcnt, err = dm.GetAccount(ctx, tnt, acntID); err != nil {
+// actSetAccount returns the updated account and its balance units before the action.
+func actSetAccount(ctx context.Context, dm *engine.DataManager, tnt, acntID string,
+	diktats []*utils.BalDiktat, reset bool) (*utils.Account, utils.AccountBalancesBackup, error) {
+	qAcnt, err := dm.GetAccount(ctx, tnt, acntID)
+	if err != nil {
 		if err != utils.ErrNotFound {
-			return
+			return nil, nil, err
 		}
 		// in case the account doesn't exist create it with minimal information
 		qAcnt = &utils.Account{
 			Tenant: tnt,
 			ID:     acntID,
 		}
+	}
+	initial := qAcnt.AccountBalancesBackup()
+	if initial == nil {
+		// With a nil backup, new balances would have Initial set to Units instead of 0.
+		initial = utils.AccountBalancesBackup{}
 	}
 	for _, dk := range diktats {
 		// check if we have a valid path(e.g. *balance.Test.ID)
@@ -33,7 +40,7 @@ func actSetAccount(ctx context.Context, dm *engine.DataManager, tnt, acntID stri
 		switch path[0] {
 		case utils.MetaBalance:
 			if len(path) < 3 {
-				return nil, utils.ErrWrongPath
+				return nil, nil, utils.ErrWrongPath
 			}
 			bal, has := qAcnt.Balances[path[1]]
 			if !has {
@@ -45,22 +52,22 @@ func actSetAccount(ctx context.Context, dm *engine.DataManager, tnt, acntID stri
 				}
 				qAcnt.Balances[path[1]] = bal
 			}
-			if err = actSetBalance(bal, path[2:], dk.Value, reset); err != nil {
-				return
+			if err := actSetBalance(bal, path[2:], dk.Value, reset); err != nil {
+				return nil, nil, err
 			}
 		case utils.MetaAccount:
 			// special case in order to handle account field set in *set_balance/*add_balance action
 			if len(path) < 2 {
-				return nil, utils.ErrWrongPath
+				return nil, nil, utils.ErrWrongPath
 			}
-			if err = actSetAccountFields(qAcnt, path[1:], dk.Value); err != nil {
-				return
+			if err := actSetAccountFields(qAcnt, path[1:], dk.Value); err != nil {
+				return nil, nil, err
 			}
 		default:
-			return nil, utils.ErrWrongPath
+			return nil, nil, utils.ErrWrongPath
 		}
 	}
-	return qAcnt, dm.SetAccount(ctx, qAcnt, false)
+	return qAcnt, initial, dm.SetAccount(ctx, qAcnt, false)
 }
 
 // actSetAccountFields sets the fields inside the account

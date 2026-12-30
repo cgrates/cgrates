@@ -211,8 +211,9 @@ func (aS *AccountSv1) RefundCharges(ctx context.Context, args *utils.APIEventCha
 	return aS.accs.V1RefundCharges(ctx, args, rply)
 }
 
-// ActionSetBalance performs an update for a specific balance in account
-func (aS *AccountSv1) ActionSetBalance(ctx context.Context, args *utils.ArgsActSetBalance, rply *string) (err error) {
+// ActionSetBalance updates account and balance fields and returns the account summary.
+func (aS *AccountSv1) ActionSetBalance(ctx context.Context, args *utils.ArgsActSetBalance,
+	rply *utils.AccountSummary) (err error) {
 	return aS.accs.V1ActionSetBalance(ctx, args, rply)
 }
 

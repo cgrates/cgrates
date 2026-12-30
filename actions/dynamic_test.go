@@ -204,7 +204,7 @@ func TestActDynamicThresholdExecuteSort(t *testing.T) {
 
 	ctx := context.Background()
 	trgID := "trigger1"
-	err := act.execute(ctx, data, trgID)
+	_, err := act.execute(ctx, data, trgID)
 	if err != nil {
 		t.Fatalf("execute failed: %v", err)
 	}
@@ -538,7 +538,7 @@ func TestActDynamicThresholdExecute(t *testing.T) {
 				},
 			}
 			trgID := "trigger1"
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -1050,7 +1050,7 @@ func TestActDynamicStatsExecute(t *testing.T) {
 			}
 			trgID := "trigger1"
 
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -1421,7 +1421,7 @@ func TestActDynamicAttributeExecute(t *testing.T) {
 			}
 			trgID := "trigger1"
 
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -1857,7 +1857,7 @@ func TestActDynamicResourceExecute(t *testing.T) {
 			}
 			trgID := "trigger1"
 
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -2212,7 +2212,7 @@ func TestActDynamicTrendExecute(t *testing.T) {
 			}
 			trgID := "trigger1"
 
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -2502,7 +2502,7 @@ func TestActDynamicRankingExecute(t *testing.T) {
 				},
 			}
 			trgID := "trigger1"
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -2772,7 +2772,7 @@ func TestActDynamicFilterExecute(t *testing.T) {
 				},
 			}
 			trgID := "trigger1"
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -3071,7 +3071,7 @@ func TestActDynamicRouteExecute(t *testing.T) {
 				},
 			}
 			trgID := "trigger1"
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -3374,7 +3374,7 @@ func TestActDynamicIPExecute(t *testing.T) {
 				},
 			}
 			trgID := "trigger1"
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -3855,7 +3855,7 @@ func TestActDynamicRateExecute(t *testing.T) {
 				},
 			}
 			trgID := "trigger1"
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -4287,7 +4287,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 				},
 			}
 			trgID := "trigger1"
-			err := act.execute(ctx, data, trgID)
+			_, err := act.execute(ctx, data, trgID)
 
 			if tc.wantErr {
 				if err == nil {
@@ -4456,7 +4456,7 @@ func TestActDynamicRouteExecuteModifyExistingRoute(t *testing.T) {
 		},
 	}
 	trgID := "trigger1"
-	err := act.execute(ctx, data, trgID)
+	_, err := act.execute(ctx, data, trgID)
 
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)

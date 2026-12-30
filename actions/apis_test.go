@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cgrates/birpc"
 	"github.com/cgrates/cgrates/config"
@@ -508,7 +509,36 @@ func TestActionsExecuteActionsLog(t *testing.T) {
 	dm.SetCache(cacheS)
 	fltrs := engine.NewFilterS(cfg, nil, dm)
 
-	aS := NewActionS(cfg, cacheS, fltrs, dm, nil)
+	type actionExport struct {
+		actionID string
+		eeIDs    []string
+	}
+	var exports []actionExport
+	rpcInternal := make(chan birpc.ClientConnector, 1)
+	rpcInternal <- &mockClientConn{
+		calls: map[string]func(context.Context, any, any) error{
+			utils.EeSv1ProcessEvent: func(_ context.Context, args, _ any) error {
+				ev := args.(*utils.CGREventWithEeIDs)
+				start := ev.Event[utils.StartTime].(time.Time)
+				end := ev.Event[utils.EndTime].(time.Time)
+				if start.IsZero() || end.Before(start) ||
+					ev.Event[utils.ProcessingTime] != end.Sub(start) {
+					t.Errorf("unexpected action timing: %v", ev.Event)
+				}
+				exports = append(exports, actionExport{
+					actionID: ev.Event[utils.ActionID].(string),
+					eeIDs:    ev.EeIDs,
+				})
+				return nil
+			},
+		},
+	}
+	connID := utils.ConcatenatedKey(utils.MetaInternal, utils.MetaEEs)
+	cfg.ActionSCfg().Conns[utils.MetaEEs] = []*config.DynamicConns{{ConnIDs: []string{connID}}}
+	cm := engine.NewConnManager(cfg)
+	cm.SetCache(cacheS)
+	cm.AddInternalConn(connID, utils.EeSv1, rpcInternal)
+	aS := NewActionS(cfg, cacheS, fltrs, dm, cm)
 
 	// Set ActionProfile
 	actPrf := &utils.ActionProfile{
@@ -516,8 +546,18 @@ func TestActionsExecuteActionsLog(t *testing.T) {
 		ID:     "actPrfID",
 		Actions: []*utils.APAction{
 			{
-				ID:   "actID",
+				ID:   "default",
 				Type: utils.MetaLog,
+			},
+			{
+				ID:    "selected",
+				Type:  utils.MetaLog,
+				EeIDs: []string{"ee1", "ee2"},
+			},
+			{
+				ID:    "no_export",
+				Type:  utils.MetaLog,
+				EeIDs: []string{utils.MetaNone},
 			},
 		},
 	}
@@ -544,6 +584,14 @@ func TestActionsExecuteActionsLog(t *testing.T) {
 		t.Error(err)
 	} else if reply != utils.OK {
 		t.Error("Unexpected reply returned:", reply)
+	}
+
+	want := []actionExport{
+		{"default", nil},
+		{"selected", []string{"ee1", "ee2"}},
+	}
+	if !reflect.DeepEqual(exports, want) {
+		t.Errorf("action exports: got %v, want %v", exports, want)
 	}
 
 	// Check if the log action was executed
@@ -580,7 +628,9 @@ func TestActionsExecuteActionsLogURs(t *testing.T) {
 				// 	return fmt.Errorf("expected: <%+v>,\nreceived: <%+v>",
 				// 		utils.ToJSON(expArgs), utils.ToJSON(args))
 				// }
-				executed = true
+				if args.(*utils.CGREventWithEeIDs).Event[utils.Source] == utils.MetaURLog {
+					executed = true
+				}
 				return nil
 			},
 		},

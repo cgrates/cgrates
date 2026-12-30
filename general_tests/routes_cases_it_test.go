@@ -634,12 +634,10 @@ func testV1RtsCasesSortingRoutesWeightNotMatchingValue(t *testing.T) {
 		},
 		Reset: true,
 	}
-	var result string
+	var result utils.AccountSummary
 	if err := rtsCaseSv1BiRpc.Call(context.Background(), utils.AccountSv1ActionSetBalance, argsBal,
 		&result); err != nil {
 		t.Error(err)
-	} else if result != utils.OK {
-		t.Errorf("Unexpected result returned")
 	}
 
 	ev := &utils.CGREvent{
