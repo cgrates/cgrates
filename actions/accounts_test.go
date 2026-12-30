@@ -51,13 +51,13 @@ func TestACExecuteAccountsSetBalance(t *testing.T) {
 	}
 
 	expected := "no connection with AccountS"
-	if err := actCdrLG.execute(context.Background(), dataStorage, utils.MetaBalanceLimit); err == nil || err.Error() != expected {
+	if _, err := actCdrLG.execute(context.Background(), dataStorage, utils.MetaBalanceLimit); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}
 
 	actCdrLG.config.ActionSCfg().Conns[utils.MetaAccounts] = []*config.DynamicConns{{ConnIDs: []string{utils.ConcatenatedKey(utils.MetaInternal, utils.MetaAccounts)}}}
 	expected = "Closed unspilit syntax"
-	if err := actCdrLG.execute(context.Background(), dataStorage, utils.MetaBalanceLimit); err == nil || err.Error() != expected {
+	if _, err := actCdrLG.execute(context.Background(), dataStorage, utils.MetaBalanceLimit); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}
 
@@ -65,7 +65,7 @@ func TestACExecuteAccountsSetBalance(t *testing.T) {
 	actCdrLG.aCfg.Diktats[0].Opts["*balanceValue"] = "10"
 	ctx, cancel := context.WithTimeout(context.Background(), 10)
 	expected = context.DeadlineExceeded.Error()
-	if err := actCdrLG.execute(ctx, dataStorage, utils.MetaBalanceLimit); err == nil || err.Error() != expected {
+	if _, err := actCdrLG.execute(ctx, dataStorage, utils.MetaBalanceLimit); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}
 	cancel()
@@ -106,14 +106,14 @@ func TestACExecuteAccountsRemBalance(t *testing.T) {
 	}
 
 	expected := "no connection with AccountS"
-	if err := actRemBal.execute(context.Background(), nil, utils.MetaRemBalance); err == nil || err.Error() != expected {
+	if _, err := actRemBal.execute(context.Background(), nil, utils.MetaRemBalance); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}
 
 	actRemBal.config.ActionSCfg().Conns[utils.MetaAccounts] = []*config.DynamicConns{{ConnIDs: []string{utils.ConcatenatedKey(utils.MetaInternal, utils.MetaAccounts)}}}
 	ctx, cancel := context.WithTimeout(context.Background(), 10)
 	expected = context.DeadlineExceeded.Error()
-	if err := actRemBal.execute(ctx, nil, utils.MetaRemBalance); err == nil || err.Error() != expected {
+	if _, err := actRemBal.execute(ctx, nil, utils.MetaRemBalance); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}
 	cancel()
@@ -149,7 +149,7 @@ func TestACExecuteAccountsParseError(t *testing.T) {
 	}
 	dataStorage := utils.MapStorage{}
 
-	if err := actsetBal.execute(nil, dataStorage, utils.MetaRemBalance); err == nil || err != utils.ErrNotFound {
+	if _, err := actsetBal.execute(nil, dataStorage, utils.MetaRemBalance); err == nil || err != utils.ErrNotFound {
 		t.Errorf("Expected %+v, received %+v", utils.ErrNotFound, err)
 	}
 }

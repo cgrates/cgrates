@@ -409,7 +409,7 @@ func TestAccountSThresholdSConfigs(t *testing.T) {
 	})
 
 	t.Run("V1ActionSetBalance", func(t *testing.T) {
-		var reply *string
+		var reply utils.AccountSummary
 		args := &utils.ArgsActSetBalance{
 			Tenant:    "cgrates.org",
 			AccountID: "acc1",
@@ -422,9 +422,6 @@ func TestAccountSThresholdSConfigs(t *testing.T) {
 		}
 		if err := client.Call(context.Background(), utils.AccountSv1ActionSetBalance, args, &reply); err != nil {
 			t.Fatal(err)
-		}
-		if *reply != utils.OK {
-			t.Errorf("Expected ok, received %s", *reply)
 		}
 
 		acc, err := getAccount(t, client, "acc1", "cgrates.org", nil)
@@ -696,7 +693,7 @@ func TestAccountSThresholdSAPIopts(t *testing.T) {
 	})
 
 	t.Run("V1ActionSetBalance", func(t *testing.T) {
-		var reply *string
+		var reply utils.AccountSummary
 		args := &utils.ArgsActSetBalance{
 			Tenant:    "cgrates.org",
 			AccountID: "acc1",
@@ -713,9 +710,6 @@ func TestAccountSThresholdSAPIopts(t *testing.T) {
 		}
 		if err := client.Call(context.Background(), utils.AccountSv1ActionSetBalance, args, &reply); err != nil {
 			t.Fatal(err)
-		}
-		if *reply != utils.OK {
-			t.Errorf("Expected ok, received %s", *reply)
 		}
 
 		acc, err := getAccount(t, client, "acc1", "cgrates.org", map[string]any{utils.MetaThresholds: true})
@@ -1008,7 +1002,8 @@ func TestAccountSThresholdSConfigsThresholdsFalseWithThresholdIDs(t *testing.T) 
 			},
 		},
 	}
-	if err := client.Call(context.Background(), utils.AccountSv1ActionSetBalance, args, &reply); err != nil {
+	var setReply utils.AccountSummary
+	if err := client.Call(context.Background(), utils.AccountSv1ActionSetBalance, args, &setReply); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1151,7 +1146,8 @@ func TestAccountSThresholdSAPIoptsThresholdsFalseWithThresholdIDs(t *testing.T) 
 			utils.MetaThresholdIDs: []string{"THR_ACC"},
 		},
 	}
-	if err := client.Call(context.Background(), utils.AccountSv1ActionSetBalance, args, &replyStr); err != nil {
+	var setReply utils.AccountSummary
+	if err := client.Call(context.Background(), utils.AccountSv1ActionSetBalance, args, &setReply); err != nil {
 		t.Fatal(err)
 	}
 

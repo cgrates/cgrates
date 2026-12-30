@@ -92,7 +92,7 @@
         "id": "radius_usage",
         "type": "*fileCSV",
         "synchronous": true,
-        "filters": ["*notstring:~*req.Source:*urLog"],
+        "filters": ["*string:~*opts.*eventSource:*sessions"],
         "fields": [
           {
             "tag": "Account",

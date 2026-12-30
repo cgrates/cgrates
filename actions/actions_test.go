@@ -630,7 +630,7 @@ func TestLogActionExecute(t *testing.T) {
 	utils.Logger = utils.NewStdLoggerWithWriter(&buf, "Engine1", 7)
 
 	logAction := actLog{}
-	if err := logAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
+	if _, err := logAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
 		t.Error(err)
 	}
 
@@ -722,7 +722,7 @@ func TestURLogActionExecute(t *testing.T) {
 		},
 		utils.MetaOpts: map[string]any{},
 	}
-	if err := urLogAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
+	if _, err := urLogAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
 		t.Error(err)
 	}
 }
@@ -836,7 +836,7 @@ func TestURLogActionWithOpts(t *testing.T) {
 			"EventFieldOpt": "eventValue",
 		},
 	}
-	if err := urLogAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
+	if _, err := urLogAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
 		t.Error(err)
 	}
 }
@@ -888,7 +888,7 @@ func TestExportAction(t *testing.T) {
 			"EventFieldOpt": "eventValue",
 		},
 	}
-	if err := exportAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
+	if _, err := exportAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
 		t.Error(err)
 	}
 }
@@ -946,7 +946,7 @@ func TestExportActionWithEeIDs(t *testing.T) {
 			"EventFieldOpt": "eventValue",
 		},
 	}
-	if err := exportAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
+	if _, err := exportAction.execute(context.Background(), evNM, utils.MetaNone); err != nil {
 		t.Error(err)
 	}
 }
@@ -993,7 +993,7 @@ func TestExportActionResetThresholdStaticTenantID(t *testing.T) {
 	evNM := utils.MapStorage{
 		utils.MetaOpts: map[string]any{},
 	}
-	if err := exportAction.execute(context.Background(), evNM, "cgrates.org:TH1"); err != nil {
+	if _, err := exportAction.execute(context.Background(), evNM, "cgrates.org:TH1"); err != nil {
 		t.Error(err)
 	}
 }
@@ -1040,7 +1040,7 @@ func TestExportActionResetThresholdStaticID(t *testing.T) {
 	evNM := utils.MapStorage{
 		utils.MetaOpts: map[string]any{},
 	}
-	if err := exportAction.execute(context.Background(), evNM, "TH1"); err != nil {
+	if _, err := exportAction.execute(context.Background(), evNM, "TH1"); err != nil {
 		t.Error(err)
 	}
 }
@@ -1087,7 +1087,7 @@ func TestExportActionResetStatStaticTenantID(t *testing.T) {
 	evNM := utils.MapStorage{
 		utils.MetaOpts: map[string]any{},
 	}
-	if err := exportAction.execute(context.Background(), evNM, "cgrates.org:ST1"); err != nil {
+	if _, err := exportAction.execute(context.Background(), evNM, "cgrates.org:ST1"); err != nil {
 		t.Error(err)
 	}
 }
@@ -1138,7 +1138,7 @@ func TestExportActionResetStatStaticID(t *testing.T) {
 	evNM := utils.MapStorage{
 		utils.MetaOpts: map[string]any{},
 	}
-	if err := exportAction.execute(context.Background(), evNM, "ST1"); err != nil {
+	if _, err := exportAction.execute(context.Background(), evNM, "ST1"); err != nil {
 		t.Error(err)
 	}
 }
@@ -1278,7 +1278,7 @@ func TestACCronExecuteActionsIgnoreFilters(t *testing.T) {
 	sActs := newScheduledActs(nil, "cgrates.org", actPrf.ID, utils.MetaNone, "",
 		true, evData, urLog)
 	acts.cronExecuteActions([]*scheduledActs{sActs})
-	if rcv := buf.String(); !strings.Contains(rcv, "executing action: <TEST_URLOG>") {
+	if rcv := buf.String(); !strings.Contains(rcv, "TEST_URLOG") {
 		t.Errorf("force-scheduled profile did not run, log: %q", rcv)
 	}
 
@@ -1286,7 +1286,7 @@ func TestACCronExecuteActionsIgnoreFilters(t *testing.T) {
 	sActs = newScheduledActs(nil, "cgrates.org", actPrf.ID, utils.MetaNone, "",
 		false, evData, urLog)
 	acts.cronExecuteActions([]*scheduledActs{sActs})
-	if rcv := buf.String(); strings.Contains(rcv, "executing action: <TEST_URLOG>") {
+	if rcv := buf.String(); strings.Contains(rcv, "TEST_URLOG") {
 		t.Errorf("filtered-out profile still ran, log: %q", rcv)
 	}
 }
@@ -1295,9 +1295,9 @@ type dropCounter struct{}
 
 func (dropCounter) id() string           { return "DROP" }
 func (dropCounter) cfg() *utils.APAction { return &utils.APAction{ID: "DROP"} }
-func (dropCounter) execute(ctx context.Context, data utils.MapStorage, trgID string) error {
+func (dropCounter) execute(ctx context.Context, data utils.MapStorage, trgID string) (any, error) {
 	data[utils.MetaReq].(map[string]any)["Counter"] = 0
-	return nil
+	return nil, nil
 }
 
 func TestACCronExecuteActionsFilterOncePerProfile(t *testing.T) {

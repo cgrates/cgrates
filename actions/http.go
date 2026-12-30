@@ -187,14 +187,14 @@ func httpDiktatURLs(template string, data utils.MapStorage, opts map[string]any)
 }
 
 // execute implements actioner interface
-func (aL *actHTTP) execute(ctx context.Context, data utils.MapStorage, _ string) (err error) {
+func (aL *actHTTP) execute(ctx context.Context, data utils.MapStorage, _ string) (_ any, err error) {
 	var partExec bool
 	for _, reqD := range aL.reqDetails {
 		payload := data
 		if reqD.StaticBody != nil {
 			body, err := utils.GetDynamicPathValueFromMapStringAny(reqD.StaticBody, data, false)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			payload = body
 		}
@@ -210,7 +210,7 @@ func (aL *actHTTP) execute(ctx context.Context, data utils.MapStorage, _ string)
 		} else {
 			jsonBody, err := json.Marshal(payload)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			body = bytes.NewBuffer(jsonBody)
 			reqD.Headers.Set("Content-Type", "application/json")

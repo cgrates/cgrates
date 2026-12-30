@@ -67,35 +67,35 @@ func (aL *actDynamicThreshold) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 13 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 12", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 12", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -113,39 +113,39 @@ func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorag
 		// populate Threshold's Weight
 		if params[3] != utils.EmptyString {
 			if strings.Count(params[3], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Weights, err = utils.NewDynamicWeightsFromString(params[3], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Threshold's MaxHits
 		if params[4] != utils.EmptyString {
 			args.MaxHits, err = strconv.Atoi(params[4])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Threshold's MinHits
 		if params[5] != utils.EmptyString {
 			args.MinHits, err = strconv.Atoi(params[5])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Threshold's MinSleep
 		if params[6] != utils.EmptyString {
 			args.MinSleep, err = utils.ParseDurationWithNanosecs(params[6])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Threshold's Blocker
 		if params[7] != utils.EmptyString {
 			args.Blocker, err = strconv.ParseBool(params[7])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Threshold's AttributeIDs
@@ -160,7 +160,7 @@ func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorag
 		if params[10] != utils.EmptyString {
 			args.Async, err = strconv.ParseBool(params[10])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Threshold's EeIDs
@@ -172,7 +172,7 @@ func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorag
 		// populate Threshold's APIOpts
 		if params[12] != utils.EmptyString {
 			if err := parseParamStringToMap(params[12], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -180,10 +180,10 @@ func (aL *actDynamicThreshold) execute(ctx context.Context, data utils.MapStorag
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetThresholdProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -229,35 +229,35 @@ func (aL *actDynamicStats) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicStats) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicStats) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 14 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 14", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 14", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -275,49 +275,49 @@ func (aL *actDynamicStats) execute(ctx context.Context, data utils.MapStorage, t
 		// populate Stat's Weights
 		if params[3] != utils.EmptyString {
 			if strings.Count(params[3], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Weights, err = utils.NewDynamicWeightsFromString(params[3], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Stat's Blockers
 		if params[4] != utils.EmptyString {
 			if strings.Count(params[4], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Blockers, err = utils.NewDynamicBlockersFromString(params[4], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Stat's QueueLengh
 		if params[5] != utils.EmptyString {
 			args.QueueLength, err = strconv.Atoi(params[5])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Stat's TTL
 		if params[6] != utils.EmptyString {
 			args.TTL, err = utils.ParseDurationWithNanosecs(params[6])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Stat's MinItems
 		if params[7] != utils.EmptyString {
 			args.MinItems, err = strconv.Atoi(params[7])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Stat's Stored
 		if params[8] != utils.EmptyString {
 			args.Stored, err = strconv.ParseBool(params[8])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Stat's ThresholdIDs
@@ -342,19 +342,19 @@ func (aL *actDynamicStats) execute(ctx context.Context, data utils.MapStorage, t
 		// populate Stat's metricBlockers
 		if params[12] != utils.EmptyString {
 			if strings.Count(params[12], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			for i := range args.Metrics {
 				args.Metrics[i].Blockers, err = utils.NewDynamicBlockersFromString(params[12], utils.ANDSep, utils.ANDSep)
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 		}
 		// populate Stat's APIOpts
 		if params[13] != utils.EmptyString {
 			if err := parseParamStringToMap(params[13], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -362,10 +362,10 @@ func (aL *actDynamicStats) execute(ctx context.Context, data utils.MapStorage, t
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetStatQueueProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -408,35 +408,35 @@ func (aL *actDynamicAttribute) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicAttribute) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicAttribute) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 11 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 11", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 11", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -454,21 +454,21 @@ func (aL *actDynamicAttribute) execute(ctx context.Context, data utils.MapStorag
 		// populate Attribute's Weights
 		if params[3] != utils.EmptyString {
 			if strings.Count(params[3], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Weights, err = utils.NewDynamicWeightsFromString(params[3], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Attribute's Blockers
 		if params[4] != utils.EmptyString {
 			if strings.Count(params[4], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Blockers, err = utils.NewDynamicBlockersFromString(params[4], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Attribute's Attributes
@@ -480,11 +480,11 @@ func (aL *actDynamicAttribute) execute(ctx context.Context, data utils.MapStorag
 			var attrFltrBlckrs utils.DynamicBlockers
 			if params[6] != utils.EmptyString {
 				if strings.Count(params[6], utils.ANDSep) > 1 {
-					return utils.ErrUnsupportedFormat
+					return nil, utils.ErrUnsupportedFormat
 				}
 				attrFltrBlckrs, err = utils.NewDynamicBlockersFromString(params[6], utils.ANDSep, utils.ANDSep)
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			args.Attributes = append(args.Attributes, &utils.ExternalAttribute{
@@ -498,7 +498,7 @@ func (aL *actDynamicAttribute) execute(ctx context.Context, data utils.MapStorag
 		// populate Attribute's APIOpts
 		if params[10] != utils.EmptyString {
 			if err := parseParamStringToMap(params[10], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -506,10 +506,10 @@ func (aL *actDynamicAttribute) execute(ctx context.Context, data utils.MapStorag
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetAttributeProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -552,35 +552,35 @@ func (aL *actDynamicResource) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicResource) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicResource) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 11 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 11", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 11", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -599,39 +599,39 @@ func (aL *actDynamicResource) execute(ctx context.Context, data utils.MapStorage
 		// populate Resource's Weights
 		if params[3] != utils.EmptyString {
 			if strings.Count(params[3], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Weights, err = utils.NewDynamicWeightsFromString(params[3], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Resource's UsageTTL
 		if params[4] != utils.EmptyString {
 			args.UsageTTL, err = utils.ParseDurationWithNanosecs(params[4])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Resource's Limit
 		if params[5] != utils.EmptyString {
 			args.Limit, err = strconv.ParseFloat(params[5], 64)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Resource's Blocker
 		if params[7] != utils.EmptyString {
 			args.Blocker, err = strconv.ParseBool(params[7])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Resource's Stored
 		if params[8] != utils.EmptyString {
 			args.Stored, err = strconv.ParseBool(params[8])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Resource's ThresholdIDs
@@ -641,7 +641,7 @@ func (aL *actDynamicResource) execute(ctx context.Context, data utils.MapStorage
 		// populate Resource's APIOpts
 		if params[10] != utils.EmptyString {
 			if err := parseParamStringToMap(params[10], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -649,10 +649,10 @@ func (aL *actDynamicResource) execute(ctx context.Context, data utils.MapStorage
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetResourceProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -697,35 +697,35 @@ func (aL *actDynamicTrend) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicTrend) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicTrend) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 13 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 13", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 13", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -747,35 +747,35 @@ func (aL *actDynamicTrend) execute(ctx context.Context, data utils.MapStorage, t
 		if params[5] != utils.EmptyString {
 			args.TTL, err = utils.ParseDurationWithNanosecs(params[5])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Trend's QueueLengh
 		if params[6] != utils.EmptyString {
 			args.QueueLength, err = strconv.Atoi(params[6])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Trend's MinItems
 		if params[7] != utils.EmptyString {
 			args.MinItems, err = strconv.Atoi(params[7])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Trend's Tolerance
 		if params[9] != utils.EmptyString {
 			args.Tolerance, err = strconv.ParseFloat(params[9], 64)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Trend's Stored
 		if params[10] != utils.EmptyString {
 			args.Stored, err = strconv.ParseBool(params[10])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Trend's ThresholdIDs
@@ -785,7 +785,7 @@ func (aL *actDynamicTrend) execute(ctx context.Context, data utils.MapStorage, t
 		// populate Trend's APIOpts
 		if params[12] != utils.EmptyString {
 			if err := parseParamStringToMap(params[12], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -793,10 +793,10 @@ func (aL *actDynamicTrend) execute(ctx context.Context, data utils.MapStorage, t
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetTrendProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -838,35 +838,35 @@ func (aL *actDynamicRanking) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicRanking) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicRanking) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 10 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 10", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 10", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -895,7 +895,7 @@ func (aL *actDynamicRanking) execute(ctx context.Context, data utils.MapStorage,
 		if params[7] != utils.EmptyString {
 			args.Stored, err = strconv.ParseBool(params[7])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate Ranking's ThresholdIDs
@@ -905,7 +905,7 @@ func (aL *actDynamicRanking) execute(ctx context.Context, data utils.MapStorage,
 		// populate Ranking's APIOpts
 		if params[9] != utils.EmptyString {
 			if err := parseParamStringToMap(params[9], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -913,10 +913,10 @@ func (aL *actDynamicRanking) execute(ctx context.Context, data utils.MapStorage,
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetRankingProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -954,30 +954,30 @@ func (aL *actDynamicFilter) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicFilter) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicFilter) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 6 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 6", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 6", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
@@ -986,7 +986,7 @@ func (aL *actDynamicFilter) execute(ctx context.Context, data utils.MapStorage, 
 				onlyEncapsulatead = true
 			}
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, onlyEncapsulatead); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -1009,7 +1009,7 @@ func (aL *actDynamicFilter) execute(ctx context.Context, data utils.MapStorage, 
 		// populate Filter's APIOpts
 		if params[5] != utils.EmptyString {
 			if err := parseParamStringToMap(params[5], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -1017,10 +1017,10 @@ func (aL *actDynamicFilter) execute(ctx context.Context, data utils.MapStorage, 
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetFilter, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -1070,42 +1070,42 @@ func (aL *actDynamicRoute) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 17 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 17", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 17", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Take only the string after @, for cases when the RouteProfileID is gotten from a switch agents event
 		routeFieldParts := strings.Split(params[1], utils.AtChar)
 		routeProfileFound := new(utils.RouteProfile)
 		if len(routeFieldParts) > 2 {
-			return fmt.Errorf("more than 1 \"@\" character for RouteProfileID: <%s>", params[1])
+			return nil, fmt.Errorf("more than 1 \"@\" character for RouteProfileID: <%s>", params[1])
 		} else if len(routeFieldParts) > 1 {
 			params[1] = routeFieldParts[1]
 			if routeProfileFound, err = aL.dm.GetRouteProfile(context.Background(),
@@ -1113,7 +1113,7 @@ func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, t
 					aL.config.GeneralCfg().DefaultTenant),
 				params[1], true, true, utils.NonTransactional); err != nil &&
 				err.Error() != utils.ErrNotFound.Error() {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -1134,11 +1134,11 @@ func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, t
 		// populate RouteProfile's Weights
 		if params[3] != utils.EmptyString {
 			if strings.Count(params[3], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Weights, err = utils.NewDynamicWeightsFromString(params[3], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		} else {
 			args.Weights = routeProfileFound.Weights
@@ -1146,11 +1146,11 @@ func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, t
 		// populate RouteProfile's Blockers
 		if params[4] != utils.EmptyString {
 			if strings.Count(params[4], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Blockers, err = utils.NewDynamicBlockersFromString(params[4], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		} else {
 			args.Blockers = routeProfileFound.Blockers
@@ -1190,21 +1190,21 @@ func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, t
 					// populate RouteProfile's RouteWeight
 					if params[13] != utils.EmptyString {
 						if strings.Count(params[13], utils.ANDSep) > 1 {
-							return utils.ErrUnsupportedFormat
+							return nil, utils.ErrUnsupportedFormat
 						}
 						existingRoute.Weights, err = utils.NewDynamicWeightsFromString(params[13], utils.ANDSep, utils.ANDSep)
 						if err != nil {
-							return err
+							return nil, err
 						}
 					}
 					// populate RouteProfile's RouteBlocker
 					if params[14] != utils.EmptyString {
 						if strings.Count(params[14], utils.ANDSep) > 1 {
-							return utils.ErrUnsupportedFormat
+							return nil, utils.ErrUnsupportedFormat
 						}
 						existingRoute.Blockers, err = utils.NewDynamicBlockersFromString(params[14], utils.ANDSep, utils.ANDSep)
 						if err != nil {
-							return err
+							return nil, err
 						}
 					}
 					// populate RouteProfile's RouteParameters
@@ -1242,21 +1242,21 @@ func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, t
 				// populate RouteProfile's RouteWeight
 				if params[13] != utils.EmptyString {
 					if strings.Count(params[13], utils.ANDSep) > 1 {
-						return utils.ErrUnsupportedFormat
+						return nil, utils.ErrUnsupportedFormat
 					}
 					appendRoute.Weights, err = utils.NewDynamicWeightsFromString(params[13], utils.ANDSep, utils.ANDSep)
 					if err != nil {
-						return err
+						return nil, err
 					}
 				}
 				// populate RouteProfile's RouteBlocker
 				if params[14] != utils.EmptyString {
 					if strings.Count(params[14], utils.ANDSep) > 1 {
-						return utils.ErrUnsupportedFormat
+						return nil, utils.ErrUnsupportedFormat
 					}
 					appendRoute.Blockers, err = utils.NewDynamicBlockersFromString(params[14], utils.ANDSep, utils.ANDSep)
 					if err != nil {
-						return err
+						return nil, err
 					}
 				}
 				// populate RouteProfile's RouteParameters
@@ -1269,7 +1269,7 @@ func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, t
 		// populate RouteProfile's APIOpts
 		if params[16] != utils.EmptyString {
 			if err := parseParamStringToMap(params[16], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -1277,10 +1277,10 @@ func (aL *actDynamicRoute) execute(ctx context.Context, data utils.MapStorage, t
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetRouteProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -1330,35 +1330,35 @@ func (aL *actDynamicRate) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicRate) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicRate) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 18 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 18", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 18", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -1384,25 +1384,25 @@ func (aL *actDynamicRate) execute(ctx context.Context, data utils.MapStorage, tr
 		// populate RateProfile's Weights
 		if params[3] != utils.EmptyString {
 			if strings.Count(params[3], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Weights, err = utils.NewDynamicWeightsFromString(params[3], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate RateProfile's MinCost
 		if params[4] != utils.EmptyString {
 			args.MinCost, err = utils.NewDecimalFromString(params[4])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate RateProfile's MaxCost
 		if params[5] != utils.EmptyString {
 			args.MaxCost, err = utils.NewDecimalFromString(params[5])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate RateProfile's Rate
@@ -1414,60 +1414,60 @@ func (aL *actDynamicRate) execute(ctx context.Context, data utils.MapStorage, tr
 			// populate Rate's Weights
 			if params[10] != utils.EmptyString {
 				if strings.Count(params[10], utils.ANDSep) > 1 {
-					return utils.ErrUnsupportedFormat
+					return nil, utils.ErrUnsupportedFormat
 				}
 				args.Rates[params[7]].Weights, err = utils.NewDynamicWeightsFromString(params[10], utils.ANDSep, utils.ANDSep)
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Rate's Blocker
 			if params[11] != utils.EmptyString {
 				args.Rates[params[7]].Blocker, err = strconv.ParseBool(params[11])
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Rate's IntervalStart
 			if params[12] != utils.EmptyString {
 				args.Rates[params[7]].IntervalRates[0].IntervalStart, err = utils.NewDecimalFromString(params[12])
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Rate's FixedFee
 			if params[13] != utils.EmptyString {
 				args.Rates[params[7]].IntervalRates[0].FixedFee, err = utils.NewDecimalFromString(params[13])
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Rate's RecurrentFee
 			if params[14] != utils.EmptyString {
 				args.Rates[params[7]].IntervalRates[0].RecurrentFee, err = utils.NewDecimalFromString(params[14])
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Rate's Unit
 			if params[15] != utils.EmptyString {
 				args.Rates[params[7]].IntervalRates[0].Unit, err = utils.NewDecimalFromString(params[15])
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Rate's Increment
 			if params[16] != utils.EmptyString {
 				args.Rates[params[7]].IntervalRates[0].Increment, err = utils.NewDecimalFromString(params[16])
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 		}
 		// populate RateProfile's APIOpts
 		if params[17] != utils.EmptyString {
 			if err := parseParamStringToMap(params[17], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -1475,10 +1475,10 @@ func (aL *actDynamicRate) execute(ctx context.Context, data utils.MapStorage, tr
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetRateProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -1525,35 +1525,35 @@ func (aL *actDynamicIP) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicIP) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicIP) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 15 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 15", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 15", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -1580,25 +1580,25 @@ func (aL *actDynamicIP) execute(ctx context.Context, data utils.MapStorage, trgI
 		// populate IPProfile's Weights
 		if params[3] != utils.EmptyString {
 			if strings.Count(params[3], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Weights, err = utils.NewDynamicWeightsFromString(params[3], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate IPProfile's TTL
 		if params[4] != utils.EmptyString {
 			args.TTL, err = utils.ParseDurationWithNanosecs(params[4])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate IPProfile's Stored
 		if params[5] != utils.EmptyString {
 			args.Stored, err = strconv.ParseBool(params[5])
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate IPProfile's Pool
@@ -1610,28 +1610,28 @@ func (aL *actDynamicIP) execute(ctx context.Context, data utils.MapStorage, trgI
 			// populate Pool's Weights
 			if params[12] != utils.EmptyString {
 				if strings.Count(params[12], utils.ANDSep) > 1 {
-					return utils.ErrUnsupportedFormat
+					return nil, utils.ErrUnsupportedFormat
 				}
 				args.Pools[0].Weights, err = utils.NewDynamicWeightsFromString(params[12], utils.ANDSep, utils.ANDSep)
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Pool's Blocker
 			if params[13] != utils.EmptyString {
 				if strings.Count(params[13], utils.ANDSep) > 1 {
-					return utils.ErrUnsupportedFormat
+					return nil, utils.ErrUnsupportedFormat
 				}
 				args.Pools[0].Blockers, err = utils.NewDynamicBlockersFromString(params[13], utils.ANDSep, utils.ANDSep)
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 		}
 		// populate IPProfile's APIOpts
 		if params[14] != utils.EmptyString {
 			if err := parseParamStringToMap(params[14], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -1639,10 +1639,10 @@ func (aL *actDynamicIP) execute(ctx context.Context, data utils.MapStorage, trgI
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetIPProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -1696,35 +1696,35 @@ func (aL *actDynamicAction) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	adminConns, err := engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAdminS, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(adminConns) == 0 {
-		return fmt.Errorf("no connection with AdminS")
+		return nil, fmt.Errorf("no connection with AdminS")
 	}
 	data[utils.MetaNow] = time.Now()
 	data[utils.MetaTenant] = utils.FirstNonEmpty(aL.cgrEv.Tenant, aL.tnt,
 		aL.config.GeneralCfg().DefaultTenant)
 	// Parse action parameters based on the predefined format.
 	if len(aL.aCfg.Diktats) == 0 {
-		return fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
+		return nil, fmt.Errorf("No diktats were specified for action <%v>", aL.aCfg.ID)
 	}
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.aCfg.Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, diktat := range diktats {
 		params := strings.Split(utils.IfaceAsString(diktat.Opts[utils.MetaTemplate]),
 			utils.InfieldSep)
 		if len(params) != 22 {
-			return fmt.Errorf("invalid number of parameters <%d> expected 22", len(params))
+			return nil, fmt.Errorf("invalid number of parameters <%d> expected 22", len(params))
 		}
 		// parse dynamic parameters
 		for i := range params {
 			if params[i], err = utils.ParseParamForDataProvider(params[i], data, false); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// Prepare request arguments based on provided parameters.
@@ -1758,21 +1758,21 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 		// populate ActionProfile's Weights
 		if params[3] != utils.EmptyString {
 			if strings.Count(params[3], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Weights, err = utils.NewDynamicWeightsFromString(params[3], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate ActionProfile's Blockers
 		if params[4] != utils.EmptyString {
 			if strings.Count(params[4], utils.ANDSep) > 1 {
-				return utils.ErrUnsupportedFormat
+				return nil, utils.ErrUnsupportedFormat
 			}
 			args.Blockers, err = utils.NewDynamicBlockersFromString(params[4], utils.ANDSep, utils.ANDSep)
 			if err != nil {
-				return err
+				return nil, err
 			}
 		}
 		// populate ActionProfile's Targets
@@ -1789,33 +1789,33 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 			if params[10] != utils.EmptyString {
 				args.Actions[0].TTL, err = utils.ParseDurationWithNanosecs(params[10])
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Action's Opts
 			if params[12] != utils.EmptyString {
 				if err := parseParamStringToMap(params[12], args.Actions[0].Opts); err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Action's Weights
 			if params[13] != utils.EmptyString {
 				if strings.Count(params[13], utils.ANDSep) > 1 {
-					return utils.ErrUnsupportedFormat
+					return nil, utils.ErrUnsupportedFormat
 				}
 				args.Actions[0].Weights, err = utils.NewDynamicWeightsFromString(params[13], utils.ANDSep, utils.ANDSep)
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Action's Blocker
 			if params[14] != utils.EmptyString {
 				if strings.Count(params[14], utils.ANDSep) > 1 {
-					return utils.ErrUnsupportedFormat
+					return nil, utils.ErrUnsupportedFormat
 				}
 				args.Actions[0].Blockers, err = utils.NewDynamicBlockersFromString(params[14], utils.ANDSep, utils.ANDSep)
 				if err != nil {
-					return err
+					return nil, err
 				}
 			}
 			// populate Action's EeIDs
@@ -1831,29 +1831,29 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 				// populate Diktat's Opts
 				if params[18] != utils.EmptyString {
 					if err := parseParamStringToMap(params[18], args.Actions[0].Diktats[0].Opts); err != nil {
-						return err
+						return nil, err
 					}
 				}
 				// populate Diktat's Weights
 				if params[19] != utils.EmptyString {
 					if strings.Count(params[19], utils.ANDSep) > 1 {
-						return utils.ErrUnsupportedFormat
+						return nil, utils.ErrUnsupportedFormat
 					}
 					args.Actions[0].Diktats[0].Weights, err = utils.NewDynamicWeightsFromString(
 						params[19], utils.ANDSep, utils.ANDSep)
 					if err != nil {
-						return err
+						return nil, err
 					}
 				}
 				// populate Diktat's Blocker
 				if params[20] != utils.EmptyString {
 					if strings.Count(params[20], utils.ANDSep) > 1 {
-						return utils.ErrUnsupportedFormat
+						return nil, utils.ErrUnsupportedFormat
 					}
 					args.Actions[0].Diktats[0].Blockers, err = utils.NewDynamicBlockersFromString(
 						params[20], utils.ANDSep, utils.ANDSep)
 					if err != nil {
-						return err
+						return nil, err
 					}
 				}
 			}
@@ -1861,7 +1861,7 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 		// populate ActionProfile's APIOpts
 		if params[21] != utils.EmptyString {
 			if err := parseParamStringToMap(params[21], args.APIOpts); err != nil {
-				return err
+				return nil, err
 			}
 		}
 		args.APIOpts[utils.MetaEventSource] = utils.MetaActions
@@ -1869,10 +1869,10 @@ func (aL *actDynamicAction) execute(ctx context.Context, data utils.MapStorage, 
 		var rply string
 		if err = aL.connMgr.Call(ctx, adminConns,
 			utils.AdminSv1SetActionProfile, args, &rply); err != nil {
-			return err
+			return nil, err
 		}
 		if blocker, err := engine.BlockerFromDynamics(ctx, diktat.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}

@@ -31,19 +31,19 @@ func (aL *actSetBalance) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actSetBalance) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actSetBalance) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	var conns []string
 	conns, err = engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAccounts, aL.tnt, data, nil, aL.fltrS)
 	if err != nil {
 		return
 	}
 	if len(conns) == 0 {
-		return fmt.Errorf("no connection with AccountS")
+		return nil, fmt.Errorf("no connection with AccountS")
 	}
 
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.cfg().Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	args := &utils.ArgsActSetBalance{
 		Tenant:    aL.tnt,
@@ -66,7 +66,7 @@ func (aL *actSetBalance) execute(ctx context.Context, data utils.MapStorage, trg
 			Value: val,
 		})
 		if blocker, err := engine.BlockerFromDynamics(ctx, actD.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -75,9 +75,12 @@ func (aL *actSetBalance) execute(ctx context.Context, data utils.MapStorage, trg
 		args.APIOpts = make(map[string]any)
 	}
 	args.APIOpts[utils.MetaEventSource] = utils.MetaActions
-	var rply string
-	return aL.connMgr.Call(ctx, conns,
-		utils.AccountSv1ActionSetBalance, args, &rply)
+	var rply utils.AccountSummary
+	if err := aL.connMgr.Call(ctx, conns,
+		utils.AccountSv1ActionSetBalance, args, &rply); err != nil {
+		return nil, err
+	}
+	return rply.AsMapStringInterface(), nil
 }
 
 // actRemBalance will remove multiple balances from account
@@ -98,16 +101,16 @@ func (aL *actRemBalance) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actRemBalance) execute(ctx context.Context, data utils.MapStorage, trgID string) (err error) {
+func (aL *actRemBalance) execute(ctx context.Context, data utils.MapStorage, trgID string) (_ any, err error) {
 	var conns []string
 	conns, err = engine.GetConnIDs(ctx, aL.config.ActionSCfg().Conns, utils.MetaAccounts, aL.tnt, data, nil, aL.fltrS)
 	if len(conns) == 0 {
-		return fmt.Errorf("no connection with AccountS")
+		return nil, fmt.Errorf("no connection with AccountS")
 	}
 
 	diktats, err := filterAndSortDiktats(ctx, aL.tnt, aL.cfg().Diktats, aL.fltrS, data)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	args := &utils.ArgsActRemoveBalances{
 		Tenant:     aL.tnt,
@@ -118,7 +121,7 @@ func (aL *actRemBalance) execute(ctx context.Context, data utils.MapStorage, trg
 	for i, actD := range diktats {
 		args.BalanceIDs[i] = utils.IfaceAsString(actD.Opts[utils.MetaBalancePath])
 		if blocker, err := engine.BlockerFromDynamics(ctx, actD.Blockers, aL.fltrS, aL.tnt, data); err != nil {
-			return err
+			return nil, err
 		} else if blocker {
 			break
 		}
@@ -128,6 +131,6 @@ func (aL *actRemBalance) execute(ctx context.Context, data utils.MapStorage, trg
 	}
 	args.APIOpts[utils.MetaEventSource] = utils.MetaActions
 	var rply string
-	return aL.connMgr.Call(ctx, conns,
+	return nil, aL.connMgr.Call(ctx, conns,
 		utils.AccountSv1ActionRemoveBalance, args, &rply)
 }

@@ -72,7 +72,7 @@ func TestACHTTPPostExecute(t *testing.T) {
 	utils.Logger = utils.NewStdLoggerWithWriter(&buf, "", 7)
 
 	expected := `<EEs> Exporter <TEST_ACTION_HTTPPOST> could not export because err: <Post "~*balance.TestBalance.Value": unsupported protocol scheme "">`
-	if err := http.execute(context.Background(), dataStorage, utils.EmptyString); err != nil {
+	if _, err := http.execute(context.Background(), dataStorage, utils.EmptyString); err != nil {
 		t.Error(err)
 	} else if rcv := buf.String(); !strings.Contains(rcv, expected) {
 		t.Errorf("Expected %+v, received %+v", expected, rcv)
@@ -81,7 +81,7 @@ func TestACHTTPPostExecute(t *testing.T) {
 	// channels cannot be marshaled
 	dataStorage[utils.MetaReq] = make(chan struct{}, 1)
 	expected = "json: unsupported type: chan struct {}"
-	if err := http.execute(context.Background(), dataStorage, utils.EmptyString); err == nil || err.Error() != expected {
+	if _, err := http.execute(context.Background(), dataStorage, utils.EmptyString); err == nil || err.Error() != expected {
 		t.Errorf("Expected %+v, received %+v", expected, err)
 	}
 
@@ -93,7 +93,7 @@ func TestACHTTPPostExecute(t *testing.T) {
 	http.aCfg.Opts = make(map[string]any)
 	http.aCfg.Opts[utils.MetaAsync] = true
 	http.config.EFsCfg().FailedPostsDir = utils.MetaNone
-	if err := http.execute(context.Background(), dataStorage, utils.EmptyString); err != nil {
+	if _, err := http.execute(context.Background(), dataStorage, utils.EmptyString); err != nil {
 		t.Error(err)
 	}
 }
@@ -159,7 +159,7 @@ func TestACHTTPExecuteDiktats(t *testing.T) {
 	if len(act.reqDetails) != 3 {
 		t.Fatalf("expected three requests, received %d", len(act.reqDetails))
 	}
-	if err := act.execute(ctx, event.AsDataProvider(), ""); err != nil {
+	if _, err := act.execute(ctx, event.AsDataProvider(), ""); err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []request{
@@ -269,7 +269,7 @@ func TestACHTTPPostValues(t *testing.T) {
 		},
 	}
 
-	if err := http.execute(context.Background(), dataStorage,
+	if _, err := http.execute(context.Background(), dataStorage,
 		utils.EmptyString); err == nil || err != utils.ErrPartiallyExecuted {
 		t.Errorf("Expected %+v, received %+v", utils.ErrPartiallyExecuted, err)
 	}

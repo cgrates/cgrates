@@ -3080,7 +3080,7 @@ func TestV1ActionSetBalance(t *testing.T) {
 	args := &utils.ArgsActSetBalance{
 		Reset: false,
 	}
-	var reply string
+	var reply utils.AccountSummary
 
 	args.AccountID = ""
 	expected := "MANDATORY_IE_MISSING: [AccountID]"
@@ -3114,8 +3114,8 @@ func TestV1ActionSetBalance(t *testing.T) {
 	args.Tenant = "cgrates.org"
 	if err := accnts.V1ActionSetBalance(context.Background(), args, &reply); err != nil {
 		t.Error(err)
-	} else if reply != utils.OK {
-		t.Error("Unexpected status reply", reply)
+	} else if reply.ID != args.AccountID {
+		t.Errorf("Expected account %s, received %s", args.AccountID, reply.ID)
 	}
 
 	expectedAcc := &utils.Account{
@@ -3176,16 +3176,15 @@ func TestV1ActionRemoveBalance(t *testing.T) {
 		},
 		Reset: false,
 	}
-	var reply string
+	var setReply utils.AccountSummary
 
-	if err := accnts.V1ActionSetBalance(context.Background(), argsSet, &reply); err != nil {
+	if err := accnts.V1ActionSetBalance(context.Background(), argsSet, &setReply); err != nil {
 		t.Error(err)
-	} else if reply != utils.OK {
-		t.Error("Unexpected status reply", reply)
 	}
 
 	//remove it
 	args := &utils.ArgsActRemoveBalances{}
+	var reply string
 
 	expected := "MANDATORY_IE_MISSING: [AccountID]"
 	if err := accnts.V1ActionRemoveBalance(context.Background(), args, &reply); err == nil || err.Error() != expected {

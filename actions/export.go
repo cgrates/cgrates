@@ -100,7 +100,7 @@ func (aL *actHTTPPost) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actHTTPPost) execute(ctx context.Context, data utils.MapStorage, _ string) (err error) {
+func (aL *actHTTPPost) execute(ctx context.Context, data utils.MapStorage, _ string) (_ any, err error) {
 	var body []byte
 	if body, err = json.Marshal(data); err != nil {
 		return
@@ -142,7 +142,7 @@ func (aL *actExport) cfg() *utils.APAction {
 }
 
 // execute implements actioner interface
-func (aL *actExport) execute(ctx context.Context, data utils.MapStorage, _ string) (err error) {
+func (aL *actExport) execute(ctx context.Context, data utils.MapStorage, _ string) (_ any, err error) {
 	var exporterIDs []string
 	if expIDs, has := aL.cfg().Opts[utils.MetaExporterIDs]; has {
 		exporterIDs = strings.Split(utils.IfaceAsString(expIDs), utils.InfieldSep)
@@ -154,7 +154,7 @@ func (aL *actExport) execute(ctx context.Context, data utils.MapStorage, _ strin
 	opts := data[utils.MetaOpts].(map[string]any)
 	opts[utils.MetaEventSource] = utils.MetaActions
 	var rply map[string]map[string]any
-	return aL.connMgr.Call(ctx, eesConns,
+	return nil, aL.connMgr.Call(ctx, eesConns,
 		utils.EeSv1ProcessEvent, &utils.CGREventWithEeIDs{
 			EeIDs: exporterIDs,
 			CGREvent: &utils.CGREvent{
