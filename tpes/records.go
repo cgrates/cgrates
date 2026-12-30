@@ -357,6 +357,7 @@ func actionProfileRecords(profile *utils.ActionProfile) [][]string {
 		fields[utils.ActionOpts] = mapRecordValue(action.Opts)
 		fields[utils.ActionWeights] = action.Weights.String(utils.InfieldSep, utils.ANDSep)
 		fields[utils.ActionBlockers] = action.Blockers.String(utils.InfieldSep, utils.ANDSep)
+		fields[utils.ActionEeIDs] = joinValues(action.EeIDs)
 		return fields
 	}
 	diktatFields := func(diktat *utils.APDiktat) map[string]string {
@@ -400,6 +401,7 @@ func actionProfileRecords(profile *utils.ActionProfile) [][]string {
 				fields[utils.ActionOpts] = mapRecordValue(action.Opts)
 				fields[utils.ActionWeights] = action.Weights.String(utils.InfieldSep, utils.ANDSep)
 				fields[utils.ActionBlockers] = action.Blockers.String(utils.InfieldSep, utils.ANDSep)
+				fields[utils.ActionEeIDs] = joinValues(action.EeIDs)
 			}
 			fields[utils.ActionID] = action.ID
 			add(fields)

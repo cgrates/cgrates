@@ -42,6 +42,7 @@ var actionHeader = []string{
 	utils.ActionOpts,
 	utils.ActionWeights,
 	utils.ActionBlockers,
+	utils.ActionEeIDs,
 	utils.ActionDiktatsID,
 	utils.ActionDiktatsFilterIDs,
 	utils.ActionDiktatsOpts,

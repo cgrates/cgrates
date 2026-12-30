@@ -3939,6 +3939,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 									Blocker:   true,
 								},
 							},
+							EeIDs: []string{"ee1", "ee2"},
 							Diktats: []*utils.APDiktat{
 								{
 									ID:        "DIKTAT_1001",
@@ -3977,7 +3978,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_1001;*string:~*req.Account:1001;*weight&10.0;*blocker&false;* * * * *;*voice;account1&account2;SUB_ACT_1001;*string:~*req.Destination:+49;30s;*log;level:info&msg:test message;act_weight&20.0;act_blocker&true;DIKTAT_1001;*string:~*req.Type:test;path:*req.Balance&value:100;diktat_weight&30.0;diktat_blocker&false;*eventSource:*sessions&timeout:60s",
+						utils.MetaTemplate: "cgrates.org;ACT_1001;*string:~*req.Account:1001;*weight&10.0;*blocker&false;* * * * *;*voice;account1&account2;SUB_ACT_1001;*string:~*req.Destination:+49;30s;*log;level:info&msg:test message;act_weight&20.0;act_blocker&true;ee1&ee2;DIKTAT_1001;*string:~*req.Type:test;path:*req.Balance&value:100;diktat_weight&30.0;diktat_blocker&false;*eventSource:*sessions&timeout:60s",
 					},
 				},
 			},
@@ -4017,7 +4018,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 10.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_EMPTY;;;;;;;;;;;;;;;;;;;",
+						utils.MetaTemplate: "cgrates.org;ACT_EMPTY;;;;;;;;;;;;;;;;;;;;",
 					},
 				},
 			},
@@ -4043,7 +4044,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 			expectErrContains: "No diktats were specified for action",
 		},
 		{
-			name: "InvalidNumberOfParams20",
+			name: "InvalidNumberOfParams21",
 			diktats: []*utils.APDiktat{
 				{
 					ID: "d1",
@@ -4051,15 +4052,15 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;only;twenty;params;here;not;twenty;one;params;total;missing;one;more;param;here;now;still;incomplete;test",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;;;;;;;;;;;;;",
 					},
 				},
 			},
 			wantErr:           true,
-			expectErrContains: "invalid number of parameters <20> expected 21",
+			expectErrContains: "invalid number of parameters <21> expected 22",
 		},
 		{
-			name: "InvalidNumberOfParams22",
+			name: "InvalidNumberOfParams23",
 			diktats: []*utils.APDiktat{
 				{
 					ID: "d1",
@@ -4067,12 +4068,12 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;too;many;params;here;now;we;have;twenty;two;params;total;which;is;one;too;many;for;this;function;call",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;;;;;;;;;;;;;;;",
 					},
 				},
 			},
 			wantErr:           true,
-			expectErrContains: "invalid number of parameters <22> expected 21",
+			expectErrContains: "invalid number of parameters <23> expected 22",
 		},
 		{
 			name: "InvalidWeightFormat",
@@ -4083,7 +4084,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;*weight&invalid_weight;;;;;;;;;;;;;;;;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;*weight&invalid_weight;;;;;;;;;;;;;;;;;;",
 					},
 				},
 			},
@@ -4098,7 +4099,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;*blocker&invalid_bool;;;;;;;;;;;;;;;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;*blocker&invalid_bool;;;;;;;;;;;;;;;;;",
 					},
 				},
 			},
@@ -4113,7 +4114,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;invalid_ttl;;;;;;;;;;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;invalid_ttl;;;;;;;;;;;",
 					},
 				},
 			},
@@ -4128,7 +4129,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;*weight&invalid_weight;;;;;;;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;*weight&invalid_weight;;;;;;;;",
 					},
 				},
 			},
@@ -4144,7 +4145,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;;*blocker&invalid_bool;;;;;;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;;*blocker&invalid_bool;;;;;;;",
 					},
 				},
 			},
@@ -4160,7 +4161,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;;;DIKTAT_1;;opt:val;*weight&invalid_weight;;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;;;;DIKTAT_1;;opt:val;*weight&invalid_weight;;",
 					},
 				},
 			},
@@ -4176,7 +4177,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;;;DIKTAT_1;;opt:val;;*blocker&invalid_bool;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;;;;DIKTAT_1;;opt:val;;*blocker&invalid_bool;",
 					},
 				},
 			},
@@ -4192,7 +4193,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;invalid_opts_format;;;;;;;;;;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;invalid_opts_format;;;;;;;;;",
 					},
 				},
 			},
@@ -4207,7 +4208,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;;;DIKTAT_1;;invalid_opts_format;;;;;",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;SUB_ACT;;;*log;;;;;DIKTAT_1;;invalid_opts_format;;;",
 					},
 				},
 			},
@@ -4222,7 +4223,7 @@ func TestActDynamicActionExecute(t *testing.T) {
 						&utils.DynamicWeight{Weight: 20.0},
 					},
 					Opts: map[string]any{
-						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;;;;;;;;;;;;;invalid_format",
+						utils.MetaTemplate: "cgrates.org;ACT_INVALID;;;;;;;;;;;;;;;;;;;;invalid_format",
 					},
 				},
 			},

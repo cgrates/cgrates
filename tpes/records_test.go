@@ -22,9 +22,10 @@ func TestActionProfileRecordsSeparateTargetsAndActions(t *testing.T) {
 			utils.MetaAccounts:  {"acc1": {}, "acc2": {}},
 		},
 		Actions: []*utils.APAction{{
-			ID:   "act1",
-			TTL:  time.Second,
-			Type: utils.MetaSetBalance,
+			ID:    "act1",
+			TTL:   time.Second,
+			Type:  utils.MetaSetBalance,
+			EeIDs: []string{"ee1", "ee2"},
 			Diktats: []*utils.APDiktat{
 				{ID: "d1"},
 				{ID: "d2"},
@@ -48,7 +49,11 @@ func TestActionProfileRecordsSeparateTargetsAndActions(t *testing.T) {
 	if records[0][6] != utils.MetaAccounts || records[1][6] != utils.MetaResources {
 		t.Fatalf("expected target rows before action rows: %+v", records)
 	}
-	if records[2][8] != "act1" || records[2][15] != "d1" || records[3][8] != "act1" || records[3][15] != "d2" {
+	if records[2][15] != "ee1;ee2" || records[3][15] != "" {
+		t.Fatalf("only the first action row should carry exporter IDs: %+v", records)
+	}
+	if records[2][8] != "act1" || records[2][16] != "d1" ||
+		records[3][8] != "act1" || records[3][16] != "d2" {
 		t.Fatalf("expected one action row per diktat: %+v", records)
 	}
 }
