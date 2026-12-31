@@ -173,9 +173,37 @@ func (dDP *DynamicDP) fieldAsInterface(fldPath []string) (val any, err error) {
 		}
 		dDP.cache.Set(fldPath[:2], dp)
 		return dp.FieldAsInterface(fldPath[2:])
+	case utils.MetaAsm:
+		// sample of fieldName : ~*asm.BalanceSummaries.Concrete1.Units
+		asm, cached := dDP.cache[utils.MetaAsm].(utils.MapStorage) // built already, the field missing from it
+		if !cached {
+			if asm, err = dDP.accountSummary(); err != nil {
+				return
+			}
+			dDP.cache.Set(fldPath[:1], asm)
+		}
+		return asm.FieldAsInterface(fldPath[1:])
 	default: // in case of constant we give an empty DataProvider ( empty navigable map )
 	}
 	return nil, utils.ErrNotFound
+}
+
+// accountSummary returns the account summary of the event as the *asm data provider
+func (dDP *DynamicDP) accountSummary() (asm utils.MapStorage, err error) {
+	if _, err = dDP.initialDP.FieldAsInterface([]string{utils.MetaReq, utils.BalanceSummaries}); err != nil {
+		return // not an account summary event
+	}
+	var ev any
+	if ev, err = dDP.initialDP.FieldAsInterface([]string{utils.MetaReq}); err != nil {
+		return
+	}
+	switch evMp := ev.(type) {
+	case utils.MapStorage:
+		return evMp, nil
+	case map[string]any:
+		return evMp, nil
+	}
+	return nil, fmt.Errorf("cannot cast %s: <%T> to a map", utils.MetaAsm, ev)
 }
 
 func newLibPhoneNumberDP(number string) (dp utils.DataProvider, err error) {

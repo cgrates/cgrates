@@ -10,6 +10,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"maps"
 	"reflect"
 	"strings"
 	"testing"
@@ -56,7 +57,10 @@ func setUpConfigs(t testing.TB, opts string) (ng engine.TestEngine) {
 	"opts": %s
   },
 "admins": {
-	"enabled": true
+	"enabled": true,
+	"conns": {
+		"*thresholds": [{"connIDs": ["*localhost"]}]
+	}
 }}`, opts)
 
 	ng = engine.TestEngine{
@@ -151,6 +155,19 @@ func getAccount(t testing.TB, client *birpc.Client, id, tenant string, opts map[
 	return &result, nil
 }
 
+// accountsForEvent matches acc1 through AccountS, which reports it to ThresholdS based on opts
+func accountsForEvent(t testing.TB, client *birpc.Client, opts map[string]any) (err error) {
+	apiOpts := map[string]any{utils.OptsAccountsProfileIDs: "acc1"}
+	maps.Copy(apiOpts, opts)
+	var reply []*utils.Account
+	return client.Call(context.Background(), utils.AccountSv1AccountsForEvent, &utils.CGREvent{
+		Tenant:  "cgrates.org",
+		ID:      "ev1",
+		Event:   map[string]any{utils.AccountField: "1001"},
+		APIOpts: apiOpts,
+	}, &reply)
+}
+
 func expectedThresholdHits(t testing.TB, client *birpc.Client, id string, hits int) (err error) {
 	var thd utils.Threshold
 	if err = client.Call(context.Background(), utils.ThresholdSv1GetThreshold,
@@ -198,7 +215,7 @@ func TestAccountSThresholdSConfigs(t *testing.T) {
 				ID:     "acc1",
 			},
 		}
-		if err = client.Call(context.Background(), utils.AccountSv1GetAccount,
+		if err = client.Call(context.Background(), utils.AdminSv1GetAccount,
 			args, &reply); err != nil {
 			t.Fatal(err)
 		}
@@ -242,6 +259,7 @@ func TestAccountSThresholdSConfigs(t *testing.T) {
 		if !reflect.DeepEqual(utils.ToJSON(reply), utils.ToJSON(expAcc)) {
 			t.Errorf("Expected %v, \nreceived %v", utils.ToJSON(expAcc), utils.ToJSON(reply))
 		}
+		time.Sleep(50 * time.Millisecond) // AdminS reports the account to ThresholdS asynchronously
 		expectedThresholdHits(t, client, "THR_ACC", 1)
 	})
 
@@ -405,7 +423,7 @@ func TestAccountSThresholdSConfigs(t *testing.T) {
 		if accAfterRefund.Balances["ConcreteBalance"].Units.Compare(utils.NewDecimal(100, 0)) != 0 {
 			t.Errorf("Expected 100, received %v", accAfterRefund.Balances["ConcreteBalance"].Units)
 		}
-		expectedThresholdHits(t, client, "THR_ACC", 9)
+		expectedThresholdHits(t, client, "THR_ACC", 7)
 	})
 
 	t.Run("V1ActionSetBalance", func(t *testing.T) {
@@ -434,7 +452,7 @@ func TestAccountSThresholdSConfigs(t *testing.T) {
 		if acc.Balances["AbstractBalance2"].Units.Compare(utils.NewDecimal(30, 0)) != 0 {
 			t.Errorf("Expected 30, received %v", acc.Balances["AbstractBalance2"].Units)
 		}
-		expectedThresholdHits(t, client, "THR_ACC", 11)
+		expectedThresholdHits(t, client, "THR_ACC", 8)
 	})
 
 	t.Run("V1ActionRemoveBalance", func(t *testing.T) {
@@ -458,7 +476,7 @@ func TestAccountSThresholdSConfigs(t *testing.T) {
 		if !reflect.DeepEqual(len(acc.Balances), 2) {
 			t.Errorf("Expected 2 balances left, received %v", len(acc.Balances))
 		}
-		expectedThresholdHits(t, client, "THR_ACC", 13)
+		expectedThresholdHits(t, client, "THR_ACC", 9)
 	})
 }
 
@@ -486,7 +504,7 @@ func TestAccountSThresholdSAPIopts(t *testing.T) {
 				utils.MetaThresholds: true,
 			},
 		}
-		if err = client.Call(context.Background(), utils.AccountSv1GetAccount,
+		if err = client.Call(context.Background(), utils.AdminSv1GetAccount,
 			args, &reply); err != nil {
 			t.Fatal(err)
 		}
@@ -530,6 +548,7 @@ func TestAccountSThresholdSAPIopts(t *testing.T) {
 		if !reflect.DeepEqual(utils.ToJSON(reply), utils.ToJSON(expAcc)) {
 			t.Errorf("Expected %v, \nreceived %v", utils.ToJSON(expAcc), utils.ToJSON(reply))
 		}
+		time.Sleep(50 * time.Millisecond) // AdminS reports the account to ThresholdS asynchronously
 		expectedThresholdHits(t, client, "THR_ACC", 1)
 	})
 
@@ -692,7 +711,7 @@ func TestAccountSThresholdSAPIopts(t *testing.T) {
 		if *reply != utils.OK {
 			t.Errorf("Expected ok, received %s", *reply)
 		}
-		expectedThresholdHits(t, client, "THR_ACC", 8)
+		expectedThresholdHits(t, client, "THR_ACC", 7)
 	})
 
 	t.Run("V1ActionSetBalance", func(t *testing.T) {
@@ -725,7 +744,7 @@ func TestAccountSThresholdSAPIopts(t *testing.T) {
 		if acc.Balances["AbstractBalance2"].Units.Compare(utils.NewDecimal(30, 0)) != 0 {
 			t.Errorf("Expected 30, received %v", acc.Balances["AbstractBalance2"].Units)
 		}
-		expectedThresholdHits(t, client, "THR_ACC", 10)
+		expectedThresholdHits(t, client, "THR_ACC", 8)
 	})
 
 	t.Run("V1ActionRemoveBalance", func(t *testing.T) {
@@ -752,7 +771,7 @@ func TestAccountSThresholdSAPIopts(t *testing.T) {
 		if !reflect.DeepEqual(len(acc.Balances), 2) {
 			t.Errorf("Expected 2 balances left, received %v", len(acc.Balances))
 		}
-		expectedThresholdHits(t, client, "THR_ACC", 12)
+		expectedThresholdHits(t, client, "THR_ACC", 9)
 	})
 }
 
@@ -789,7 +808,7 @@ func TestAccountSThresholdSAPIoptsANDConfigs(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, errAcc := getAccount(t, client, "acc1", "cgrates.org", map[string]any{utils.MetaThresholds: true})
+		errAcc := accountsForEvent(t, client, map[string]any{utils.MetaThresholds: true})
 		if errAcc != nil {
 			t.Fatal(errAcc)
 		}
@@ -802,7 +821,7 @@ func TestAccountSThresholdSAPIoptsANDConfigs(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, errAcc := getAccount(t, client, "acc1", "cgrates.org", map[string]any{utils.MetaThresholds: true})
+		errAcc := accountsForEvent(t, client, map[string]any{utils.MetaThresholds: true})
 		if errAcc != nil {
 			t.Fatal(errAcc)
 		}
@@ -815,7 +834,7 @@ func TestAccountSThresholdSAPIoptsANDConfigs(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, errAcc := getAccount(t, client, "acc1", "cgrates.org", map[string]any{utils.MetaThresholds: false})
+		errAcc := accountsForEvent(t, client, map[string]any{utils.MetaThresholds: false})
 		if errAcc != nil {
 			t.Fatal(errAcc)
 		}
@@ -836,7 +855,7 @@ func TestAccountSThresholdSAPIoptsANDConfigs(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, errAcc := getAccount(t, client, "acc1", "cgrates.org", map[string]any{utils.MetaThresholds: true, utils.MetaThresholdIDs: []string{"THR_API"}})
+		errAcc := accountsForEvent(t, client, map[string]any{utils.MetaThresholds: true, utils.MetaThresholdIDs: []string{"THR_API"}})
 		if errAcc != nil {
 			t.Fatal(errAcc)
 		}
@@ -1213,7 +1232,7 @@ func TestAccountSThresholdSWithSpecificAccountThresholdIDs(t *testing.T) {
 		if len(reply) != 1 {
 			t.Errorf("Expected 1 account, received %v", len(reply))
 		}
-		expectedThresholdHits(t, client, "THR_ACC", 2)
+		expectedThresholdHits(t, client, "THR_ACC", 1)
 	})
 }
 

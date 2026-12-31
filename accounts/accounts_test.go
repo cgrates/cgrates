@@ -6409,7 +6409,7 @@ func TestRefundChargesJoinedChargeSameAccountBalances(t *testing.T) {
 		},
 	}
 
-	if _, err := accnts.refundCharges(context.Background(), "cgrates.org", ec); err != nil {
+	if _, _, err := accnts.refundCharges(context.Background(), "cgrates.org", ec); err != nil {
 		t.Error(err)
 	}
 
@@ -6488,7 +6488,7 @@ func TestRefundChargesSetAccountError(t *testing.T) {
 		},
 	}
 
-	_, err := accnts.refundCharges(context.Background(), "cgrates.org", ec)
+	_, _, err := accnts.refundCharges(context.Background(), "cgrates.org", ec)
 	if err == nil || err != utils.ErrNotImplemented {
 		t.Errorf("Expected %v, received %v", utils.ErrNotImplemented, err)
 	}
@@ -6956,7 +6956,7 @@ func TestProcessThresholds(t *testing.T) {
 				Event:   map[string]any{},
 				APIOpts: tc.opts,
 			}
-			_, err := accnts.processThresholds(context.Background(), ev, acnt)
+			_, err := accnts.processThresholds(context.Background(), ev, acnt, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -7048,7 +7048,7 @@ func TestProcessThresholdsAccountIDsPriority(t *testing.T) {
 		ThresholdIDs: []string{"TH_ACC1"},
 	}
 
-	tIDs, err := accnts.processThresholds(context.Background(), ev, acnt)
+	tIDs, err := accnts.processThresholds(context.Background(), ev, acnt, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -7117,7 +7117,7 @@ func TestProcessThresholdsNotConnected(t *testing.T) {
 	}
 
 	expected := "NOT_CONNECTED: ThresholdS"
-	tIDs, err := accnts.processThresholds(context.Background(), ev, acnt)
+	tIDs, err := accnts.processThresholds(context.Background(), ev, acnt, nil)
 	if err == nil || err.Error() != expected {
 		t.Errorf("Expected %v, received %v", expected, err)
 	}
@@ -7194,7 +7194,7 @@ func TestProcessThresholdsCallError(t *testing.T) {
 		ThresholdIDs: []string{"TH1"},
 	}
 
-	tIDs, err := accnts.processThresholds(context.Background(), ev, acnt)
+	tIDs, err := accnts.processThresholds(context.Background(), ev, acnt, nil)
 	if err != utils.ErrNotImplemented {
 		t.Errorf("Expected %v, received %v", utils.ErrNotImplemented, err)
 	}
@@ -7297,7 +7297,7 @@ func TestProcessThresholdsInvalidOpts(t *testing.T) {
 				APIOpts: tc.opts,
 			}
 
-			tIDs, err := accnts.processThresholds(context.Background(), ev, acnt)
+			tIDs, err := accnts.processThresholds(context.Background(), ev, acnt, nil)
 			if err != nil && err.Error() != tc.expErr {
 				t.Errorf("Expected %v \n received %v", tc.expErr, err)
 			}
@@ -7500,7 +7500,7 @@ func TestRefundChargesDBError(t *testing.T) {
 			"ACC1": acc,
 		},
 	}
-	accounts, err := accnts.refundCharges(context.Background(), "cgrates.org", ec)
+	accounts, _, err := accnts.refundCharges(context.Background(), "cgrates.org", ec)
 	if err != utils.ErrNotImplemented {
 		t.Errorf("Expected %v \nreceived %v", utils.ErrNotImplemented, err)
 	}

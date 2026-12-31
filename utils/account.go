@@ -5,6 +5,7 @@ package utils
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -1378,5 +1379,89 @@ func (ap *Account) AsCGREvent(apiOpts map[string]any) (cgrEv *CGREvent) {
 	cgrEv.Event[Balances] = ap.Balances
 	cgrEv.Event[ThresholdIDs] = ap.ThresholdIDs
 
+	return
+}
+
+type AccountSummary struct {
+	Tenant           string
+	ID               string
+	Opts             map[string]any
+	BalanceSummaries map[string]*BalanceSummary // summaries of the balances, indexed by balance ID
+}
+
+// BalanceSummary is the summary of a balance within the AccountSummary
+type BalanceSummary struct {
+	ID      string
+	Type    string
+	Initial *Decimal // units of the balance before the change, nil when not known
+	Units   *Decimal // units of the balance after the change
+}
+
+// AsAccountSummary returns the summary of the account, initial holding the units of the balances
+// before the change (nil when the account did not change).
+func (ap *Account) AsAccountSummary(initial AccountBalancesBackup) (as *AccountSummary) {
+	if ap == nil {
+		return nil
+	}
+	as = &AccountSummary{
+		Tenant:           ap.Tenant,
+		ID:               ap.ID,
+		Opts:             ap.Opts,
+		BalanceSummaries: make(map[string]*BalanceSummary, len(ap.Balances)),
+	}
+	for blncID, blnc := range ap.Balances {
+		bs := &BalanceSummary{
+			ID:    blncID,
+			Type:  blnc.Type,
+			Units: blnc.Units.Clone(),
+		}
+		if initial == nil { // initial nil, clone from current units
+			bs.Initial = blnc.Units.Clone()
+		} else if bs.Initial = initial[blncID].Clone(); bs.Initial == nil {
+			// if a balance of initial is nil, make it 0
+			bs.Initial = NewDecimal(0, 0)
+		}
+		as.BalanceSummaries[blncID] = bs
+	}
+	// add initial balances which were removed after the changes to the summary
+	for blncID, units := range initial {
+		if _, has := as.BalanceSummaries[blncID]; !has {
+			as.BalanceSummaries[blncID] = &BalanceSummary{
+				ID:      blncID,
+				Initial: units.Clone(),
+				Units:   NewDecimal(0, 0),
+			}
+		}
+	}
+	return
+}
+
+// AsCGREvent returns the summary as the account event sent to ThresholdS
+func (as *AccountSummary) AsCGREvent(apiOpts map[string]any) (cgrEv *CGREvent) {
+	cgrEv = &CGREvent{
+		Tenant: as.Tenant,
+		ID:     UUIDSha1Prefix(),
+		APIOpts: map[string]any{
+			MetaEventType: MetaAccount,
+		},
+		Event: map[string]any{
+			ID:   as.ID,
+			Opts: as.Opts,
+		},
+	}
+	maps.Copy(cgrEv.APIOpts, apiOpts)
+	blncs := make(map[string]any, len(as.BalanceSummaries)) // balance summaries as maps, so filters can read their fields
+	for blncID, bs := range as.BalanceSummaries {
+		blnc := map[string]any{
+			ID:    bs.ID,
+			Type:  bs.Type,
+			Units: bs.Units,
+		}
+		if bs.Initial != nil { // left out when the units before a change are not known
+			blnc[Initial] = bs.Initial
+		}
+		blncs[blncID] = blnc
+	}
+	cgrEv.Event[BalanceSummaries] = blncs
 	return
 }
