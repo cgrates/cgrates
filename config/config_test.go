@@ -783,12 +783,12 @@ func TestNewCGRConfigFromJSONStringWithDefaultsError(t *testing.T) {
 
 func TestIsHidden(t *testing.T) {
 	file := ".newFile"
-	if !isHidden(file) {
+	if !IsHidden(file) {
 		t.Errorf("File is not hidden")
 	}
 
 	file = "."
-	if isHidden(file) {
+	if IsHidden(file) {
 		t.Errorf("Invalid input")
 	}
 }

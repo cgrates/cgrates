@@ -70,7 +70,8 @@ var (
 		"the name of redis sentinel")
 	dryRun = cgrMigratorFlags.Bool(utils.DryRunCfg, false,
 		"parse loaded data for consistency and errors, without storing it")
-	verbose = cgrMigratorFlags.Bool(utils.VerboseCgr, false, "enable detailed verbose logging output")
+	verbose    = cgrMigratorFlags.Bool(utils.VerboseCgr, false, "enable detailed verbose logging output")
+	formatJson = cgrMigratorFlags.Bool(utils.FormatJsonCgr, false, "format the .json files from configPath")
 )
 
 func main() {
@@ -82,6 +83,16 @@ func main() {
 			fmt.Println(err)
 		} else {
 			fmt.Println(rcv)
+		}
+		return
+	}
+
+	if *formatJson {
+		if *cfgPath == utils.EmptyString {
+			*cfgPath = utils.ConfigPath
+		}
+		if err := migrator.FormatJson(*cfgPath); err != nil {
+			log.Fatal(err)
 		}
 		return
 	}

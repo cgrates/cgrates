@@ -330,7 +330,7 @@ func newCGRConfigFromPathWithoutEnv(ctx context.Context, path string) (cfg *CGRC
 	return
 }
 
-func isHidden(fileName string) bool {
+func IsHidden(fileName string) bool {
 	if fileName == "." || fileName == ".." {
 		return false
 	}
@@ -913,7 +913,7 @@ func loadConfigFromPath(ctx context.Context, path string, loadFuncs Sections, en
 func loadConfigFromFolder(ctx context.Context, cfgDir string, loadFuncs Sections, envOff bool, cfg *CGRConfig) (err error) {
 	jsonFilesFound := false
 	if err = filepath.Walk(cfgDir, func(path string, info os.FileInfo, err error) (werr error) {
-		if !info.IsDir() || isHidden(info.Name()) { // also ignore hidden files and folders
+		if !info.IsDir() || IsHidden(info.Name()) { // also ignore hidden files and folders
 			return
 		}
 		var cfgFiles []string
